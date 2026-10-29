@@ -261,32 +261,89 @@
 
   // All scenes are measured while visible, then one is shown at a time.
   var SCENES = { plan: makePlan(), save: makeSave(), spend: makeSpend() };
+
+  // ---------- Save: interactive abacus (spec §7). The beads live in pain-map-save.js; this file only hands over. ----------
+  var PMS = window.PainMapSave;
+  var saveMap = [];     // saveMap[bead index] = the .pe layer of that bead's static item
+  var saveLive = false; // true while the beads are shown (Save settled)
+  arr(sceneEls.save.querySelectorAll(".pe")).forEach(function (g) {
+    // §7.2: the three white wire-gap dots stay in the engine (makeSave() has just measured them, so its timings and
+    // JITTER indices are unchanged) but are never visible, so the wires are continuous at every moment.
+    if (g.querySelector('[style*="--primitive-white"]')) g.style.visibility = "hidden";
+  });
+  if (PMS) {
+    var saveLayers = pe("save").filter(function (it) { return !it.g.querySelector('[style*="--primitive-white"]'); });
+    PMS.homes.forEach(function (h, bi) {   // §7.5: the item whose centre is within 3 px of the bead's original home
+      var best = null;
+      saveLayers.forEach(function (it) {
+        var d = Math.max(Math.abs(it.cx - h.x), Math.abs(it.cy - h.y));
+        if (d <= 3 && (!best || d < best.d)) best = { it: it, d: d };
+      });
+      if (!best) return;
+      var wrap = document.createElementNS(SVGNS, "g");   // offset wrapper inside the .pe layer; the engine's transform stays untouched
+      wrap.setAttribute("class", "pain-map-save-offset");
+      arr(best.it.g.childNodes).forEach(function (c) { wrap.appendChild(c); });
+      best.it.g.appendChild(wrap);
+      saveMap[bi] = { g: best.it.g, wrap: wrap };
+    });
+  }
+  function saveItemsHidden(hidden) { saveMap.forEach(function (m) { m.g.style.visibility = hidden ? "hidden" : ""; }); }
+  function saveOffsets(list) {   // §7.5 (b): the item carries its bead's shift, and a turning bead's squash about the wire
+    list.forEach(function (o) {
+      var h = PMS.homes[o.item], m = saveMap[o.item];
+      if (!m) return;
+      var tf = "translate(" + o.dx + " 0)";
+      if (!h.coin) tf += " translate(0 " + h.y + ") scale(1 " + Math.cos(o.angle) + ") translate(0 " + (-h.y) + ")";
+      m.wrap.setAttribute("transform", tf);
+    });
+  }
+  function saveClearOffsets() { saveMap.forEach(function (m) { m.wrap.removeAttribute("transform"); }); }
+  function saveEnter() { saveItemsHidden(true); PMS.enter(); saveLive = true; }
+  function saveLeave(withOffsets) {
+    var list = PMS.leave();
+    saveLive = false;
+    saveItemsHidden(false);
+    if (withOffsets) saveOffsets(list);
+  }
   function show(scene) { for (var k in sceneEls) sceneEls[k].style.display = k === scene ? "block" : "none"; }
 
   // ---------- Driver: any tab to any tab ----------
   // State is (scene, t). Not on the target tab: run t back to 0 (the seed, identical in every scene), swap, run forward.
   // Switching again mid-move just reverses t from wherever it is, so interruptions are continuous.
-  var scene = "spend", t = SCENES.spend.T, target = "spend", last = 0, raf = 0, fadeTimer = 0;
+  var scene = "spend", t = SCENES.spend.T, target = "spend", last = 0, raf = 0, fadeTimer = 0, enterTimer = 0;
   function draw() { show(scene); SCENES[scene].render(t); }
   function frame(now) {
     var dt = Math.min(64, now - last) * PLAYBACK; last = now;
-    if (scene !== target) { t -= dt * EXIT_FACTOR; if (t <= 0) { scene = target; t = 0; } }
+    if (scene !== target) {
+      t -= dt * EXIT_FACTOR;
+      if (t <= 0) {
+        if (PMS && scene === "save") { saveClearOffsets(); PMS.reset(); }   // §7.5: after a full exit the beads are home
+        scene = target; t = 0;
+      }
+    }
     else t = Math.min(SCENES[scene].T, t + dt);
     draw();
     raf = (scene === target && t >= SCENES[scene].T) ? 0 : requestAnimationFrame(frame);
+    if (!raf && PMS && scene === "save" && !saveLive) saveEnter();   // Save has settled: hand over to the beads
   }
 
   function setTarget(id) {
     if (!SCENES[id] || id === target) return;
     target = id;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (saveLive) {
+      if (reduced) { saveLeave(false); PMS.reset(); saveClearOffsets(); }   // §7.5: no exit motion, so no offsets
+      else saveLeave(true);
+    }
+    if (reduced) {
       // §6.4: the illustration still changes, with a fade out, swap, fade in; no other motion.
-      clearTimeout(fadeTimer);
+      clearTimeout(fadeTimer); clearTimeout(enterTimer);
       stage.style.transition = "opacity " + FADE_MS + "ms linear";
       stage.style.opacity = 0;
       fadeTimer = setTimeout(function () {
         scene = target; t = SCENES[scene].T; draw();
         stage.style.opacity = 1;
+        enterTimer = setTimeout(function () { if (PMS && scene === "save" && target === "save" && !saveLive) saveEnter(); }, FADE_MS);
       }, FADE_MS);
       return;
     }

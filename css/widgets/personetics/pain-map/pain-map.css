@@ -188,6 +188,60 @@
   height: 188px;
 }
 
+/* Save illustration, interactive beads (spec §7.7). Built by js/personetics/pain-map-save.js, shown once Save has settled.
+   The layer lets clicks through; only the beads take the pointer. */
+.pain-map__save-beads {
+  position: absolute;
+  inset: 0;
+  width: 228px;
+  height: 188px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pain-map__save-beads--live {
+  visibility: visible;
+}
+
+.pain-map__save-bead {
+  position: absolute;
+  left: 0;
+  top: 0;
+  cursor: grab;
+  will-change: transform;
+  transform-style: preserve-3d;
+  touch-action: pan-y; /* the page still scrolls vertically from a bead */
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: auto;
+}
+
+.pain-map__save-bead--held {
+  cursor: grabbing;
+}
+
+.pain-map__save-bead svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* One wall per edge of the shape, standing between the front and back faces. */
+.pain-map__save-bead i {
+  position: absolute;
+  display: block;
+}
+
+.pain-map__save-bead img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* Holds the one metaball filter; zero-size but not display: none, which would stop the filter applying. */
 .pain-map__filters {
   position: absolute;

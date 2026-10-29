@@ -17,6 +17,7 @@
 
 :root {
   --primitive-black: #393a3d;
+  --primitive-black-deep: #222325;
   --primitive-grey-dark: #6b6c72;
   --primitive-grey-medium: #e4e5e7;
   --primitive-grey-light: #f8f9fc;
@@ -28,6 +29,7 @@
   --primitive-disable: #b5b5b5;
   --primitive-red: #e5071a;
   --primitive-red-dark: #871105;
+  --primitive-red-deeper: #510a03;
   --primitive-beige: #f2f2f2;
 
   --spacing-4: 4px;
