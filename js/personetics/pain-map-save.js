@@ -31,6 +31,9 @@
     { shape: "coinBuilding", wire: 3, x: 68, d: 24, rot0: 0 },
     { shape: "dot", fill: "black", wire: 3, x: 156 },
     { shape: "star8", fill: "red", wire: 3, x: 200 },
+    { shape: "dot", fill: "white", wire: 0, x: 57 },
+    { shape: "dot", fill: "white", wire: 1, x: 210 },
+    { shape: "dot", fill: "white", wire: 3, x: 140 },
   ];
   const SIZE = { asterisk: [36, 36], star8: [36, 36], burst: [39.39, 40], dot: [16, 16] };
 
@@ -191,8 +194,8 @@
     star8: "M18 0L22.0779 8.15514L30.7279 5.27208L27.8449 13.9221L36 18L27.8449 22.0779L30.7279 30.7279L22.0779 27.8449L18 36L13.9221 27.8449L5.27208 30.7279L8.15514 22.0779L0 18L8.15514 13.9221L5.27208 5.27208L13.9221 8.15514L18 0Z",
     burst: "M19.696 0L20.7796 13.8548L26.5364 1.20615L22.816 14.596L32.5518 4.67911L24.4762 15.989L37.0166 10L25.5597 17.8658L39.3922 16.527L25.936 20L39.3922 23.473L25.5597 22.1342L37.0166 30L24.4762 24.011L32.5518 35.3209L22.816 25.404L26.5364 38.7939L20.7796 26.1452L19.696 40L18.6125 26.1452L12.8556 38.7939L16.576 25.404L6.84029 35.3209L14.9159 24.011L2.37554 30L13.8324 22.1342L-0.000110626 23.473L13.456 20L-0.000110626 16.527L13.8324 17.8658L2.37554 10L14.9159 15.989L6.84029 4.67911L16.576 14.596L12.8556 1.20615L18.6125 13.8548L19.696 0Z",
   };
-  const FILL = { black: "var(--primitive-black)", red: "var(--primitive-red)", redDark: "var(--primitive-red-dark)" };
-  const EDGE = { black: "var(--primitive-black-deep)", red: "var(--primitive-red-dark)", redDark: "var(--primitive-red-deeper)" };
+  const FILL = { black: "var(--primitive-black)", red: "var(--primitive-red)", redDark: "var(--primitive-red-dark)", white: "var(--primitive-white)" };
+  const EDGE = { black: "var(--primitive-black-deep)", red: "var(--primitive-red-dark)", redDark: "var(--primitive-red-deeper)", white: "var(--primitive-grey-medium)" };
   const COIN_SRC = { coinLeaf: "/assets/personetics/pain-map/coin-leaf.png", coinWoman: "/assets/personetics/pain-map/coin-woman.png", coinBuilding: "/assets/personetics/pain-map/coin-building.png" };
   const THICK = 4; // px between the front and back face
 
@@ -331,7 +334,7 @@
 
   // ---------- Interface for the transition script (§7.5) ----------
   window.PainMapSave = {
-    homes: ORIGINAL,                       // static centres of the 14 items: { x, y, coin }, by bead index
+    homes: ORIGINAL,                       // static centres of the 17 items: { x, y, coin }, by bead index
     enter: function () {                   // Save has settled: show the beads and run
       live = true;
       layer.classList.add("pain-map__save-beads--live");

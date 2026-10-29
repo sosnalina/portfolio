@@ -266,13 +266,8 @@
   var PMS = window.PainMapSave;
   var saveMap = [];     // saveMap[bead index] = the .pe layer of that bead's static item
   var saveLive = false; // true while the beads are shown (Save settled)
-  arr(sceneEls.save.querySelectorAll(".pe")).forEach(function (g) {
-    // §7.2: the three white wire-gap dots stay in the engine (makeSave() has just measured them, so its timings and
-    // JITTER indices are unchanged) but are never visible, so the wires are continuous at every moment.
-    if (g.querySelector('[style*="--primitive-white"]')) g.style.visibility = "hidden";
-  });
   if (PMS) {
-    var saveLayers = pe("save").filter(function (it) { return !it.g.querySelector('[style*="--primitive-white"]'); });
+    var saveLayers = pe("save");
     PMS.homes.forEach(function (h, bi) {   // §7.5: the item whose centre is within 3 px of the bead's original home
       var best = null;
       saveLayers.forEach(function (it) {
