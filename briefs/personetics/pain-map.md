@@ -482,7 +482,7 @@ Quotes block room = 282 − 71.36 header − 19 top gap = 191.64px. At 12px / 17
 ## 4. Open — do not build now
 - **Row hover state** — Hadar wants one, not designed yet. **Raise before motion is closed.**
 - Tab-content transition (the toggle's own movement already ships in phase 1).
-- Illustration animation: the tab-switch transition is specced in §6. Any other motion inside a settled illustration: none designed.
+- Illustration animation: the tab-switch transition is specced in §6; the Save illustration's interaction is specced in §7. Plan and Spend interactions inside a settled illustration: none designed. Coins turning (§7.8): undecided.
 - Figma frame `closed` (`2003:51642`) still shows the old circle button; update it to the plus or delete it so it cannot mislead.
 
 ## 5. Open — content, decide later (Hadar, 28 Oct)
@@ -798,3 +798,460 @@ function frame(now) {
 - Reduced motion: fade 75 + 75 ms, no other motion.
 - `PainMap.checkOverflow()` still returns the same findings as before (it must not start a transition).
 - Phase 1 and the row motion behave exactly as before.
+
+## 7. Save illustration, interactive (phase 3a, 29 Oct 2026)
+
+Scope: the **Save** illustration only (the abacus). Plan and Spend get their own sections later. Everything in this section was designed and approved in the reference mock, and the mock's code is pasted in §7.9 and wins over any prose here.
+
+### 7.0 Definition of done
+- **What Hadar looks at:** `/case-studies/personetics/`, section 04, Save tab, next to the approved reference: artifact "Save Abacus", `https://claude.ai/artifact/WErqQksHdw9Z2U1VnqJtDm`, version 5, sliders at their defaults (Glide 45, Bounce 55, Spin 100), size 1×. She drags, flings and pushes beads, then switches tabs (also while a bead is mid-glide and while one is held) and comes back.
+- **Looks right when:** the settled Save looks the same as before (§6, §1.4) except the wire gaps (§7.2); in the page a bead behaves the same as in the reference at the same size; no two beads ever visibly overlap or leave their wire; a bead at rest is as sharp as the static drawing.
+- **Out of scope:** coins turning (parked, §7.8), Plan and Spend interactions, keyboard control, sound, the sliders and the size buttons of the mock (they were only for tuning).
+
+### 7.1 Purpose (animation-planning-standard §1)
+The Save illustration is an abacus: four wires with beads. Once it has landed it should behave like the real object, so the reader can play with it. A bead slides only along its own wire, glides on after a fling, spins like a bead on a rod, bumps its neighbours and the ends of the wire, and never passes through anything. It is a toy, not information: nothing here is needed to understand the case study.
+
+### 7.2 What is on screen
+- **Wires:** the four horizontal wires of the static illustration, same positions: y = 18.75, 68.75, 119.75, 170.75 in the 228 × 188 box (the wire is drawn 0.5 thick, centred on these). The wires stay the transition's own SVG lines.
+- **Wire gaps removed (design change, Hadar to confirm):** the static drawing has three white dots (at translate (132,163), (202,61), (49,10), fill `--primitive-white`) that cut a gap in a wire. A bead can now slide away from there, so the gap would sit in the wrong place. The wires must be continuous at every moment, arrival included. The three layers are the only layers in the Save partial whose fill is `var(--primitive-white)`. **They stay in the engine** (so `makeSave()` still sees 17 items and the §6 timings, `JITTER` indices and spin directions do not change) but are made invisible (`visibility: hidden`) right after `makeSave()` has measured them. Do not delete them before `makeSave()` runs.
+- **Beads (14):** the objects in the static drawing. They keep their left-to-right order on their wire for ever.
+
+| # | Shape | Fill | Wire (0 = top) | Home x (centre) | Size |
+|---|---|---|---|---|---|
+| 0 | asterisk | black | 0 | 112 | 36 × 36 |
+| 1 | dot | red | 0 | 155.5 | 16 × 16 |
+| 2 | dot | red dark | 0 | 172.5 | 16 × 16 |
+| 3 | coin leaf | n/a | 1 | 27 | 29.26 diameter, rotated 14.5421° |
+| 4 | asterisk | red | 1 | 68 | 36 × 36 |
+| 5 | coin woman | n/a | 1 | 184.5 | 35 diameter |
+| 6 | star8 | black | 2 | 31 | 36 × 36 |
+| 7 | dot | red dark | 2 | 92.625 | 16 × 16 |
+| 8 | coin leaf | n/a | 2 | 111.375 | 19.5 diameter, rotated 14.5421° |
+| 9 | burst | red | 2 | 162 | 39.39 × 40 |
+| 10 | dot | red dark | 3 | 23 | 16 × 16 |
+| 11 | coin building | n/a | 3 | 68 | 24 diameter |
+| 12 | dot | black | 3 | 156 | 16 × 16 |
+| 13 | star8 | red | 3 | 200 | 36 × 36 |
+
+- **Four home positions differ from the static drawing** (design change, flagged): in the static drawing these touch or overlap by up to 2 px, and real collisions need them apart. #1 moves 156 → 155.5, #2 172 → 172.5, #7 94 → 92.625, #8 110 → 111.375 (the code computes this itself in `settleHomes()`; these numbers are the result, to check against). Nothing moves by more than 1.4 px.
+- **Colours:** black `--primitive-black`, red `--primitive-red`, red dark `--primitive-red-dark` (the same as the static drawing; the mock's `--shape-*` names are mock-only).
+- **Coins:** the real images `coin-leaf.png`, `coin-woman.png`, `coin-building.png` from `assets/personetics/pain-map/` (the mock draws stand-ins, which are not to be ported). They do not turn (§7.8).
+
+### 7.3 The solid (what a bead is)
+A bead is a thin solid, not a flat picture, so it reads as an object when it turns.
+- Container `transform-style: preserve-3d`, with the front face and the back face (each the same SVG shape) at `translateZ(+2px)` and `translateZ(-2px)`: thickness `THICK` = 4 px.
+- One wall per edge of the outline, standing between the faces: an `<i>` of width edge length + 0.5, height 4 px, `rotateZ(edge angle) rotateX(90deg)` about its middle. The outline is read from the shape's own path data (only `M L H V Z`); a dot is a 28-sided polygon. Wall counts as built in the reference: asterisk 24, star8 16, burst 36, dot 28.
+- **Edge colours (Hadar's call):** red beads get red dark; red dark beads get a deeper red; black beads get a deeper black. Hex values are `#871105` (= `--primitive-red-dark`, already a token), `#510a03` and `#222325`. The last two are new: add them to `css/tokens.css` as primitives named `--primitive-red-deeper` (`#510a03`) and `--primitive-black-deep` (`#222325`); no hex anywhere else, and use them through `var()`.
+- **Turning:** the bead rotates about the horizontal axis through its centre, which lies on the wire (`rotateX`), with `perspective(900px)` on the bead's own transform. It does **not** turn about a vertical axis. A bead at rest is face-on and unrotated (angle reset to 0) so the browser draws it as sharp as the static drawing.
+- Painting: the 14 beads sit above the wires (§7.7).
+
+### 7.4 Behaviour
+1. **Drag.** Pressing a bead picks it up (pointer capture); it follows the pointer horizontally on its wire only, keeping the offset from where it was grabbed. It can travel as far as it can with every neighbour stacked against the wire's ends. It cannot leave the wire or pass a neighbour; pushed against a neighbour, it pushes it.
+2. **Fling.** On release the bead keeps the pointer's speed (smoothed, capped at ±1200 px/s) and glides, slowing with friction.
+3. **Glide and bounce.** Friction constant `mu` 2.4675 (= Glide 45 in the mock), restitution `e` 0.55 (Bounce 55). Below 25 px/s relative speed a contact does not bounce. Wire ends bounce the same way.
+4. **Collisions.** Beads on a wire are a chain: neighbours exchange impulse weighted by mass (`m` = `max(0.5, (r/8)²)`, so bigger beads are heavier). Collision radius = drawn radius + 0.5 px (`GAP` 1 px), which also covers the small growth of a bead turning in perspective. After every step an exact position fix guarantees no overlap and nothing past an end.
+5. **Spin.** A held bead turns as soon as it moves (a clear base turn plus more the faster the drag). A free bead turns only when gliding faster than about 60 px/s (full effect from 180 px/s). Collisions kick the spin of both beads, in opposite directions, the lighter one more. Spin decays; below 1.2 rad/s a bead eases to the nearest face-on pose, so it never stops edge-on. Maximum 40 rad/s. Spin gain `spin` = 1 (Spin 100).
+6. **Time step.** Fixed 1/240 s steps with an accumulator, frame time capped at 0.05 s, so behaviour does not depend on the screen's refresh rate.
+7. **Click without drag:** the bead does nothing special (it may flick slightly with the pointer's residual speed, which is 0 for a still click).
+8. **Idle:** when no bead is held and every bead has stopped and is face-on, the loop stops (no per-frame work at rest). It restarts on the next press.
+
+### 7.5 Joining the tab-switch transition (§6)
+The transition engine keeps driving everything except the settled, interactive state.
+- **Settled Save = interactive.** When Save has finished arriving (`scene === "save"` and `t >= T`), hide the 14 SVG item layers (`visibility: hidden`, they keep their boxes) and show the bead layer, at the same positions. The wires are the transition's own lines and stay. This swap must be invisible: a bead at home looks like its static item.
+- **Mapping SVG item to bead:** by position. The item layer whose centre is within 3 px of the bead's home x and wire y (using the original home, before the four 0.5–1.4 px shifts) is the bead's item.
+- **Leaving.** When the reader clicks another tab while Save is settled: (a) release any held bead and zero all velocities and spins, freezing the simulation; (b) show the SVG items again, each carrying the offset of its bead: a horizontal shift `dx = bead x − item's home x`, and, for beads that are not coins, a vertical squash `scale(1, cos(angle))` about the wire's y (this reproduces the turning bead's outline; the back face looks identical to the front); (c) hide the bead layer; (d) the transition then plays exactly as in §6, the items leaving from where they are. Apply the offset on a wrapper `<g>` *inside* the item's `.pe` layer, so the engine's own transform on the `.pe` layer is untouched and §6.8 needs no change.
+- **Coming back mid-exit.** The engine reverses smoothly (§6.3). The offsets stay as they were, so items return to where the reader left them, and when Save is settled again the beads continue from those positions (angle eased to face-on by the normal rule).
+- **After a full exit** (`t` reaches 0 for Save): clear all offsets and reset every bead to its home (positions, velocity, spin, angle). The next arrival is the normal §6 arrival from home.
+- **Interface between the two scripts:** a small global `PainMapSave` exported by the new file, with `enter()` (settled: show and run), `leave()` (freeze, return `[{ item index, dx, angle }]`) and `reset()` (after a full exit). The transition script calls them; the new file does not know about tabs. Load the new file before `pain-map-illustration.js`.
+- A tab click while another scene is the target never touches the beads (they are hidden and frozen).
+- **Reduced-motion path** (§6.4 swaps scenes without the frame loop): leaving Save calls `leave()` then `reset()` at once and applies no offsets (there is no exit motion to carry them); arriving at Save calls `enter()` after the swap and fade-in.
+
+### 7.6 Reduced motion (standard §8)
+The transition keeps its 75 + 75 ms fade (§6.4). The beads remain draggable (direct manipulation by the reader is not motion on its own). Under `prefers-reduced-motion: reduce`: no glide after release (velocity 0), no spin at any time (angle stays 0), no bounce; a bead still stops against a neighbour, and a held bead still pushes its neighbours. This is Claude's call; Hadar to confirm.
+
+### 7.7 Markup and CSS (Claude's call; layout positions do not change)
+- Inside the Save `.pain-map__scene` (228 × 188), add one `.pain-map__save-beads` layer: `position: absolute; inset: 0; width: 228px; height: 188px`, `visibility: hidden` until Save is settled, above the SVG, `aria-hidden="true"`. Each bead is a `.pain-map__save-bead`: `position: absolute; left: 0; top: 0; cursor: grab; will-change: transform; transform-style: preserve-3d; touch-action: pan-y` (the page still scrolls vertically from a bead; a horizontal drag moves the bead). `cursor: grabbing` while held. `user-select: none`.
+- Pointer events on the layer: `pointerdown` on a bead starts a drag; `pointermove` and `pointerup`/`pointercancel` on the same layer (pointer capture on the bead). At display scale 1 the pointer's x inside the layer is `clientX − layer.getBoundingClientRect().left`.
+- The mock's controls, size buttons, zoom and `applyZoom` are not ported (display scale is 1).
+- The beads are decorative: the illustration stays `aria-hidden`; there is no keyboard control (§7.8).
+- New file `js/personetics/pain-map-save.js`, loaded from the Personetics page before `pain-map-illustration.js`. Bead CSS goes with the widget's existing CSS.
+- Ids and classes carry the `pain-map-` prefix. Edge and shape colours are tokens; no hex in any file touched.
+
+### 7.8 Not in this phase
+- **Coins turning.** They are images; how they should turn is undecided, so they do not turn. When decided it is one change in `spinStep` and `render`.
+- Plan and Spend interactions.
+- Keyboard and screen-reader control of the beads.
+- Sliders for Glide, Bounce and Spin (the numbers in §7.4 are final unless Hadar changes them by eye).
+
+### 7.9 Reference code (approved, version 5): port this, do not re-derive
+The first block is the simulation. It touches no DOM and must be ported unchanged except for what §7.10 lists. The second block is the mock's page script (shapes, solid construction, pointer handling, render, loop, controls). Where it differs from §7.4–7.7, the code wins.
+
+Hash of the first block (sha256, exactly the text between the fence lines): `2474601c25477e13dc826bfd976b976167a8e29ff5fc03fffcbb89fc8c40e7a2`
+
+```js
+const W = 228, H = 188;
+const WIRE_Y = [18.75, 68.75, 119.75, 170.75];
+const GAP = 1; // px of clear space kept between neighbours, covers the small growth of a flipping shape in perspective
+const P = { mu: 2.5, e: 0.55, spin: 1 };
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const smooth01 = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const LEAF_ROT = (14.5421 * Math.PI) / 180;
+
+// Home positions are the centres of the objects in the static Save illustration.
+const SPECS = [
+  { shape: "asterisk", fill: "black", wire: 0, x: 112 },
+  { shape: "dot", fill: "red", wire: 0, x: 156 },
+  { shape: "dot", fill: "redDark", wire: 0, x: 172 },
+  { shape: "coinLeaf", wire: 1, x: 27, d: 29.26, rot0: LEAF_ROT },
+  { shape: "asterisk", fill: "red", wire: 1, x: 68 },
+  { shape: "coinWoman", wire: 1, x: 184.5, d: 35, rot0: 0 },
+  { shape: "star8", fill: "black", wire: 2, x: 31 },
+  { shape: "dot", fill: "redDark", wire: 2, x: 94 },
+  { shape: "coinLeaf", wire: 2, x: 110, d: 19.5, rot0: LEAF_ROT },
+  { shape: "burst", fill: "red", wire: 2, x: 162 },
+  { shape: "dot", fill: "redDark", wire: 3, x: 23 },
+  { shape: "coinBuilding", wire: 3, x: 68, d: 24, rot0: 0 },
+  { shape: "dot", fill: "black", wire: 3, x: 156 },
+  { shape: "star8", fill: "red", wire: 3, x: 200 },
+];
+const SIZE = { asterisk: [36, 36], star8: [36, 36], burst: [39.39, 40], dot: [16, 16] };
+
+function makeBead(s, i) {
+  const coin = s.shape.indexOf("coin") === 0;
+  const w = coin ? s.d : SIZE[s.shape][0];
+  const h = coin ? s.d : SIZE[s.shape][1];
+  const r = w / 2;
+  return {
+    i, shape: s.shape, fill: s.fill, wire: s.wire, home: s.x, coin, w, h, r,
+    rc: r + GAP / 2, m: Math.max(0.5, (r / 8) * (r / 8)),
+    x: s.x, y: WIRE_Y[s.wire], vx: 0, ang: 0, om: 0, rot0: s.rot0 || 0,
+  };
+}
+const beads = SPECS.map(makeBead);
+// Beads cannot pass each other on a wire, so each wire keeps one fixed left-to-right order.
+const wires = WIRE_Y.map((_, wi) => beads.filter((b) => b.wire === wi).sort((a, b) => a.home - b.home));
+
+// A few beads in the static illustration touch or overlap (by up to about 2px). With real collisions
+// each pair starts GAP apart instead: every overlapping pair is spread evenly, and that becomes home.
+function settleHomes() {
+  const moved = [];
+  for (const arr of wires) {
+    for (let it = 0; it < 80; it++) {
+      for (let i = 0; i < arr.length - 1; i++) {
+        const a = arr[i], b = arr[i + 1];
+        const ov = a.x + a.rc - (b.x - b.rc);
+        if (ov > 0) { a.x -= ov / 2; b.x += ov / 2; }
+      }
+    }
+    for (const b of arr) {
+      if (Math.abs(b.x - b.home) > 0.01) moved.push({ i: b.i, wire: b.wire, from: b.home, to: b.x });
+      b.home = b.x;
+    }
+  }
+  return moved;
+}
+const movedHomes = settleHomes();
+
+function resetBeads() {
+  beads.forEach((b) => { b.x = b.home; b.vx = 0; b.ang = 0; b.om = 0; });
+}
+
+function kick(b, v, share) { b.om = clamp(b.om + (P.spin * v * 0.5 * share) / b.rc, -40, 40); }
+
+function walls(arr, drag) {
+  for (const b of arr) {
+    if (b === drag) continue;
+    if (b.x - b.rc < 0) {
+      b.x = b.rc;
+      if (b.vx < 0) { const v = -b.vx; b.vx = v > 25 ? P.e * v : 0; kick(b, -v, 0.5); }
+    } else if (b.x + b.rc > W) {
+      b.x = W - b.rc;
+      if (b.vx > 0) { const v = b.vx; b.vx = v > 25 ? -P.e * v : 0; kick(b, v, 0.5); }
+    }
+  }
+}
+
+function pair(a, b, drag, impulse) {
+  const ov = a.x + a.rc - (b.x - b.rc);
+  if (ov <= 0) return;
+  const aFix = a === drag, bFix = b === drag;
+  if (aFix) b.x += ov;
+  else if (bFix) a.x -= ov;
+  else { const t = a.m + b.m; a.x -= (ov * b.m) / t; b.x += (ov * a.m) / t; }
+  if (!impulse) return;
+  const rel = a.vx - b.vx;
+  if (rel <= 0) return;
+  const iA = aFix ? 0 : 1 / a.m, iB = bFix ? 0 : 1 / b.m;
+  const e = rel > 25 ? P.e : 0;
+  const j = ((1 + e) * rel) / (iA + iB);
+  a.vx -= j * iA;
+  b.vx += j * iB;
+  // Two bodies meeting spin in opposite directions, the lighter one more.
+  if (!aFix) kick(a, rel, iA / (iA + iB));
+  if (!bFix) kick(b, -rel, iB / (iA + iB));
+}
+
+// Exact position fix at the end of every step. Order on a wire never changes, so one sweep
+// left to right (push right) and one right to left (push left) leaves no overlap and nothing
+// past an end. The dragged bead is the one thing that never moves here.
+function project(arr, drag) {
+  const n = arr.length;
+  for (let i = 0; i < n; i++) {
+    const b = arr[i];
+    if (b === drag) continue;
+    const lo = i === 0 ? b.rc : arr[i - 1].x + arr[i - 1].rc + b.rc;
+    if (b.x < lo) b.x = lo;
+  }
+  for (let i = n - 1; i >= 0; i--) {
+    const b = arr[i];
+    if (b === drag) continue;
+    const hi = i === n - 1 ? W - b.rc : arr[i + 1].x - arr[i + 1].rc - b.rc;
+    if (b.x > hi) b.x = hi;
+  }
+}
+
+function spinStep(b, dt, drag) {
+  // Coins are images: how they should turn is still undecided, so they do not turn.
+  if (b.coin) { b.om = 0; b.ang = 0; return; }
+  const sp = Math.abs(b.vx);
+  // A bead you are dragging turns at any speed. One gliding free turns only once it moves fast enough.
+  const held = b === drag;
+  if (held) {
+    // Held: a clear base turn the moment it moves, plus more the faster you drag.
+    const target = Math.sign(b.vx) * ((sp / b.rc) * 0.8 + 2.5) * P.spin;
+    b.om += (target - b.om) * (1 - Math.exp(-dt * 12)) * smooth01(sp / 12);
+  } else {
+    const g = smooth01((sp - 60) / 120);
+    if (g > 0) {
+      const target = (Math.sign(b.vx) * sp / b.rc) * 0.35 * P.spin;
+      b.om += (target - b.om) * (1 - Math.exp(-dt * 10)) * g;
+    }
+  }
+  b.om *= Math.exp(-1.3 * dt);
+  b.om = clamp(b.om, -40, 40);
+  // A flipped shape that stops edge-on would vanish: ease it to the nearest face-on pose.
+  if (!b.coin && b !== drag && Math.abs(b.om) < 1.2) {
+    b.om *= Math.exp(-8 * dt);
+    b.ang += (Math.round(b.ang / Math.PI) * Math.PI - b.ang) * (1 - Math.exp(-12 * dt));
+  }
+  b.ang += b.om * dt;
+  // At rest it is face-on, and the front and back look identical, so reset to the pose the browser draws sharpest.
+  if (!b.coin && b !== drag && Math.abs(b.om) < 0.02 && Math.abs(b.ang - Math.round(b.ang / Math.PI) * Math.PI) < 0.003) { b.ang = 0; b.om = 0; }
+}
+
+function stepWire(arr, dt, drag, target) {
+  const n = arr.length;
+  for (const b of arr) {
+    if (b === drag) continue;
+    b.x += b.vx * dt;
+    b.vx *= Math.exp(-P.mu * dt);
+    if (Math.abs(b.vx) < 3) b.vx *= Math.exp(-12 * dt);
+  }
+  if (drag) {
+    const i = arr.indexOf(drag);
+    let L = drag.rc, R = W - drag.rc;
+    for (let j = 0; j < i; j++) L += 2 * arr[j].rc;
+    for (let j = i + 1; j < n; j++) R -= 2 * arr[j].rc;
+    drag.x = clamp(target, L, R); // the most it can travel with every neighbour stacked against the wall
+  }
+  for (let it = 0; it < 4; it++) {
+    walls(arr, drag);
+    for (let i = 0; i < n - 1; i++) pair(arr[i], arr[i + 1], drag, it === 0);
+    for (let i = n - 2; i >= 0; i--) pair(arr[i], arr[i + 1], drag, false);
+  }
+  project(arr, drag);
+  for (const b of arr) spinStep(b, dt, drag);
+}
+
+function stepAll(dt, drag, target) {
+  for (let wi = 0; wi < wires.length; wi++) stepWire(wires[wi], dt, drag && drag.wire === wi ? drag : null, target);
+}
+```
+
+```js
+// ---------- Shapes ----------
+const PATHS = {
+  asterisk: "M22.5146 0V7.27246L27.5146 2.27246L34.0303 8.78809L29.333 13.4854H36V22.6992H28.8496L33.8789 27.7285L27.3633 34.2441L22.5146 29.3955V36H13.2998V29.5186L8.57422 34.2441L2.05859 27.7285L7.08789 22.6992H0V13.4854H6.60449L1.90723 8.78809L8.42285 2.27246L13.2998 7.14941V0H22.5146Z",
+  star8: "M18 0L22.0779 8.15514L30.7279 5.27208L27.8449 13.9221L36 18L27.8449 22.0779L30.7279 30.7279L22.0779 27.8449L18 36L13.9221 27.8449L5.27208 30.7279L8.15514 22.0779L0 18L8.15514 13.9221L5.27208 5.27208L13.9221 8.15514L18 0Z",
+  burst: "M19.696 0L20.7796 13.8548L26.5364 1.20615L22.816 14.596L32.5518 4.67911L24.4762 15.989L37.0166 10L25.5597 17.8658L39.3922 16.527L25.936 20L39.3922 23.473L25.5597 22.1342L37.0166 30L24.4762 24.011L32.5518 35.3209L22.816 25.404L26.5364 38.7939L20.7796 26.1452L19.696 40L18.6125 26.1452L12.8556 38.7939L16.576 25.404L6.84029 35.3209L14.9159 24.011L2.37554 30L13.8324 22.1342L-0.000110626 23.473L13.456 20L-0.000110626 16.527L13.8324 17.8658L2.37554 10L14.9159 15.989L6.84029 4.67911L16.576 14.596L12.8556 1.20615L18.6125 13.8548L19.696 0Z",
+};
+const FILL = { black: "var(--shape-black)", red: "var(--shape-red)", redDark: "var(--shape-red-dark)" };
+const EDGE = { black: "var(--edge-black)", red: "var(--edge-red)", redDark: "var(--edge-red-dark)" };
+const THICK = 4; // px between the front and back face
+
+// Outline of a shape as points, read from its path (these paths use only M, L, H, V and Z).
+function polyPoints(d) {
+  const pts = [];
+  let x = 0, y = 0, m;
+  const re = /([MLHVZ])([^MLHVZ]*)/g;
+  while ((m = re.exec(d))) {
+    const n = m[2].trim() ? m[2].trim().split(/[\s,]+/).map(Number) : [];
+    if (m[1] === "M" || m[1] === "L") { x = n[0]; y = n[1]; pts.push([x, y]); }
+    else if (m[1] === "H") { x = n[0]; pts.push([x, y]); }
+    else if (m[1] === "V") { y = n[0]; pts.push([x, y]); }
+  }
+  return pts;
+}
+function circlePoints(cx, cy, r, seg) {
+  const pts = [];
+  for (let k = 0; k < seg; k++) pts.push([cx + r * Math.cos((k / seg) * Math.PI * 2), cy + r * Math.sin((k / seg) * Math.PI * 2)]);
+  return pts;
+}
+
+// Stand-in coins: silver discs with a simple engraved mark so a turn is easy to read.
+function coinMark(shape) {
+  const g = '<g fill="#7f838a">';
+  if (shape === "coinLeaf") {
+    let p = "";
+    for (let k = 0; k < 5; k++) p += '<ellipse cx="50" cy="31" rx="6.5" ry="' + (k === 0 ? 17 : 13) + '" transform="rotate(' + k * 72 + ' 50 50)"/>';
+    return g + p + '<circle cx="50" cy="50" r="5" fill="#b9bcc1"/></g>';
+  }
+  if (shape === "coinWoman") return g + '<circle cx="48" cy="38" r="13"/><path d="M20 80 Q48 50 78 80 Z"/></g>';
+  return g + '<path d="M20 44 L50 24 L80 44 Z"/><rect x="24" y="48" width="52" height="5"/><rect x="28" y="56" width="6" height="16"/><rect x="41" y="56" width="6" height="16"/><rect x="54" y="56" width="6" height="16"/><rect x="67" y="56" width="6" height="16"/><rect x="20" y="75" width="60" height="6"/></g>';
+}
+function beadMarkup(b) {
+  if (b.coin) {
+    const id = "cg" + b.i;
+    return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><radialGradient id="' + id + '" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#f3f4f5"/><stop offset=".6" stop-color="#c8cacf"/><stop offset="1" stop-color="#9a9da3"/></radialGradient></defs><circle cx="50" cy="50" r="48.5" fill="url(#' + id + ')" stroke="#7d8086" stroke-width="2"/><circle cx="50" cy="50" r="42" fill="none" stroke="#8a8d93" stroke-width="1.4" stroke-dasharray="1.6 3.2"/>' + coinMark(b.shape) + "</svg>";
+  }
+  // A solid: the shape on the front and back, and a wall along every edge between them.
+  const vb = b.shape === "dot" ? "0 0 16 16" : b.shape === "burst" ? "0 0 39.3922 40" : "0 0 36 36";
+  const inner = b.shape === "dot"
+    ? '<circle cx="8" cy="8" r="8" fill="' + FILL[b.fill] + '"/>'
+    : '<path d="' + PATHS[b.shape] + '" fill="' + FILL[b.fill] + '"/>';
+  const face = (z) => '<svg viewBox="' + vb + '" style="transform:translateZ(' + z + 'px)" aria-hidden="true" focusable="false">' + inner + "</svg>";
+  const pts = b.shape === "dot" ? circlePoints(8, 8, 8, 28) : polyPoints(PATHS[b.shape]);
+  let walls = "";
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
+    if (len < 0.01) continue;
+    const wl = len + 0.5; // a hair longer than the edge so no seam shows at the corners
+    walls += '<i class="wall" style="left:' + ((p[0] + q[0]) / 2 - wl / 2).toFixed(3) + "px;top:" + ((p[1] + q[1]) / 2 - THICK / 2).toFixed(3) + "px;width:" + wl.toFixed(3) + "px;height:" + THICK + "px;background:" + EDGE[b.fill] + ";transform:rotateZ(" + Math.atan2(dy, dx).toFixed(5) + "rad) rotateX(90deg)\"></i>";
+  }
+  return walls + face(-THICK / 2) + face(THICK / 2);
+}
+
+// ---------- Page ----------
+const stage = document.getElementById("stage");
+const outer = document.getElementById("outer");
+beads.forEach((b) => {
+  const el = document.createElement("div");
+  el.className = "bead";
+  el.dataset.i = b.i;
+  el.style.width = b.w + "px";
+  el.style.height = b.h + "px";
+  el.innerHTML = beadMarkup(b);
+  stage.appendChild(el);
+  b.el = el;
+});
+
+let zoom = 1, scale = 1;
+function applyZoom() {
+  const room = outer.parentElement.parentElement.clientWidth - 58; // stage box padding + border
+  scale = Math.max(0.5, Math.min(zoom, room / W));
+  outer.style.width = W * scale + "px";
+  outer.style.height = H * scale + "px";
+  stage.style.transform = "scale(" + scale + ")";
+}
+window.addEventListener("resize", applyZoom);
+
+let drag = null, target = 0, grab = 0, pv = 0, lastX = 0, lastT = 0;
+const toStageX = (e) => (e.clientX - outer.getBoundingClientRect().left) / scale;
+stage.addEventListener("pointerdown", (e) => {
+  const el = e.target.closest(".bead");
+  if (!el) return;
+  const b = beads[+el.dataset.i];
+  drag = b;
+  el.classList.add("drag");
+  el.setPointerCapture(e.pointerId);
+  const px = toStageX(e);
+  grab = px - b.x; target = b.x; pv = 0; lastX = px; lastT = e.timeStamp;
+  e.preventDefault();
+});
+stage.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const px = toStageX(e);
+  target = px - grab;
+  const dtm = (e.timeStamp - lastT) / 1000;
+  if (dtm > 0.002) { pv += ((px - lastX) / dtm - pv) * 0.4; lastX = px; lastT = e.timeStamp; }
+});
+function release() {
+  if (!drag) return;
+  drag.vx = clamp(pv, -1200, 1200);
+  drag.el.classList.remove("drag");
+  drag = null;
+}
+stage.addEventListener("pointerup", release);
+stage.addEventListener("pointercancel", release);
+
+function render() {
+  for (const b of beads) {
+    const tx = b.x - b.w / 2, ty = b.y - b.h / 2;
+    let t = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px)";
+    // Coins turn flat. Everything else flips around the wire (the horizontal axis through its centre).
+    if (b.coin) t += " rotate(" + (b.rot0 + b.ang).toFixed(4) + "rad)";
+    else t += " perspective(900px) rotateX(" + b.ang.toFixed(4) + "rad)";
+    b.el.style.transform = t;
+  }
+}
+
+let last = performance.now(), acc = 0;
+function frame(now) {
+  let dt = (now - last) / 1000;
+  last = now;
+  if (dt > 0.05) dt = 0.05;
+  acc += dt;
+  if (drag && now - lastT > 60) pv *= Math.exp(-dt * 25); // a held-still pointer carries no speed
+  const h = 1 / 240;
+  while (acc >= h) {
+    if (drag) drag.vx = pv;
+    stepAll(h, drag, target);
+    acc -= h;
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+
+// ---------- Controls ----------
+const $ = (id) => document.getElementById(id);
+function readSliders() {
+  const g = $("glide").value / 100;
+  P.mu = 7 * (1 - g) * (1 - g) + 0.35;
+  P.e = $("bounce").value / 100;
+  P.spin = $("spin").value / 100;
+  $("o-glide").textContent = $("glide").value;
+  $("o-bounce").textContent = (P.e).toFixed(2);
+  $("o-spin").textContent = P.spin.toFixed(2) + "×";
+}
+["glide", "bounce", "spin"].forEach((id) => $(id).addEventListener("input", readSliders));
+document.querySelectorAll('input[name="zoom"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) { zoom = +r.value; applyZoom(); } }));
+$("reset").addEventListener("click", resetBeads);
+
+readSliders();
+applyZoom();
+render();
+requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
+```
+
+### 7.10 What changes in the port (everything else is copied)
+1. **Constants:** `P.mu` = 2.4675, `P.e` = 0.55, `P.spin` = 1 (the slider defaults). Delete `readSliders`, the slider and zoom listeners, `applyZoom`, `zoom`, `scale` and `$("reset")`; `toStageX` uses scale 1. Keep `resetBeads` (called by `PainMapSave.reset()`).
+2. **Coins:** delete `coinMark` and the coin branch of `beadMarkup`; a coin bead is an `<img>` of the real PNG at `w × h`, with `rot0` as a CSS rotation (the leaf coins keep 14.5421°). `spinStep` keeps its early return for coins.
+3. **Tokens:** `--shape-*` becomes the primitives of §7.2; `--edge-*` becomes the tokens of §7.3. In the mock these are `var()` strings inside inline styles on walls and faces; keep them as `var()`, never hex.
+4. **Names:** every class and id carries the `pain-map-` prefix; the stage, the wires SVG and the `.drag` class are replaced by §7.7.
+5. **Where it runs:** beads are created inside the Save scene (§7.7), not a standalone page; `requestAnimationFrame` starts on press or on `enter()` and stops at rest (§7.4 item 8).
+6. **Touch:** `touch-action: pan-y` instead of `none`; a `pointercancel` releases the bead as in the code.
+7. **Reduced motion:** §7.6.
+8. **Transition hooks:** `PainMapSave.enter/leave/reset` (§7.5). Nothing else in the sim changes.
+
+### 7.11 Checklist for the build (Claude Code reports each as pass / fail / not measured)
+- Settled Save, before touching anything, looks the same as the static partial (compare at 1×), except the removed wire gaps.
+- Every bead drags along its own wire only, never off it, never past a neighbour; fling, glide and bounce feel like the reference side by side.
+- A held bead spins as soon as it moves; a fast fling spins on its own; no bead rests edge-on.
+- No frame shows two beads overlapping or a bead cut by a wire end (watch pushes against both ends, and two beads pushed together).
+- A bead at rest is as sharp as the static drawing.
+- Switch tab while a bead is mid-glide, while one is held, and while one is mid-spin: the items leave from where the beads were, with no jump at the first frame beyond the squash of a turning bead; the transition times are unchanged (§6.0).
+- Switch tab and back before the exit finishes: the beads are where she left them. Switch away, wait, come back: the beads are at home.
+- Reduced motion: §7.6.
+- No hex in any file touched; no `Math.random()`; ids and classes prefixed; `tokens.css` has exactly two new lines.
+- Phase 1, the row motion and §6 behave as before (Plan and Spend unchanged).
