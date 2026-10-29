@@ -1266,3 +1266,343 @@ The first build read the three white dots as wire gaps and hid them. Hadar: they
 - `js/personetics/pain-map-illustration.js`: delete the loop that sets the white layers to `visibility: hidden`, and drop the white filter from `saveLayers` (use `pe("save")` as is). The white layers were always in the engine, so §6 timings, `JITTER` indices and spin directions do not change; they now simply show, so they arrive and leave with the same motion as every other item.
 - `css/tokens.css`: no change.
 - The reference artifact (v5) has no white beads; this section extends it.
+
+### 7.13 Landing throw and discovery hints (phase 3b, 29 Oct 2026)
+Approved by Hadar in the reference artifact "Save Landing", `https://claude.ai/artifact/6sJk44nQNodYAnPFxYzzqV`, version 2. The diffs in §7.13.6 are that artifact's code, minus its replay button. Port them exactly; do not re-derive.
+
+#### 7.13.0 Definition of done
+- **What Hadar looks at:** `/case-studies/personetics/`, section 04, next to the reference artifact. She switches to Save several times (also mid-landing, and back before the exit finishes), hovers across beads, and leaves the mouse off the illustration to see the idle fidget.
+- **Looks right when:** the arrival lands each object at its Figma landing spot (§7.13.2), and each bead is thrown home the moment it lands; on row 2 the woman coin hits the red asterisk and bounces right with the white bead; every bead ends exactly at its §7.2 home; a hover is a light touch (a tiny push and a small tilt that swing back), never a slide away; the idle fidget plays as in the reference; everything else in §6 and §7 is unchanged.
+- **Out of scope:** reduced-motion handling for the new motion (Hadar: no reduced-motion work in new motion; the existing §7.6 `calm()` still applies), coin turning (§7.8), touch-screen hover.
+
+#### 7.13.1 Purpose (animation-planning-standard §1)
+The abacus is an Easter egg. A reader who never touches it would not know the beads move. Three hints, each built only from the §7.4 physics:
+1. **Landing throw:** Save arrives as if someone threw the beads: they land off home and slide, collide and spin into place.
+2. **Hover touch:** a cursor passing over a bead touches it lightly, much lighter than a drag.
+3. **Idle fidget:** if the illustration is in view and untouched, one bead taps its neighbour, at most twice.
+
+#### 7.13.2 Landing positions (Figma `2060:52873`, "Save" landing frame)
+Centres x, by bead index (same order as `SPECS`); every bead keeps its wire and its left-to-right order. Overlaps of up to 1 px are spread apart by the same rule as `settleHomes()` (`settleLand()`).
+
+| # | Bead | Landing x | Home x (§7.2) |
+|---|---|---|---|
+| 0 | asterisk black | 152 | 112 |
+| 1 | dot red | 185 | 155.5 |
+| 2 | dot red dark | 208 | 172.5 |
+| 3 | coin leaf | 27 | 27 |
+| 4 | asterisk red | 68 | 68 |
+| 5 | coin woman | 103.5 | 184 |
+| 6 | star8 black | 31 | 31 |
+| 7 | dot red dark | 94 | 92.625 |
+| 8 | coin leaf small | 148 | 111.375 |
+| 9 | burst red | 196 | 162 |
+| 10 | dot red dark | 111 | 23 |
+| 11 | coin building | 137 | 68 |
+| 12 | dot black | 173 | 156.5 |
+| 13 | star8 red | 200 | 200 |
+| 14 | dot white | 118 | 57 |
+| 15 | dot white | 132 | 210.5 |
+| 16 | dot white | 157 | 139.5 |
+
+#### 7.13.3 Behaviour
+- **Arrival:** when Save starts arriving from the seed (`t = 0`), every bead is pinned at its landing spot (pinned beads are fixed obstacles in collisions) and every SVG item pops in there, carried by the §7.5 offset wrapper. The §6 timings do not change.
+- **Hand-over per bead:** the moment an item's pop ends (`t >= start + dur` of that item in `makeSave()`), its SVG layer is hidden and its bead is shown, unpinned and thrown. The swap is invisible (the item is at scale 1, rotation 0, at the bead's position).
+- **Throw:** velocity toward home = `(home − x) × 9 × 0.55`, capped at ±900 px/s. Exception, authored: #5 (woman coin) is thrown **left** at 260 px/s into #4, and bounces right.
+- **Pull home:** while landing, each bead has a damped spring to its home on top of the normal friction: `ω` 9 rad/s, damping ratio 0.45 (the friction `mu` counts toward the damping). Collisions and spin are the normal §7.4 ones. When every bead is unpinned, within 0.3 px of home and slower than 2 px/s, all snap to home and the pull switches off.
+- **Interaction:** beads are grabbable from the §7.5 hand-over at `t = T`, as before. Grabbing any bead switches every pull off (landing and touch): the reader takes over.
+- **Hover touch** (mouse and pen only, no button pressed, never while dragging): the bead the cursor enters gets +30 px/s in the cursor's direction and, unless it is a coin, a tilt around its wire: `0.45 × sin(13 t) × e^(−6 t)` rad added to its angle. Every bead on that wire is anchored at its current x with the same spring as the landing, and they all snap back to their anchors when within 0.2 px and slower than 1.5 px/s. A hover during landing only adds the push (the landing pull brings it home).
+- **Idle fidget:** only while Save is live, the illustration is at least 60% in view and nothing has been touched since Save settled. 4 s after settling, #16 (white, row 4) is touched rightwards at 140 px/s into #12; 8 s later, if still untouched, #7 (red dark, row 3) is touched rightwards at 150 px/s into #8. Then never again until the next arrival. Each is a touch as above (push, tilt, anchors). Any hover or grab cancels the rest.
+- **Leaving mid-landing:** as §7.5: freeze, items show with their beads' offsets; beads not yet landed stay pinned and hidden. Returning before the full exit continues the landing (already-landed beads are not thrown again; the pull still brings them home). After a full exit, `reset()` clears everything.
+- **Loop:** the frame loop keeps running while any pull, anchor or tilt is active, and stops at rest as in §7.4 item 8.
+
+#### 7.13.4 Files
+Only `js/personetics/pain-map-save.js` and `js/personetics/pain-map-illustration.js`, by the diffs below. No CSS, no tokens, no markup.
+
+#### 7.13.5 Checklist (Claude Code reports each as pass / fail / not measured)
+- Both diffs apply cleanly to HEAD with `git apply --check`; `node --check` passes on both files.
+- The arrival lands every item at its §7.13.2 spot, and every bead ends exactly at its §7.2 home (positions read from the bead transforms after 3 s).
+- Hover: a bead moves at most ~2 px and returns exactly to where it was; dragging still works as before.
+- Idle fidget fires at ~4 s and ~12 s after settling with no pointer over the illustration, and not at all after a hover.
+- No hex, no `Math.random()`; Plan and Spend unchanged.
+
+#### 7.13.6 Diffs (apply exactly)
+```diff
+--- a/js/personetics/pain-map-save.js
++++ b/js/personetics/pain-map-save.js
+@@ -73,6 +73,24 @@
+   }
+   const movedHomes = settleHomes();
+ 
++  // ---------- Landing (§7.13): on arrival each bead lands off home, then is thrown home ----------
++  // Landing centres from Figma 2060:52873, by bead index (same order as SPECS).
++  const LAND = [152, 185, 208, 27, 68, 103.5, 31, 94, 148, 196, 111, 137, 173, 200, 118, 132, 157];
++  const THROW = { 5: -1 };   // authored: the woman coin is thrown left, into the red asterisk; every other bead toward home
++  const LP = { w: 9, z: 0.45, throwK: 0.55, throwMax: 900, hit: 260 };
++  // Hints (§7.13). A touch is much lighter than a drag: a small push that the bead's own spring brings back,
++  // plus a small tilt around the wire that swings back to face-on.
++  const TOUCH = { v: 30, tilt: 0.45, tiltW: 13, tiltDecay: 6 };
++  // Idle fidget: while the illustration is in view and untouched, one bead taps its neighbour. At most twice.
++  const FIDGET = [{ bead: 16, v: 140, at: 4000 }, { bead: 7, v: 150, at: 12000 }];
++  (function settleLand() {
++    beads.forEach((b) => { b.land = LAND[b.i]; });
++    for (const arr of wires) for (let it = 0; it < 80; it++) for (let i = 0; i < arr.length - 1; i++) {
++      const a = arr[i], c = arr[i + 1], ov = a.land + a.rc - (c.land - c.rc);
++      if (ov > 0) { a.land -= ov / 2; c.land += ov / 2; }
++    }
++  })();
++
+   function resetBeads() {
+     beads.forEach((b) => { b.x = b.home; b.vx = 0; b.ang = 0; b.om = 0; });
+   }
+@@ -81,7 +99,7 @@
+ 
+   function walls(arr, drag) {
+     for (const b of arr) {
+-      if (b === drag) continue;
++      if (b === drag || b.pinned) continue;
+       if (b.x - b.rc < 0) {
+         b.x = b.rc;
+         if (b.vx < 0) { const v = -b.vx; b.vx = v > 25 ? P.e * v : 0; kick(b, -v, 0.5); }
+@@ -95,7 +113,8 @@
+   function pair(a, b, drag, impulse) {
+     const ov = a.x + a.rc - (b.x - b.rc);
+     if (ov <= 0) return;
+-    const aFix = a === drag, bFix = b === drag;
++    const aFix = a === drag || a.pinned, bFix = b === drag || b.pinned;
++    if (aFix && bFix) return;
+     if (aFix) b.x += ov;
+     else if (bFix) a.x -= ov;
+     else { const t = a.m + b.m; a.x -= (ov * b.m) / t; b.x += (ov * a.m) / t; }
+@@ -119,13 +138,13 @@
+     const n = arr.length;
+     for (let i = 0; i < n; i++) {
+       const b = arr[i];
+-      if (b === drag) continue;
++      if (b === drag || b.pinned) continue;
+       const lo = i === 0 ? b.rc : arr[i - 1].x + arr[i - 1].rc + b.rc;
+       if (b.x < lo) b.x = lo;
+     }
+     for (let i = n - 1; i >= 0; i--) {
+       const b = arr[i];
+-      if (b === drag) continue;
++      if (b === drag || b.pinned) continue;
+       const hi = i === n - 1 ? W - b.rc : arr[i + 1].x - arr[i + 1].rc - b.rc;
+       if (b.x > hi) b.x = hi;
+     }
+@@ -163,7 +182,10 @@
+   function stepWire(arr, dt, drag, target) {
+     const n = arr.length;
+     for (const b of arr) {
+-      if (b === drag) continue;
++      if (b === drag || b.pinned) continue;
++      // Landing: a damped pull home on top of the normal friction, so every bead ends exactly home.
++      if (b.homing) b.vx += (-LP.w * LP.w * (b.x - b.home) - (2 * LP.z * LP.w - P.mu) * b.vx) * dt;
++      else if (b.anchor != null) b.vx += (-LP.w * LP.w * (b.x - b.anchor) - (2 * LP.z * LP.w - P.mu) * b.vx) * dt;
+       b.x += b.vx * dt;
+       b.vx *= Math.exp(-P.mu * dt);
+       if (Math.abs(b.vx) < 3) b.vx *= Math.exp(-12 * dt);
+@@ -262,6 +284,8 @@
+     const el = e.target.closest(".pain-map__save-bead");
+     if (!el || !live) return;
+     const b = beads[+el.dataset.i];
++    beads.forEach((o) => { o.homing = false; o.anchor = null; });   // the reader takes over: no pull back
++    touched = true;
+     drag = b;
+     el.classList.add("pain-map__save-bead--held");
+     el.setPointerCapture(e.pointerId);
+@@ -286,13 +310,39 @@
+   layer.addEventListener("pointerup", release);
+   layer.addEventListener("pointercancel", release);
+ 
+-  function render() {
++  // ---------- Hints (§7.13) ----------
++  let touched = false, inView = false, idleT = 0, fidgetN = 0, fidgetTimer = 0;
++  layer.addEventListener("pointerover", (e) => {   // the cursor brushes a bead: a light touch, never while dragging
++    if (!live || drag || e.pointerType === "touch" || e.buttons) return;
++    const el = e.target.closest(".pain-map__save-bead");
++    if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
++    const b = beads[+el.dataset.i];
++    const dir = toLayerX(e) < b.x ? 1 : -1;   // pushed the way the cursor came in
++    touch(b, dir, TOUCH.v, performance.now());
++    touched = true;
++  });
++  function scheduleFidget() {
++    clearTimeout(fidgetTimer);
++    if (!live || touched || !inView || fidgetN >= FIDGET.length) return;
++    const f = FIDGET[fidgetN];
++    fidgetTimer = setTimeout(() => {
++      if (!live || touched || !inView || drag) return;
++      fidgetN++;
++      const b = beads[f.bead];
++      touch(b, 1, f.v, performance.now());
++      scheduleFidget();
++    }, f.at - (fidgetN ? FIDGET[fidgetN - 1].at : 0));
++  }
++  new IntersectionObserver((en) => { inView = en[0].isIntersecting; if (inView) scheduleFidget(); else clearTimeout(fidgetTimer); }, { threshold: 0.6 }).observe(scene);
++
++  function render(now) {
++    now = now || performance.now();
+     for (const b of beads) {
+       const tx = b.x - b.w / 2, ty = b.y - b.h / 2;
+       let t = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px)";
+       // Coins do not turn (§7.8). Everything else flips around the wire (the horizontal axis through its centre).
+       if (b.coin) t += " rotate(" + b.rot0.toFixed(4) + "rad)";
+-      else t += " perspective(900px) rotateX(" + b.ang.toFixed(4) + "rad)";
++      else t += " perspective(900px) rotateX(" + (b.ang + wobble(b, now)).toFixed(4) + "rad)";
+       b.el.style.transform = t;
+     }
+   }
+@@ -301,8 +351,35 @@
+   function calm() {
+     for (const b of beads) { if (b !== drag) b.vx = 0; b.om = 0; b.ang = 0; }
+   }
++  function finishLanding() {
++    if (!beads.some((b) => b.homing)) return;
++    if (beads.every((b) => !b.pinned && (!b.homing || (Math.abs(b.x - b.home) < 0.3 && Math.abs(b.vx) < 2))))
++      beads.forEach((b) => { if (b.homing) { b.x = b.home; b.vx = 0; } b.homing = false; });
++  }
++  function finishTouches() {
++    for (const arr of wires) {
++      if (!arr.some((b) => b.anchor != null)) continue;
++      if (arr.every((b) => b.anchor == null || (Math.abs(b.x - b.anchor) < 0.2 && Math.abs(b.vx) < 1.5)))
++        arr.forEach((b) => { if (b.anchor != null) { b.x = b.anchor; b.vx = 0; b.anchor = null; } });
++    }
++  }
++  function wobble(b, now) {
++    if (b.wob == null) return 0;
++    const t = (now - b.wob.t0) / 1000;
++    const a = b.wob.amp * Math.exp(-TOUCH.tiltDecay * t) * Math.sin(TOUCH.tiltW * t);
++    if (t > 0.2 && Math.abs(b.wob.amp) * Math.exp(-TOUCH.tiltDecay * t) < 0.004) { b.wob = null; return 0; }
++    return a;
++  }
++  function touch(b, dir, v, now) {   // light push + tilt; every bead on the wire springs back to where it was
++    if (!b.homing) wires[b.wire].forEach((o) => { if (o.anchor == null) o.anchor = o.x; });
++    b.vx += dir * v;
++    if (!b.coin) b.wob = { t0: now, amp: dir * TOUCH.tilt };
++    start();
++  }
+   function atRest() {
+     if (drag) return false;
++    if (beads.some((b) => b.anchor != null || b.wob != null)) return false;
++    if (beads.some((b) => b.homing && !b.pinned)) return false;
+     for (const b of beads) {
+       if (Math.abs(b.vx) >= 0.05 || b.om !== 0 || b.ang !== 0) return false;
+       b.vx = 0;
+@@ -323,7 +400,9 @@
+       if (reduced.matches) calm();
+       acc -= h;
+     }
+-    render();
++    finishLanding();
++    finishTouches();
++    render(now);
+     raf = atRest() ? 0 : requestAnimationFrame(frame); // §7.4 item 8: no per-frame work at rest
+   }
+   function start() {
+@@ -338,6 +417,29 @@
+     enter: function () {                   // Save has settled: show the beads and run
+       live = true;
+       layer.classList.add("pain-map__save-beads--live");
++      beads.forEach((b) => { b.el.style.visibility = ""; });
++      render();
++      start();
++      fidgetN = 0; touched = false; scheduleFidget();
++    },
++    prepareLanding: function () {           // arrival starts: every bead waits, pinned, at its landing spot
++      beads.forEach((b) => {
++        b.x = b.land; b.vx = 0; b.ang = 0; b.om = 0;
++        b.pinned = true; b.homing = true; b.landed = false;
++        b.el.style.visibility = "hidden";
++      });
++      layer.classList.add("pain-map__save-beads--live");
++      render();
++      return beads.map((b) => ({ item: b.i, dx: b.x - ORIGINAL[b.i].x, angle: 0 }));
++    },
++    land: function (i) {                    // the item has popped in: the bead takes over and is thrown
++      const b = beads[i];
++      if (!b.landed) {
++        b.landed = true; b.pinned = false;
++        b.vx = THROW[i] ? THROW[i] * LP.hit : clamp((b.home - b.x) * LP.w * LP.throwK, -LP.throwMax, LP.throwMax);
++      }
++      b.el.style.visibility = "";
++      layer.classList.add("pain-map__save-beads--live");
+       render();
+       start();
+     },
+@@ -348,13 +450,15 @@
+         drag = null;
+       }
+       live = false;
++      clearTimeout(fidgetTimer);
+       cancelAnimationFrame(raf); raf = 0;
+-      beads.forEach((b) => { b.vx = 0; b.om = 0; });
++      beads.forEach((b) => { b.vx = 0; b.om = 0; if (!b.landed) b.el.style.visibility = "hidden"; });
+       layer.classList.remove("pain-map__save-beads--live");
+       return beads.map((b) => ({ item: b.i, dx: b.x - ORIGINAL[b.i].x, angle: b.ang }));
+     },
+     reset: function () {                   // after a full exit: every bead back home
+       resetBeads();
++      beads.forEach((b) => { b.pinned = false; b.homing = false; b.landed = false; b.anchor = null; b.wob = null; b.el.style.visibility = ""; });
+       render();
+     }
+   };
+```
+
+```diff
+--- a/js/personetics/pain-map-illustration.js
++++ b/js/personetics/pain-map-illustration.js
+@@ -196,7 +196,7 @@
+         it.g.style.opacity = s > 0.001 ? 1 : 0;
+       });
+     }
+-    return { T: T, render: render };
++    return { T: T, render: render, items: items };
+   }
+ 
+   // ---------- SPEND: the seed splits in two and the halves fly apart, one to the left end of the lower line and one to the
+@@ -279,7 +279,8 @@
+       wrap.setAttribute("class", "pain-map-save-offset");
+       arr(best.it.g.childNodes).forEach(function (c) { wrap.appendChild(c); });
+       best.it.g.appendChild(wrap);
+-      saveMap[bi] = { g: best.it.g, wrap: wrap };
++      var src = SCENES.save.items.filter(function (x) { return x.g === best.it.g; })[0];
++      saveMap[bi] = { g: best.it.g, wrap: wrap, landT: src.start + src.dur };
+     });
+   }
+   function saveItemsHidden(hidden) { saveMap.forEach(function (m) { m.g.style.visibility = hidden ? "hidden" : ""; }); }
+@@ -293,10 +294,21 @@
+     });
+   }
+   function saveClearOffsets() { saveMap.forEach(function (m) { m.wrap.removeAttribute("transform"); }); }
++  var saveHanded = [];   // §7.13: which beads have taken over from their item during this arrival
++  function saveArrive() { saveHanded = []; saveClearOffsets(); saveOffsets(PMS.prepareLanding()); }
++  function saveHandOver() {
++    saveMap.forEach(function (m, bi) {
++      if (!m || saveHanded[bi] || t < m.landT) return;
++      saveHanded[bi] = true;
++      m.g.style.visibility = "hidden";
++      PMS.land(bi);
++    });
++  }
+   function saveEnter() { saveItemsHidden(true); PMS.enter(); saveLive = true; }
+   function saveLeave(withOffsets) {
+     var list = PMS.leave();
+     saveLive = false;
++    saveHanded = [];
+     saveItemsHidden(false);
+     if (withOffsets) saveOffsets(list);
+   }
+@@ -314,10 +326,12 @@
+       if (t <= 0) {
+         if (PMS && scene === "save") { saveClearOffsets(); PMS.reset(); }   // §7.5: after a full exit the beads are home
+         scene = target; t = 0;
++        if (PMS && scene === "save") saveArrive();
+       }
+     }
+     else t = Math.min(SCENES[scene].T, t + dt);
+     draw();
++    if (PMS && scene === "save" && target === "save") saveHandOver();
+     raf = (scene === target && t >= SCENES[scene].T) ? 0 : requestAnimationFrame(frame);
+     if (!raf && PMS && scene === "save" && !saveLive) saveEnter();   // Save has settled: hand over to the beads
+   }
+```
