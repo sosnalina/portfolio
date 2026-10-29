@@ -805,7 +805,7 @@ Scope: the **Save** illustration only (the abacus). Plan and Spend get their own
 
 ### 7.0 Definition of done
 - **What Hadar looks at:** `/case-studies/personetics/`, section 04, Save tab, next to the approved reference: artifact "Save Abacus", `https://claude.ai/artifact/WErqQksHdw9Z2U1VnqJtDm`, version 5, sliders at their defaults (Glide 45, Bounce 55, Spin 100), size 1×. She drags, flings and pushes beads, then switches tabs (also while a bead is mid-glide and while one is held) and comes back.
-- **Looks right when:** the settled Save looks the same as before (§6, §1.4) except the wire gaps (§7.2); in the page a bead behaves the same as in the reference at the same size; no two beads ever visibly overlap or leave their wire; a bead at rest is as sharp as the static drawing.
+- **Looks right when:** the settled Save looks the same as before (§6, §1.4), the three white beads included (§7.12); in the page a bead behaves the same as in the reference at the same size; no two beads ever visibly overlap or leave their wire; a bead at rest is as sharp as the static drawing.
 - **Out of scope:** coins turning (parked, §7.8), Plan and Spend interactions, keyboard control, sound, the sliders and the size buttons of the mock (they were only for tuning).
 
 ### 7.1 Purpose (animation-planning-standard §1)
@@ -813,8 +813,8 @@ The Save illustration is an abacus: four wires with beads. Once it has landed it
 
 ### 7.2 What is on screen
 - **Wires:** the four horizontal wires of the static illustration, same positions: y = 18.75, 68.75, 119.75, 170.75 in the 228 × 188 box (the wire is drawn 0.5 thick, centred on these). The wires stay the transition's own SVG lines.
-- **Wire gaps removed (design change, Hadar to confirm):** the static drawing has three white dots (at translate (132,163), (202,61), (49,10), fill `--primitive-white`) that cut a gap in a wire. A bead can now slide away from there, so the gap would sit in the wrong place. The wires must be continuous at every moment, arrival included. The three layers are the only layers in the Save partial whose fill is `var(--primitive-white)`. **They stay in the engine** (so `makeSave()` still sees 17 items and the §6 timings, `JITTER` indices and spin directions do not change) but are made invisible (`visibility: hidden`) right after `makeSave()` has measured them. Do not delete them before `makeSave()` runs.
-- **Beads (14):** the objects in the static drawing. They keep their left-to-right order on their wire for ever.
+- **White dots are beads (Hadar, 29 Oct; replaces the earlier wire-gap reading):** the static drawing has three white dots (at translate (49,10), (202,61), (132,163), fill `--primitive-white`). They are beads like the other dots (#14–16 below): same mechanism, same transition, nothing new. They are the only layers in the Save partial whose fill is `var(--primitive-white)`. See §7.12.
+- **Beads (17):** the objects in the static drawing. They keep their left-to-right order on their wire for ever.
 
 | # | Shape | Fill | Wire (0 = top) | Home x (centre) | Size |
 |---|---|---|---|---|---|
@@ -832,18 +832,21 @@ The Save illustration is an abacus: four wires with beads. Once it has landed it
 | 11 | coin building | n/a | 3 | 68 | 24 diameter |
 | 12 | dot | black | 3 | 156 | 16 × 16 |
 | 13 | star8 | red | 3 | 200 | 36 × 36 |
+| 14 | dot | white | 0 | 57 | 16 × 16 |
+| 15 | dot | white | 1 | 210.5 | 16 × 16 |
+| 16 | dot | white | 3 | 139.5 | 16 × 16 |
 
-- **Four home positions differ from the static drawing** (design change, flagged): in the static drawing these touch or overlap by up to 2 px, and real collisions need them apart. #1 moves 156 → 155.5, #2 172 → 172.5, #7 94 → 92.625, #8 110 → 111.375 (the code computes this itself in `settleHomes()`; these numbers are the result, to check against). Nothing moves by more than 1.4 px.
-- **Colours:** black `--primitive-black`, red `--primitive-red`, red dark `--primitive-red-dark` (the same as the static drawing; the mock's `--shape-*` names are mock-only).
+- **Eight home positions differ from the static drawing** (design change, flagged): in the static drawing these touch or overlap by up to 2 px, and real collisions need them apart. #1 moves 156 → 155.5, #2 172 → 172.5, #7 94 → 92.625, #8 110 → 111.375, #5 184.5 → 184, #12 156 → 156.5, #15 210 → 210.5, #16 140 → 139.5 (the code computes this itself in `settleHomes()`; these numbers are the result, to check against). Nothing moves by more than 1.4 px.
+- **Colours:** black `--primitive-black`, red `--primitive-red`, red dark `--primitive-red-dark`, white `--primitive-white` (the same as the static drawing; the mock's `--shape-*` names are mock-only).
 - **Coins:** the real images `coin-leaf.png`, `coin-woman.png`, `coin-building.png` from `assets/personetics/pain-map/` (the mock draws stand-ins, which are not to be ported). They do not turn (§7.8).
 
 ### 7.3 The solid (what a bead is)
 A bead is a thin solid, not a flat picture, so it reads as an object when it turns.
 - Container `transform-style: preserve-3d`, with the front face and the back face (each the same SVG shape) at `translateZ(+2px)` and `translateZ(-2px)`: thickness `THICK` = 4 px.
 - One wall per edge of the outline, standing between the faces: an `<i>` of width edge length + 0.5, height 4 px, `rotateZ(edge angle) rotateX(90deg)` about its middle. The outline is read from the shape's own path data (only `M L H V Z`); a dot is a 28-sided polygon. Wall counts as built in the reference: asterisk 24, star8 16, burst 36, dot 28.
-- **Edge colours (Hadar's call):** red beads get red dark; red dark beads get a deeper red; black beads get a deeper black. Hex values are `#871105` (= `--primitive-red-dark`, already a token), `#510a03` and `#222325`. The last two are new: add them to `css/tokens.css` as primitives named `--primitive-red-deeper` (`#510a03`) and `--primitive-black-deep` (`#222325`); no hex anywhere else, and use them through `var()`.
+- **Edge colours (Hadar's call):** red beads get red dark; red dark beads get a deeper red; black beads get a deeper black. Hex values are `#871105` (= `--primitive-red-dark`, already a token), `#510a03` and `#222325`. The last two are new: add them to `css/tokens.css` as primitives named `--primitive-red-deeper` (`#510a03`) and `--primitive-black-deep` (`#222325`); no hex anywhere else, and use them through `var()`. White beads get `--primitive-grey-medium` (existing token, one step darker than white, same rule as the others; Claude's call, Hadar to judge in QA).
 - **Turning:** the bead rotates about the horizontal axis through its centre, which lies on the wire (`rotateX`), with `perspective(900px)` on the bead's own transform. It does **not** turn about a vertical axis. A bead at rest is face-on and unrotated (angle reset to 0) so the browser draws it as sharp as the static drawing.
-- Painting: the 14 beads sit above the wires (§7.7).
+- Painting: the 17 beads sit above the wires (§7.7).
 
 ### 7.4 Behaviour
 1. **Drag.** Pressing a bead picks it up (pointer capture); it follows the pointer horizontally on its wire only, keeping the offset from where it was grabbed. It can travel as far as it can with every neighbour stacked against the wire's ends. It cannot leave the wire or pass a neighbour; pushed against a neighbour, it pushes it.
@@ -857,8 +860,8 @@ A bead is a thin solid, not a flat picture, so it reads as an object when it tur
 
 ### 7.5 Joining the tab-switch transition (§6)
 The transition engine keeps driving everything except the settled, interactive state.
-- **Settled Save = interactive.** When Save has finished arriving (`scene === "save"` and `t >= T`), hide the 14 SVG item layers (`visibility: hidden`, they keep their boxes) and show the bead layer, at the same positions. The wires are the transition's own lines and stay. This swap must be invisible: a bead at home looks like its static item.
-- **Mapping SVG item to bead:** by position. The item layer whose centre is within 3 px of the bead's home x and wire y (using the original home, before the four 0.5–1.4 px shifts) is the bead's item.
+- **Settled Save = interactive.** When Save has finished arriving (`scene === "save"` and `t >= T`), hide the 17 SVG item layers (`visibility: hidden`, they keep their boxes) and show the bead layer, at the same positions. The wires are the transition's own lines and stay. This swap must be invisible: a bead at home looks like its static item.
+- **Mapping SVG item to bead:** by position. The item layer whose centre is within 3 px of the bead's home x and wire y (using the original home, before the 0.5–1.4 px shifts of §7.2) is the bead's item.
 - **Leaving.** When the reader clicks another tab while Save is settled: (a) release any held bead and zero all velocities and spins, freezing the simulation; (b) show the SVG items again, each carrying the offset of its bead: a horizontal shift `dx = bead x − item's home x`, and, for beads that are not coins, a vertical squash `scale(1, cos(angle))` about the wire's y (this reproduces the turning bead's outline; the back face looks identical to the front); (c) hide the bead layer; (d) the transition then plays exactly as in §6, the items leaving from where they are. Apply the offset on a wrapper `<g>` *inside* the item's `.pe` layer, so the engine's own transform on the `.pe` layer is untouched and §6.8 needs no change.
 - **Coming back mid-exit.** The engine reverses smoothly (§6.3). The offsets stay as they were, so items return to where the reader left them, and when Save is settled again the beads continue from those positions (angle eased to face-on by the normal rule).
 - **After a full exit** (`t` reaches 0 for Save): clear all offsets and reset every bead to its home (positions, velocity, spin, angle). The next arrival is the normal §6 arrival from home.
@@ -1245,7 +1248,7 @@ requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
 8. **Transition hooks:** `PainMapSave.enter/leave/reset` (§7.5). Nothing else in the sim changes.
 
 ### 7.11 Checklist for the build (Claude Code reports each as pass / fail / not measured)
-- Settled Save, before touching anything, looks the same as the static partial (compare at 1×), except the removed wire gaps.
+- Settled Save, before touching anything, looks the same as the static partial (compare at 1×), white dots included.
 - Every bead drags along its own wire only, never off it, never past a neighbour; fling, glide and bounce feel like the reference side by side.
 - A held bead spins as soon as it moves; a fast fling spins on its own; no bead rests edge-on.
 - No frame shows two beads overlapping or a bead cut by a wire end (watch pushes against both ends, and two beads pushed together).
@@ -1255,3 +1258,11 @@ requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
 - Reduced motion: §7.6.
 - No hex in any file touched; no `Math.random()`; ids and classes prefixed; `tokens.css` has exactly two new lines.
 - Phase 1, the row motion and §6 behave as before (Plan and Spend unchanged).
+- The three white beads (§7.12): visible during the §6 arrival and exit like every other item; drag, fling, spin and collide like the other dots; edge `--primitive-grey-medium` shows when one turns.
+
+### 7.12 White beads (29 Oct 2026, after the first §7 build)
+The first build read the three white dots as wire gaps and hid them. Hadar: they are beads. Same mechanism as the other dots; nothing new is designed.
+- `js/personetics/pain-map-save.js`: append three entries to the end of `SPECS` (append, so bead indices 0–13 do not change): `{ shape: "dot", fill: "white", wire: 0, x: 57 }`, `{ shape: "dot", fill: "white", wire: 1, x: 210 }`, `{ shape: "dot", fill: "white", wire: 3, x: 140 }` (original centres from the static partial; `settleHomes()` produces the shifts in §7.2). Add `white: "var(--primitive-white)"` to `FILL` and `white: "var(--primitive-grey-medium)"` to `EDGE`.
+- `js/personetics/pain-map-illustration.js`: delete the loop that sets the white layers to `visibility: hidden`, and drop the white filter from `saveLayers` (use `pe("save")` as is). The white layers were always in the engine, so §6 timings, `JITTER` indices and spin directions do not change; they now simply show, so they arrive and leave with the same motion as every other item.
+- `css/tokens.css`: no change.
+- The reference artifact (v5) has no white beads; this section extends it.
