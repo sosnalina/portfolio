@@ -73,6 +73,24 @@
   }
   const movedHomes = settleHomes();
 
+  // ---------- Landing (§7.13): on arrival each bead lands off home, then is thrown home ----------
+  // Landing centres from Figma 2060:52873, by bead index (same order as SPECS).
+  const LAND = [152, 185, 208, 27, 68, 103.5, 31, 94, 148, 196, 111, 137, 173, 200, 118, 132, 157];
+  const THROW = { 5: -1 };   // authored: the woman coin is thrown left, into the red asterisk; every other bead toward home
+  const LP = { w: 9, z: 0.45, throwK: 0.55, throwMax: 900, hit: 260 };
+  // Hints (§7.13). A touch is much lighter than a drag: a small push that the bead's own spring brings back,
+  // plus a small tilt around the wire that swings back to face-on.
+  const TOUCH = { v: 30, tilt: 0.45, tiltW: 13, tiltDecay: 6 };
+  // Idle fidget: while the illustration is in view and untouched, one bead taps its neighbour. At most twice.
+  const FIDGET = [{ bead: 16, v: 140, at: 4000 }, { bead: 7, v: 150, at: 12000 }];
+  (function settleLand() {
+    beads.forEach((b) => { b.land = LAND[b.i]; });
+    for (const arr of wires) for (let it = 0; it < 80; it++) for (let i = 0; i < arr.length - 1; i++) {
+      const a = arr[i], c = arr[i + 1], ov = a.land + a.rc - (c.land - c.rc);
+      if (ov > 0) { a.land -= ov / 2; c.land += ov / 2; }
+    }
+  })();
+
   function resetBeads() {
     beads.forEach((b) => { b.x = b.home; b.vx = 0; b.ang = 0; b.om = 0; });
   }
@@ -81,7 +99,7 @@
 
   function walls(arr, drag) {
     for (const b of arr) {
-      if (b === drag) continue;
+      if (b === drag || b.pinned) continue;
       if (b.x - b.rc < 0) {
         b.x = b.rc;
         if (b.vx < 0) { const v = -b.vx; b.vx = v > 25 ? P.e * v : 0; kick(b, -v, 0.5); }
@@ -95,7 +113,8 @@
   function pair(a, b, drag, impulse) {
     const ov = a.x + a.rc - (b.x - b.rc);
     if (ov <= 0) return;
-    const aFix = a === drag, bFix = b === drag;
+    const aFix = a === drag || a.pinned, bFix = b === drag || b.pinned;
+    if (aFix && bFix) return;
     if (aFix) b.x += ov;
     else if (bFix) a.x -= ov;
     else { const t = a.m + b.m; a.x -= (ov * b.m) / t; b.x += (ov * a.m) / t; }
@@ -119,13 +138,13 @@
     const n = arr.length;
     for (let i = 0; i < n; i++) {
       const b = arr[i];
-      if (b === drag) continue;
+      if (b === drag || b.pinned) continue;
       const lo = i === 0 ? b.rc : arr[i - 1].x + arr[i - 1].rc + b.rc;
       if (b.x < lo) b.x = lo;
     }
     for (let i = n - 1; i >= 0; i--) {
       const b = arr[i];
-      if (b === drag) continue;
+      if (b === drag || b.pinned) continue;
       const hi = i === n - 1 ? W - b.rc : arr[i + 1].x - arr[i + 1].rc - b.rc;
       if (b.x > hi) b.x = hi;
     }
@@ -163,7 +182,10 @@
   function stepWire(arr, dt, drag, target) {
     const n = arr.length;
     for (const b of arr) {
-      if (b === drag) continue;
+      if (b === drag || b.pinned) continue;
+      // Landing: a damped pull home on top of the normal friction, so every bead ends exactly home.
+      if (b.homing) b.vx += (-LP.w * LP.w * (b.x - b.home) - (2 * LP.z * LP.w - P.mu) * b.vx) * dt;
+      else if (b.anchor != null) b.vx += (-LP.w * LP.w * (b.x - b.anchor) - (2 * LP.z * LP.w - P.mu) * b.vx) * dt;
       b.x += b.vx * dt;
       b.vx *= Math.exp(-P.mu * dt);
       if (Math.abs(b.vx) < 3) b.vx *= Math.exp(-12 * dt);
@@ -262,6 +284,8 @@
     const el = e.target.closest(".pain-map__save-bead");
     if (!el || !live) return;
     const b = beads[+el.dataset.i];
+    beads.forEach((o) => { o.homing = false; o.anchor = null; });   // the reader takes over: no pull back
+    touched = true;
     drag = b;
     el.classList.add("pain-map__save-bead--held");
     el.setPointerCapture(e.pointerId);
@@ -286,13 +310,39 @@
   layer.addEventListener("pointerup", release);
   layer.addEventListener("pointercancel", release);
 
-  function render() {
+  // ---------- Hints (§7.13) ----------
+  let touched = false, inView = false, idleT = 0, fidgetN = 0, fidgetTimer = 0;
+  layer.addEventListener("pointerover", (e) => {   // the cursor brushes a bead: a light touch, never while dragging
+    if (!live || drag || e.pointerType === "touch" || e.buttons) return;
+    const el = e.target.closest(".pain-map__save-bead");
+    if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+    const b = beads[+el.dataset.i];
+    const dir = toLayerX(e) < b.x ? 1 : -1;   // pushed the way the cursor came in
+    touch(b, dir, TOUCH.v, performance.now());
+    touched = true;
+  });
+  function scheduleFidget() {
+    clearTimeout(fidgetTimer);
+    if (!live || touched || !inView || fidgetN >= FIDGET.length) return;
+    const f = FIDGET[fidgetN];
+    fidgetTimer = setTimeout(() => {
+      if (!live || touched || !inView || drag) return;
+      fidgetN++;
+      const b = beads[f.bead];
+      touch(b, 1, f.v, performance.now());
+      scheduleFidget();
+    }, f.at - (fidgetN ? FIDGET[fidgetN - 1].at : 0));
+  }
+  new IntersectionObserver((en) => { inView = en[0].isIntersecting; if (inView) scheduleFidget(); else clearTimeout(fidgetTimer); }, { threshold: 0.6 }).observe(scene);
+
+  function render(now) {
+    now = now || performance.now();
     for (const b of beads) {
       const tx = b.x - b.w / 2, ty = b.y - b.h / 2;
       let t = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px)";
       // Coins do not turn (§7.8). Everything else flips around the wire (the horizontal axis through its centre).
       if (b.coin) t += " rotate(" + b.rot0.toFixed(4) + "rad)";
-      else t += " perspective(900px) rotateX(" + b.ang.toFixed(4) + "rad)";
+      else t += " perspective(900px) rotateX(" + (b.ang + wobble(b, now)).toFixed(4) + "rad)";
       b.el.style.transform = t;
     }
   }
@@ -301,8 +351,35 @@
   function calm() {
     for (const b of beads) { if (b !== drag) b.vx = 0; b.om = 0; b.ang = 0; }
   }
+  function finishLanding() {
+    if (!beads.some((b) => b.homing)) return;
+    if (beads.every((b) => !b.pinned && (!b.homing || (Math.abs(b.x - b.home) < 0.3 && Math.abs(b.vx) < 2))))
+      beads.forEach((b) => { if (b.homing) { b.x = b.home; b.vx = 0; } b.homing = false; });
+  }
+  function finishTouches() {
+    for (const arr of wires) {
+      if (!arr.some((b) => b.anchor != null)) continue;
+      if (arr.every((b) => b.anchor == null || (Math.abs(b.x - b.anchor) < 0.2 && Math.abs(b.vx) < 1.5)))
+        arr.forEach((b) => { if (b.anchor != null) { b.x = b.anchor; b.vx = 0; b.anchor = null; } });
+    }
+  }
+  function wobble(b, now) {
+    if (b.wob == null) return 0;
+    const t = (now - b.wob.t0) / 1000;
+    const a = b.wob.amp * Math.exp(-TOUCH.tiltDecay * t) * Math.sin(TOUCH.tiltW * t);
+    if (t > 0.2 && Math.abs(b.wob.amp) * Math.exp(-TOUCH.tiltDecay * t) < 0.004) { b.wob = null; return 0; }
+    return a;
+  }
+  function touch(b, dir, v, now) {   // light push + tilt; every bead on the wire springs back to where it was
+    if (!b.homing) wires[b.wire].forEach((o) => { if (o.anchor == null) o.anchor = o.x; });
+    b.vx += dir * v;
+    if (!b.coin) b.wob = { t0: now, amp: dir * TOUCH.tilt };
+    start();
+  }
   function atRest() {
     if (drag) return false;
+    if (beads.some((b) => b.anchor != null || b.wob != null)) return false;
+    if (beads.some((b) => b.homing && !b.pinned)) return false;
     for (const b of beads) {
       if (Math.abs(b.vx) >= 0.05 || b.om !== 0 || b.ang !== 0) return false;
       b.vx = 0;
@@ -323,7 +400,9 @@
       if (reduced.matches) calm();
       acc -= h;
     }
-    render();
+    finishLanding();
+    finishTouches();
+    render(now);
     raf = atRest() ? 0 : requestAnimationFrame(frame); // §7.4 item 8: no per-frame work at rest
   }
   function start() {
@@ -338,6 +417,29 @@
     enter: function () {                   // Save has settled: show the beads and run
       live = true;
       layer.classList.add("pain-map__save-beads--live");
+      beads.forEach((b) => { b.el.style.visibility = ""; });
+      render();
+      start();
+      fidgetN = 0; touched = false; scheduleFidget();
+    },
+    prepareLanding: function () {           // arrival starts: every bead waits, pinned, at its landing spot
+      beads.forEach((b) => {
+        b.x = b.land; b.vx = 0; b.ang = 0; b.om = 0;
+        b.pinned = true; b.homing = true; b.landed = false;
+        b.el.style.visibility = "hidden";
+      });
+      layer.classList.add("pain-map__save-beads--live");
+      render();
+      return beads.map((b) => ({ item: b.i, dx: b.x - ORIGINAL[b.i].x, angle: 0 }));
+    },
+    land: function (i) {                    // the item has popped in: the bead takes over and is thrown
+      const b = beads[i];
+      if (!b.landed) {
+        b.landed = true; b.pinned = false;
+        b.vx = THROW[i] ? THROW[i] * LP.hit : clamp((b.home - b.x) * LP.w * LP.throwK, -LP.throwMax, LP.throwMax);
+      }
+      b.el.style.visibility = "";
+      layer.classList.add("pain-map__save-beads--live");
       render();
       start();
     },
@@ -348,13 +450,15 @@
         drag = null;
       }
       live = false;
+      clearTimeout(fidgetTimer);
       cancelAnimationFrame(raf); raf = 0;
-      beads.forEach((b) => { b.vx = 0; b.om = 0; });
+      beads.forEach((b) => { b.vx = 0; b.om = 0; if (!b.landed) b.el.style.visibility = "hidden"; });
       layer.classList.remove("pain-map__save-beads--live");
       return beads.map((b) => ({ item: b.i, dx: b.x - ORIGINAL[b.i].x, angle: b.ang }));
     },
     reset: function () {                   // after a full exit: every bead back home
       resetBeads();
+      beads.forEach((b) => { b.pinned = false; b.homing = false; b.landed = false; b.anchor = null; b.wob = null; b.el.style.visibility = ""; });
       render();
     }
   };

@@ -196,7 +196,7 @@
         it.g.style.opacity = s > 0.001 ? 1 : 0;
       });
     }
-    return { T: T, render: render };
+    return { T: T, render: render, items: items };
   }
 
   // ---------- SPEND: the seed splits in two and the halves fly apart, one to the left end of the lower line and one to the
@@ -279,7 +279,8 @@
       wrap.setAttribute("class", "pain-map-save-offset");
       arr(best.it.g.childNodes).forEach(function (c) { wrap.appendChild(c); });
       best.it.g.appendChild(wrap);
-      saveMap[bi] = { g: best.it.g, wrap: wrap };
+      var src = SCENES.save.items.filter(function (x) { return x.g === best.it.g; })[0];
+      saveMap[bi] = { g: best.it.g, wrap: wrap, landT: src.start + src.dur };
     });
   }
   function saveItemsHidden(hidden) { saveMap.forEach(function (m) { m.g.style.visibility = hidden ? "hidden" : ""; }); }
@@ -293,10 +294,21 @@
     });
   }
   function saveClearOffsets() { saveMap.forEach(function (m) { m.wrap.removeAttribute("transform"); }); }
+  var saveHanded = [];   // §7.13: which beads have taken over from their item during this arrival
+  function saveArrive() { saveHanded = []; saveClearOffsets(); saveOffsets(PMS.prepareLanding()); }
+  function saveHandOver() {
+    saveMap.forEach(function (m, bi) {
+      if (!m || saveHanded[bi] || t < m.landT) return;
+      saveHanded[bi] = true;
+      m.g.style.visibility = "hidden";
+      PMS.land(bi);
+    });
+  }
   function saveEnter() { saveItemsHidden(true); PMS.enter(); saveLive = true; }
   function saveLeave(withOffsets) {
     var list = PMS.leave();
     saveLive = false;
+    saveHanded = [];
     saveItemsHidden(false);
     if (withOffsets) saveOffsets(list);
   }
@@ -314,10 +326,12 @@
       if (t <= 0) {
         if (PMS && scene === "save") { saveClearOffsets(); PMS.reset(); }   // §7.5: after a full exit the beads are home
         scene = target; t = 0;
+        if (PMS && scene === "save") saveArrive();
       }
     }
     else t = Math.min(SCENES[scene].T, t + dt);
     draw();
+    if (PMS && scene === "save" && target === "save") saveHandOver();
     raf = (scene === target && t >= SCENES[scene].T) ? 0 : requestAnimationFrame(frame);
     if (!raf && PMS && scene === "save" && !saveLive) saveEnter();   // Save has settled: hand over to the beads
   }
