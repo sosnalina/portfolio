@@ -204,11 +204,12 @@
   // When both lines have crossed the middle, the scalloped ring pops in; once it is nearly in place the rest of the
   // objects pop in between the lines. ----------
   var SPEND_LINES = [   // origin = where the pen starts, (ux, uy) = unit direction it draws in, from the Figma line transforms
-    { i: 2, ox: 5, oy: 94.6499023, ux: 0.9874613285, uy: 0.1578612030, len: 218.134369, rev: false },   // lower line: drawn left to right
-    { i: 3, ox: 225.9348, oy: 41.2487, ux: -0.9963000417, uy: 0.0859434158, len: 221.729202, rev: true }  // upper line: drawn right to left
+    { i: 2, ox: 6, oy: 115, ux: 1, uy: 0, len: 218, rev: false },   // lower line: drawn left to right
+    { i: 3, ox: 224, oy: 51, ux: -1, uy: 0, len: 218, rev: true }  // upper line: drawn right to left
   ];
   var SPEND_RING = 4;                                                       // layer 4 = the scalloped ring
   var SPEND_DELAY = [60, 0, 110, 80, 40, 100, 70, 30, 90, 50, 20, 120];     // seeded
+  var spendMoves = null;   // §8.6: where the toy left each line when the reader left Spend; null at home
   function makeSpend() {
     var all = pe("spend");
     var lines = SPEND_LINES.map(function (L) {
@@ -242,8 +243,15 @@
         var k = seg(t, penStart[n], penDur, EASE_IO);
         L.el.setAttribute("stroke-dashoffset", ((L.rev ? -1 : 1) * L.len * (1 - k)).toFixed(2));
         L.el.parentNode.style.opacity = k > 0 ? 1 : 0;
-        spendPens[n].setAttribute("cx", lerp(CX, L.ox, s) + L.ux * L.len * k);
-        spendPens[n].setAttribute("cy", lerp(CY, L.oy, s) + L.uy * L.len * k);
+        var px = lerp(CX, L.ox, s) + L.ux * L.len * k, py = lerp(CY, L.oy, s) + L.uy * L.len * k;
+        var mv = spendMoves && (n === 0 ? spendMoves.bottom : spendMoves.top);
+        if (mv) {   // the pen rides its line where the toy left it, and that move fades out on the way to the seed
+          var ca = Math.cos(mv.angle), sa = Math.sin(mv.angle), dx = px - mv.hx, dy = py - mv.hy;
+          px = lerp(px, mv.x + dx * ca - dy * sa, s);
+          py = lerp(py, mv.y + dx * sa + dy * ca, s);
+        }
+        spendPens[n].setAttribute("cx", px);
+        spendPens[n].setAttribute("cy", py);
         spendPens[n].setAttribute("r", lerp(SEED_R, 0.3, k));
         spendPens[n].style.opacity = k >= 0.999 ? 0 : 1;
       });
@@ -312,6 +320,11 @@
     saveItemsHidden(false);
     if (withOffsets) saveOffsets(list);
   }
+  // ---------- Spend: interactive seesaw (spec §8). The toy lives in pain-map-spend.js; this file only hands over. ----------
+  var PMP = window.PainMapSpend;
+  var spendLive = false;   // true while the toy runs (Spend settled)
+  if (PMP) PMP.attach(function (i) { return layer("spend", i); });
+  function spendEnter() { spendMoves = null; PMP.enter(); spendLive = true; }
   function show(scene) { for (var k in sceneEls) sceneEls[k].style.display = k === scene ? "block" : "none"; }
 
   // ---------- Driver: any tab to any tab ----------
@@ -325,6 +338,7 @@
       t -= dt * EXIT_FACTOR;
       if (t <= 0) {
         if (PMS && scene === "save") { saveClearOffsets(); PMS.reset(); }   // §7.5: after a full exit the beads are home
+        if (PMP && scene === "spend") { PMP.reset(); spendMoves = null; }   // §8.6: after a full exit the toy is home
         scene = target; t = 0;
         if (PMS && scene === "save") saveArrive();
       }
@@ -334,6 +348,7 @@
     if (PMS && scene === "save" && target === "save") saveHandOver();
     raf = (scene === target && t >= SCENES[scene].T) ? 0 : requestAnimationFrame(frame);
     if (!raf && PMS && scene === "save" && !saveLive) saveEnter();   // Save has settled: hand over to the beads
+    if (!raf && PMP && scene === "spend" && !spendLive) spendEnter();   // Spend has settled: hand over to the toy
   }
 
   function setTarget(id) {
@@ -344,6 +359,10 @@
       if (reduced) { saveLeave(false); PMS.reset(); saveClearOffsets(); }   // §7.5: no exit motion, so no offsets
       else saveLeave(true);
     }
+    if (spendLive) {
+      spendMoves = PMP.leave(); spendLive = false;
+      if (reduced) { PMP.reset(); spendMoves = null; }   // §8.6: no exit motion, so nothing to carry
+    }
     if (reduced) {
       // §6.4: the illustration still changes, with a fade out, swap, fade in; no other motion.
       clearTimeout(fadeTimer); clearTimeout(enterTimer);
@@ -352,7 +371,10 @@
       fadeTimer = setTimeout(function () {
         scene = target; t = SCENES[scene].T; draw();
         stage.style.opacity = 1;
-        enterTimer = setTimeout(function () { if (PMS && scene === "save" && target === "save" && !saveLive) saveEnter(); }, FADE_MS);
+        enterTimer = setTimeout(function () {
+          if (PMS && scene === "save" && target === "save" && !saveLive) saveEnter();
+          if (PMP && scene === "spend" && target === "spend" && !spendLive) spendEnter();
+        }, FADE_MS);
       }, FADE_MS);
       return;
     }
@@ -360,6 +382,7 @@
   }
 
   draw();   // load state: Spend, settled; no entrance, nothing waits on ViewportGate
+  if (PMP) spendEnter();
   arr(document.querySelectorAll("#pain-map .pain-map-toggle__tab")).forEach(function (b) {
     b.addEventListener("click", function () { setTarget(b.getAttribute("data-tab")); });
   });
