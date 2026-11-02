@@ -1683,6 +1683,7 @@ Everything else is copied. The first group is the port itself; the second was fo
 - Added: the DOM wrappers, `PainMapSpend { attach, enter, leave, reset }`, hover input on the Spend scene box. The small coin needs no clip: `coin-leaf.png` has its own transparent edge.
 - **Nothing runs until the pointer first reaches a line** (`touched`). In the reference the stack settles by itself at load: the star tips 11.5° and the top line slides 1.75 units. On the page that would move the landed drawing with nobody touching it.
 - **Rest is measured, not read from the physics library** (`atRest`). In the reference the stack never sleeps after play and keeps trembling by up to 0.3 units. The port stops once nothing has moved through two half-second windows, with an 8 s backstop, so there is no per-frame work at rest. `Sleeping` stays on, as in the reference.
+- **The star is twice as hard to turn** (`TUNE.starInertia`, 2 Nov, after Hadar's QA). On a level line with nothing touching it, the star kept rocking and walking by itself for up to 8 s after the pointer left, until the backstop froze it. At 2 it stops within 3 s in all 37 simulated hovers (median 1.3 s); it already stayed still before the pointer reached a line.
 
 ### 8.9 Approved reference: the behaviour to match
 `briefs/personetics/spend-seesaw-reference.md`, version 4. Hadar judges against the artifact itself. Port is done: §8.10 wins, do not re-derive from the reference, and do not re-tune `TUNE`.
@@ -1717,6 +1718,7 @@ Everything else is copied. The first group is the port itself; the second was fo
     roundFriction: 0.6, roundAir: 0.012, roundBounce: 0.15,
     flatFriction: 0.12, flatAir: 0.01, flatBounce: 0.05,
     spikyFriction: 0.9, spikyAir: 0.01, spikyBounce: 0.1,
+    starInertia: 2,         // the star is twice as hard to turn; at 1 it keeps rocking and walking by itself after play
     lineOnAsteriskFriction: 1,
     asteriskFriction: 0.2,
     rollingResistance: 0.006,   // a coin on paper: below about 0.35 deg it stops instead of creeping
@@ -1891,6 +1893,7 @@ Everything else is copied. The first group is the port itself; the second was fo
     const star = Body.create({ parts: [poly(inner)].concat(spikes), friction: TUNE.spikyFriction, frictionStatic: 1,
       frictionAir: TUNE.spikyAir, restitution: TUNE.spikyBounce });
     Body.setDensity(star, 0.0016);
+    Body.setInertia(star, star.inertia * TUNE.starInertia);
 
     // The frame: the real illustration is 228 x 188, so its four edges are walls nothing can pass.
     const W = 60, wall = { isStatic: true, friction: 0.3, restitution: 0.1 };
