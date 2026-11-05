@@ -475,3 +475,109 @@
     transition: opacity 150ms linear;
   }
 }
+
+/* Plan illustration, interactive orbits (spec §9). Built by js/personetics/pain-map-plan.js, shown once Plan has settled.
+   Each floor of the stack is its own layer, painted lowest first. */
+.pain-map__plan-toy {
+  position: absolute;
+  inset: 0;
+  width: 228px;
+  height: 188px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pain-map__plan-toy--live {
+  visibility: visible;
+}
+
+.pain-map-plan-art,
+.pain-map-plan-strip {
+  position: absolute;
+  inset: 0;
+  width: 228px;
+  height: 188px;
+  overflow: visible;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pain-map-plan-grip ellipse {
+  pointer-events: fill;
+  cursor: grab;
+  touch-action: none; /* a drag on a disc is a squeeze, not a scroll */
+}
+
+.pain-map-plan-level {
+  position: absolute;
+  inset: 0;
+  width: 228px;
+  height: 188px;
+  pointer-events: none;
+  isolation: isolate; /* objects sort among themselves; a higher floor still covers the whole level */
+  will-change: transform;
+}
+
+.pain-map-plan-obj {
+  position: absolute;
+  left: 0;
+  top: 0;
+  cursor: grab;
+  pointer-events: auto;
+  will-change: transform;
+  transform-style: preserve-3d;
+  touch-action: pan-y; /* the page still scrolls vertically from an object */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pain-map-plan-obj img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pain-map-plan-obj svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pain-map-plan-obj i {
+  position: absolute;
+  display: block;
+}
+
+.pain-map-plan-obj--ball {
+  border-radius: 50%;
+  background: var(--primitive-black);
+}
+
+.pain-map-plan-obj--ball::after {
+  content: "";
+  position: absolute;
+  inset: -6px; /* a 9px ball is hard to catch */
+  border-radius: 50%;
+}
+
+.pain-map-plan-strip path {
+  cursor: grab;
+  pointer-events: all;
+  touch-action: pan-y;
+  stroke: transparent;
+  stroke-width: 6; /* a thin strip at the side of the hoop stays easy to catch */
+}
+
+.pain-map__plan-toy--held,
+.pain-map__plan-toy--held .pain-map-plan-obj,
+.pain-map__plan-toy--held .pain-map-plan-strip path,
+.pain-map__plan-toy--held .pain-map-plan-grip ellipse {
+  cursor: grabbing;
+}

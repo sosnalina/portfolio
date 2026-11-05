@@ -112,6 +112,9 @@
   var PLAN_RING_LINES = [2, 3, 4, 5, 7, 9];
   var PLAN_ITEM_PARENT = { 6: 3, 8: 5, 10: 9, 11: 7, 12: 3, 13: 9 };   // item layer -> the ring it sits on
   var PLAN_ROT = { 6: -40, 8: 25, 10: 90, 11: 30, 12: 0, 13: -30 };
+  var PLAN_FLOOR = { 2: 0, 9: 1, 5: 2, 7: 3, 3: 4, 4: 5 };   // ring layer -> its floor in the toy (§9.4)
+  var PLAN_POP = 180;                // objects appear in this time, while already travelling (§9.6)
+  var PLAN_BOUNCE_FROM = 60;         // px/s: a ring's own travel has slowed to this when its bounce starts, so it never stops
 
   function makePlan() {
     var all = pe("plan");
@@ -135,29 +138,43 @@
     });
     var T = Math.max.apply(null, rings.map(function (r) { return r.start + r.dur; }).concat(items.map(function (i) { return i.start + i.dur; })));
     var bRx = black.w / 2, bRy = black.h / 2;
+    var PA = window.PainMapPlan;
+    var ringFrom = function (r) { return r === red ? dotted.cy : CY; };
+    var landAgo = [];
+    rings.forEach(function (r) {
+      var y = function (at) { return lerp(ringFrom(r), r.cy, seg(at, r.start, r.dur, EASE_OUT)); };
+      var at = r.start + 20;
+      while (at < r.start + r.dur && Math.abs(y(at + 1) - y(at)) * 1000 * PLAYBACK > PLAN_BOUNCE_FROM) at++;
+      r.bounce = at;
+      landAgo[PLAN_FLOOR[r.i]] = (T - at) / 1000 / PLAYBACK;
+    });
+    function bounce(r, t) { return PA ? PA.land(PLAN_FLOOR[r.i], (t - r.bounce) / 1000 / PLAYBACK) : 0; }
     function render(t) {
+      var at = PA ? PA.arrive((T - t) / 1000 / PLAYBACK) : null;
       // The black ellipse's current shape: circle r5 -> its own width, then its own height.
       var sxB = lerp(SEED_R / bRx, 1, seg(t, 0, 300, EASE_IO)), syB = lerp(SEED_R / bRy, 1, seg(t, 0, 200, EASE_OUT));
       black.k = seg(t, black.start, black.dur, EASE_OUT);
-      black.g.setAttribute("transform", "translate(" + black.cx + " " + lerp(CY, black.cy, black.k) + ") scale(" + sxB + " " + syB + ") translate(" + (-black.cx) + " " + (-black.cy) + ")");
+      black.g.setAttribute("transform", "translate(" + black.cx + " " + (lerp(CY, black.cy, black.k) + bounce(black, t)) + ") scale(" + sxB + " " + syB + ") translate(" + (-black.cx) + " " + (-black.cy) + ")");
       others.forEach(function (r) {
         r.k = seg(t, r.start, r.dur, EASE_OUT);
         // Each ring leaves the seed's own shape, then opens to its own.
-        var Y = lerp(CY, r.cy, r.k), sx = lerp(sxB, 1, r.k), sy = lerp(syB * bRy / (r.h / 2), 1, r.k);
+        var Y = lerp(CY, r.cy, r.k) + bounce(r, t), sx = lerp(sxB, 1, r.k), sy = lerp(syB * bRy / (r.h / 2), 1, r.k);
         r.g.setAttribute("transform", "translate(" + r.cx + " " + Y + ") scale(" + sx + " " + sy + ") translate(" + (-r.cx) + " " + (-r.cy) + ")");
         r.g.style.opacity = clamp(r.k / 0.3);
       });
       red.k = seg(t, red.start, red.dur, EASE_OUT);
-      red.g.setAttribute("transform", "translate(" + red.cx + " " + lerp(dotted.cy, red.cy, red.k) + ") scale(1 " + lerp((dotted.h / 2) / (red.h / 2), 1, red.k) + ") translate(" + (-red.cx) + " " + (-red.cy) + ")");
+      red.g.setAttribute("transform", "translate(" + red.cx + " " + (lerp(dotted.cy, red.cy, red.k) + bounce(red, t)) + ") scale(1 " + lerp((dotted.h / 2) / (red.h / 2), 1, red.k) + ") translate(" + (-red.cx) + " " + (-red.cy) + ")");
       red.g.style.opacity = seg(t, red.fadeStart, 80, LINEAR);
       items.forEach(function (it) {
-        var s = seg(t, it.start, it.dur, POP), rot = PLAN_ROT[it.i] * (1 - seg(t, it.start, it.dur, EASE_OUT));
-        var dy = (1 - it.ring.k) * (CY - it.ring.cy);
-        it.g.setAttribute("transform", "translate(0 " + dy + ") translate(" + it.cx + " " + it.cy + ") rotate(" + rot + ") scale(" + Math.max(s, 0.0001) + ") translate(" + (-it.cx) + " " + (-it.cy) + ")");
+        var dur = at ? PLAN_POP : it.dur;
+        var s = seg(t, it.start, dur, POP), rot = PLAN_ROT[it.i] * (1 - seg(t, it.start, dur, EASE_OUT));
+        var dy = (1 - it.ring.k) * (CY - it.ring.cy) + bounce(it.ring, t);
+        var px = at ? at[it.i][0] : it.cx, py = at ? at[it.i][1] : it.cy;   // it pops where it is on its hoop, not at home
+        it.g.setAttribute("transform", "translate(0 " + dy + ") translate(" + px + " " + py + ") rotate(" + rot + ") scale(" + Math.max(s, 0.0001) + ") translate(" + (-px) + " " + (-py) + ")");
         it.g.style.opacity = s > 0.001 ? 1 : 0;
       });
     }
-    return { T: T, render: render };
+    return { T: T, render: render, landAgo: landAgo };
   }
 
   // ---------- SAVE: seed circle splits 1 -> 2 -> 4 (liquid), each dot stretches into its line, items pop ----------
@@ -325,6 +342,13 @@
   var spendLive = false;   // true while the toy runs (Spend settled)
   if (PMP) PMP.attach(function (i) { return layer("spend", i); });
   function spendEnter() { spendMoves = null; PMP.enter(); spendLive = true; }
+  // ---------- Plan: interactive orbits (spec §9). The toy lives in pain-map-plan.js; this file only hands over. ----------
+  var PMA = window.PainMapPlan;
+  var planLive = false;   // true while the toy runs (Plan settled)
+  var planArt = sceneEls.plan.querySelector("svg");
+  if (PMA) PMA.attach(function (i) { return layer("plan", i); });
+  function planEnter() { if (PMA.enter(SCENES.plan.landAgo)) { planArt.style.visibility = "hidden"; planLive = true; } }
+  function planLeave() { PMA.leave(); planArt.style.visibility = ""; planLive = false; }
   function show(scene) { for (var k in sceneEls) sceneEls[k].style.display = k === scene ? "block" : "none"; }
 
   // ---------- Driver: any tab to any tab ----------
@@ -339,6 +363,7 @@
       if (t <= 0) {
         if (PMS && scene === "save") { saveClearOffsets(); PMS.reset(); }   // §7.5: after a full exit the beads are home
         if (PMP && scene === "spend") { PMP.reset(); spendMoves = null; }   // §8.6: after a full exit the toy is home
+        if (PMA && scene === "plan") PMA.reset();   // §9.6: after a full exit the toy is home
         scene = target; t = 0;
         if (PMS && scene === "save") saveArrive();
       }
@@ -349,6 +374,7 @@
     raf = (scene === target && t >= SCENES[scene].T) ? 0 : requestAnimationFrame(frame);
     if (!raf && PMS && scene === "save" && !saveLive) saveEnter();   // Save has settled: hand over to the beads
     if (!raf && PMP && scene === "spend" && !spendLive) spendEnter();   // Spend has settled: hand over to the toy
+    if (!raf && PMA && scene === "plan" && !planLive) planEnter();   // Plan has settled: hand over to the toy
   }
 
   function setTarget(id) {
@@ -363,6 +389,7 @@
       spendMoves = PMP.leave(); spendLive = false;
       if (reduced) { PMP.reset(); spendMoves = null; }   // §8.6: no exit motion, so nothing to carry
     }
+    if (planLive) planLeave();
     if (reduced) {
       // §6.4: the illustration still changes, with a fade out, swap, fade in; no other motion.
       clearTimeout(fadeTimer); clearTimeout(enterTimer);
