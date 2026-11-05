@@ -2250,7 +2250,7 @@ Everything else is copied. The first group is the port itself; the second was fo
 - No hex in any file touched; no `Math.random()`; ids and classes prefixed.
 
 
-## 9. Plan illustration, interactive (phase 3d, 5 Nov 2026)
+## 9. Plan illustration, interactive (phase 3d, 5 Nov 2026) — DONE (a30012f)
 
 Scope: the **Plan** illustration only (the stack of hoops). Designed and approved in the reference, then ported and tested against a build of the real page. The finished files are in `briefs/personetics/plan-orbits-reference.md`: extract them, do not re-derive.
 
