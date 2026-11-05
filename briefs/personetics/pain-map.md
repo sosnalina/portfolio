@@ -2257,9 +2257,9 @@ Scope: the **Plan** illustration only (the stack of hoops). Designed and approve
 > **Conflict rule.** If a number here conflicts with the existing layout or code, the existing source wins. STOP and report. **Two exceptions:** the patch changes the strip and the asterisk in the Plan partial (§9.5), and the paint order of §6.6 for Plan (§9.6). That is the point of this phase.
 
 ### 9.0 Definition of done
-- **What Hadar looks at:** `/case-studies/personetics/`, section 04, Plan tab, next to the approved reference (artifact "Plan Orbits", version 11). She lands on the tab, plays with every object and both discs, leaves the tab mid-play and mid-squeeze, and comes back.
-- **The numbers that matter:** Plan's arrival stays 646 ms at 1.2×, a build more than 15% off is a defect (§6.0). Landing bounce: the discs go about 6.5 px past their places, in about 60 ms. Squeeze: at most 24 px. Drift: 10 px/s on the dotted hoop.
-- **Looks right when:** the hand-over from the transition to the toy shows no jump; the stack bounces once on landing and the objects then ease into their drift; nothing passes through anything; a higher hoop always covers a lower one; leaving exits from where everything is, with no jump; coming back after a full exit starts from the drawing and bounces again.
+- **What Hadar looks at:** `/case-studies/personetics/`, section 04, Plan tab, next to the approved reference (artifact "Plan Orbits", version 14, button "Arrival fixed"). She lands on the tab, plays with every object and both discs, leaves the tab mid-play and mid-squeeze, and comes back.
+- **The numbers that matter:** Plan's arrival stays 646 ms at 1.2×, a build more than 15% off is a defect (§6.0). Landing bounce: the discs go about 6 px past their places (5.8 measured on the page). Objects reach the hand-over at about 220 px/s. Squeeze: at most 24 px. Drift: 10 px/s on the dotted hoop.
+- **Looks right when:** the hand-over from the transition to the toy shows no jump; no disc stops before its bounce; objects appear already moving, never posed, and ease from fast down to their drift with no stop; nothing passes through anything; a higher hoop always covers a lower one; leaving exits from where everything is, with no jump; coming back after a full exit starts from the drawing and bounces again.
 - **Out of scope:** the hover touch and idle fidget from Save (§7.13), since the bounce and the drift are the hint here; coins' real reverse sides; keyboard control; the reference's sliders and buttons; commit (Hadar QAs first).
 
 ### 9.1 Sources
@@ -2303,9 +2303,9 @@ The leaf coin sits on the grey hoop, not on the dark-red ring. §6.8's `PLAN_ITE
    - **Paper strip:** curves along the hoop, narrows at the sides, and shows its dark-red inner face at the back. The hoop's line passes in front of the inner face and behind the outer face.
    - **Coins:** stiff discs. They roll by how far they move across the screen, like Spend's coin. They stay round for most of the hoop, then turn as one piece near each side, down to a 2 px metal rim at the very side, and show their other face at the back. The drawing shows them round at rest, which is why the whole turn happens near the sides. Both faces use the same picture. They do not bend.
    - **Asterisk:** a bead threaded on the wire. One rotation at a time: on the front and back it spins about the wire, near the sides its spin settles flat and the hoop carries it round. Spin speed is Save's asterisk.
-7. **Drift.** Untouched, everything travels its hoop: dotted +10 px/s, grey +11.2, black −8.8 (the opposite way). It eases in over 1.5 s after landing. A fling or bump adds to it, and friction brings the object back to drift speed, never to zero. Linear. Deliberately far below the 65 px/s baseline of standard §6: Hadar set it by eye. Because of it, objects sit in their drawn places only at the moment of landing.
+7. **Drift.** Untouched, everything travels its hoop: dotted +10 px/s, grey +11.2, black −8.8 (the opposite way). There is no ease-in: the landing leaves everything travelling faster than drift (§9.4.9), and friction brings it down. A fling or bump adds to it, and friction brings the object back to drift speed, never to zero. Linear. Deliberately far below the 65 px/s baseline of standard §6: Hadar set it by eye. Because of it, objects sit in their drawn places only at the moment of landing.
 8. **Squeeze.** Press the red disc and drag down, or the black disc and drag up. The floors between close up like a sandwich, each gap by the same share, and the far floors answer slightly later. Inward only. The pull tightens as it goes and stops at 24 px, which brings the red disc's edge a third of the way into the dotted hoop's height. On release it bounces back once. It is a chain of six springs: spring speed 60, spring bounce 70 in the reference.
-9. **Landing bounce.** When Plan settles, the discs overshoot about 6.5 px and come back once in about 230 ms, the outer floors first. This plays on top of the chain, so a disc can be grabbed straight away. Curve in the port: `LAND`.
+9. **Landing bounce and push (version 14).** The arrival's ring travel is unchanged. Each disc starts its bounce at the moment its own travel has slowed to 60 px/s, so it never stops first: the bounces start one after another during the arrival, not together at the end. The bounce goes about 6 px past home and comes back once, and whatever is left of it at hand-over finishes on the toy, so a disc can be grabbed straight away. Curve in the port: `LAND`. Objects are already travelling when they appear: they pop in 180 ms instead of 260, where they are on the hoop at that moment, fastest as they appear. Their speed is one curve, the toy's friction run backwards from the hand-over, reaching 220 px/s at hand-over times their share (woman coin 1, leaf coin 0.8, ball 1.25, asterisk 1, top coin 0.9, strip 0.7), in the hoop's own direction. They then keep that speed on the toy and friction brings them to their drift.
 10. **Not a pure function of `t`.** A pointer-driven toy, so the seekability rule (standard §0) does not apply. Fixed 1/240 s steps, frame time capped at 50 ms. No `Math.random()`.
 11. **Out of view:** untouched and scrolled away, it does no per-frame work.
 
@@ -2315,8 +2315,8 @@ The patch edits the Plan partial so the settled drawing and the toy are the same
 - **Strip** redrawn as the toy's own shape at home: up to half a pixel at its edges.
 
 ### 9.6 Joining the tab-switch transition (§6)
-- **Settled Plan = live.** Whenever Plan finishes arriving, the transition script calls `PainMapPlan.enter()`, then hides the partial's SVG. The toy is a full copy of the drawing, built from the partial's own layers.
-- **First arrival after a full exit:** the landing bounce plays, then the drift eases in.
+- **Settled Plan = live.** Whenever Plan finishes arriving, the transition script calls `PainMapPlan.enter(ago)`, then hides the partial's SVG. The toy is a full copy of the drawing, built from the partial's own layers.
+- **First arrival after a full exit:** §9.4.9. During it, the transition script adds `PainMapPlan.land(floor, u)` to each ring and calls `PainMapPlan.arrive(u)` every frame, which puts each object on its offset wrapper and returns where it is, so the pop centres there. Plan's `T` still uses the items' 260 ms, so the arrival stays 646 ms; only the pop is quicker.
 - **Leaving.** A tab click while live calls `leave()`, which freezes the toy and writes where each thing is onto an offset wrapper (`.pain-map-plan-offset`) inside its `.pe` layer, so §6's own transforms are untouched, and the transition script shows the SVG again. The exit plays as in §6 from those positions, including a squeezed stack, a turned coin and the strip's current shape.
 - **Back mid-exit:** the toy continues from where it was left, with no second bounce.
 - **After a full exit:** `reset()` puts everything home.
@@ -2327,18 +2327,18 @@ The patch edits the Plan partial so the settled drawing and the toy are the same
 Decorative, so a full stop, as §8.7: the toy never starts and the static drawing stays. The tab transition keeps its 75 + 75 ms fade (§6.4).
 
 ### 9.8 Approved reference: the behaviour to match
-`briefs/personetics/plan-orbits-reference.md`, version 11. Port is done: the port wins, do not re-derive from the reference, and do not re-tune its values.
+`briefs/personetics/plan-orbits-reference.md`, version 11, plus the landing patch from version 14. Port is done: the port wins, do not re-derive from the reference, and do not re-tune its values.
 
 ### 9.9 Differences between the port and the reference
 Everything else is copied.
 - **Removed:** the sliders and buttons. Their values are constants: Glide 45, Bounce 55, Depth 12, Drift 10, Spring speed 60, Spring bounce 70.
-- **Added:** `PainMapPlan { attach, enter, leave, reset }`, the toy's DOM built from the partial's layers, the offset wrappers, the out-of-view stop. Classes are prefixed `pain-map-plan-`.
-- **Landing bounce:** the reference's button starts the chain from a stretched stack. The real landing has no stretched stack to start from, because the transition ends at rest, and a velocity kick gave a 30 ms blip. So the port plays a curve with the same peak and period (`LAND`).
+- **Added:** `PainMapPlan { attach, land, arrive, enter, leave, reset }`, the toy's DOM built from the partial's layers, the offset wrappers, the out-of-view stop. Classes are prefixed `pain-map-plan-`.
+- **Landing:** the reference plays the arrival on the toy's own layers. The page plays it on the partial's SVG, so the objects move through the offset wrappers until hand-over. The reference's arrival buttons and Landing push slider are not ported: push is the constant 220.
 - **Reduced motion:** a full stop (§9.7), where the reference kept the drag.
 - Tested against a build of the real page: hand-over matches to the pixel apart from coin edges, landing peak 6.49 px, all tab pairs, leaving mid-squeeze, back mid-exit, reduced motion, no console errors.
 
 ### 9.10 Checklist (Claude Code reports each as pass / fail / not measured)
-- `js/personetics/pain-map-plan.js` sha256 is `41706b426ca49ee5adc6d0b1fdda6795d18bcf89b2852167891cc9c3cfd254af`.
+- After the landing patch, `js/personetics/pain-map-plan.js` sha256 is `1da1e78e5ef77dfa3d36873de809af79cf05270ba8dbd90a0867849a1d2d2d9c` and `js/personetics/pain-map-illustration.js` is `49ad64928e5deceb9a16fedd3d0162813bcdc2ddc0399dbafed090a4eb44407d`.
 - `git apply` of the patch reports no error, and this build changes only the new file and the four patched files.
 - Load: no console error; Spend, Save and their toys behave as before; `PainMap.checkOverflow()` is clean.
 - Measured in the page: arrivals Plan 646, Save 763, Spend 812 ms, within 15% (§6.0).

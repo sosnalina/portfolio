@@ -726,6 +726,193 @@ Integration patch: `case-studies/personetics/index.njk`, `js/personetics/pain-ma
        clearTimeout(fadeTimer); clearTimeout(enterTimer);
 ```
 
+## Landing patch, version 14
+
+Artifact "Plan Orbits", version 14 (artifact service version `1793874180-6f17`). Applies on top of the finished port above. Tested against a build of the real page: no jump at hand-over (0.6 px, the bounce's own movement), bounce peak 5.8 px, objects moving from the frame they appear, all tab pairs including mid-arrival, overflow clean, reduced motion clean, no console errors.
+
+After applying: `pain-map-plan.js` sha256 `1da1e78e5ef77dfa3d36873de809af79cf05270ba8dbd90a0867849a1d2d2d9c`, `pain-map-illustration.js` sha256 `49ad64928e5deceb9a16fedd3d0162813bcdc2ddc0399dbafed090a4eb44407d`.
+
+<!-- patch: landing -->
+```diff
+diff --git a/js/personetics/pain-map-illustration.js b/js/personetics/pain-map-illustration.js
+index fdcbf92..ee80e95 100644
+--- a/js/personetics/pain-map-illustration.js
++++ b/js/personetics/pain-map-illustration.js
+@@ -112,6 +112,9 @@
+   var PLAN_RING_LINES = [2, 3, 4, 5, 7, 9];
+   var PLAN_ITEM_PARENT = { 6: 3, 8: 5, 10: 9, 11: 7, 12: 3, 13: 9 };   // item layer -> the ring it sits on
+   var PLAN_ROT = { 6: -40, 8: 25, 10: 90, 11: 30, 12: 0, 13: -30 };
++  var PLAN_FLOOR = { 2: 0, 9: 1, 5: 2, 7: 3, 3: 4, 4: 5 };   // ring layer -> its floor in the toy (§9.4)
++  var PLAN_POP = 180;                // objects appear in this time, while already travelling (§9.6)
++  var PLAN_BOUNCE_FROM = 60;         // px/s: a ring's own travel has slowed to this when its bounce starts, so it never stops
+ 
+   function makePlan() {
+     var all = pe("plan");
+@@ -135,29 +138,43 @@
+     });
+     var T = Math.max.apply(null, rings.map(function (r) { return r.start + r.dur; }).concat(items.map(function (i) { return i.start + i.dur; })));
+     var bRx = black.w / 2, bRy = black.h / 2;
++    var PA = window.PainMapPlan;
++    var ringFrom = function (r) { return r === red ? dotted.cy : CY; };
++    var landAgo = [];
++    rings.forEach(function (r) {
++      var y = function (at) { return lerp(ringFrom(r), r.cy, seg(at, r.start, r.dur, EASE_OUT)); };
++      var at = r.start + 20;
++      while (at < r.start + r.dur && Math.abs(y(at + 1) - y(at)) * 1000 * PLAYBACK > PLAN_BOUNCE_FROM) at++;
++      r.bounce = at;
++      landAgo[PLAN_FLOOR[r.i]] = (T - at) / 1000 / PLAYBACK;
++    });
++    function bounce(r, t) { return PA ? PA.land(PLAN_FLOOR[r.i], (t - r.bounce) / 1000 / PLAYBACK) : 0; }
+     function render(t) {
++      var at = PA ? PA.arrive((T - t) / 1000 / PLAYBACK) : null;
+       // The black ellipse's current shape: circle r5 -> its own width, then its own height.
+       var sxB = lerp(SEED_R / bRx, 1, seg(t, 0, 300, EASE_IO)), syB = lerp(SEED_R / bRy, 1, seg(t, 0, 200, EASE_OUT));
+       black.k = seg(t, black.start, black.dur, EASE_OUT);
+-      black.g.setAttribute("transform", "translate(" + black.cx + " " + lerp(CY, black.cy, black.k) + ") scale(" + sxB + " " + syB + ") translate(" + (-black.cx) + " " + (-black.cy) + ")");
++      black.g.setAttribute("transform", "translate(" + black.cx + " " + (lerp(CY, black.cy, black.k) + bounce(black, t)) + ") scale(" + sxB + " " + syB + ") translate(" + (-black.cx) + " " + (-black.cy) + ")");
+       others.forEach(function (r) {
+         r.k = seg(t, r.start, r.dur, EASE_OUT);
+         // Each ring leaves the seed's own shape, then opens to its own.
+-        var Y = lerp(CY, r.cy, r.k), sx = lerp(sxB, 1, r.k), sy = lerp(syB * bRy / (r.h / 2), 1, r.k);
++        var Y = lerp(CY, r.cy, r.k) + bounce(r, t), sx = lerp(sxB, 1, r.k), sy = lerp(syB * bRy / (r.h / 2), 1, r.k);
+         r.g.setAttribute("transform", "translate(" + r.cx + " " + Y + ") scale(" + sx + " " + sy + ") translate(" + (-r.cx) + " " + (-r.cy) + ")");
+         r.g.style.opacity = clamp(r.k / 0.3);
+       });
+       red.k = seg(t, red.start, red.dur, EASE_OUT);
+-      red.g.setAttribute("transform", "translate(" + red.cx + " " + lerp(dotted.cy, red.cy, red.k) + ") scale(1 " + lerp((dotted.h / 2) / (red.h / 2), 1, red.k) + ") translate(" + (-red.cx) + " " + (-red.cy) + ")");
++      red.g.setAttribute("transform", "translate(" + red.cx + " " + (lerp(dotted.cy, red.cy, red.k) + bounce(red, t)) + ") scale(1 " + lerp((dotted.h / 2) / (red.h / 2), 1, red.k) + ") translate(" + (-red.cx) + " " + (-red.cy) + ")");
+       red.g.style.opacity = seg(t, red.fadeStart, 80, LINEAR);
+       items.forEach(function (it) {
+-        var s = seg(t, it.start, it.dur, POP), rot = PLAN_ROT[it.i] * (1 - seg(t, it.start, it.dur, EASE_OUT));
+-        var dy = (1 - it.ring.k) * (CY - it.ring.cy);
+-        it.g.setAttribute("transform", "translate(0 " + dy + ") translate(" + it.cx + " " + it.cy + ") rotate(" + rot + ") scale(" + Math.max(s, 0.0001) + ") translate(" + (-it.cx) + " " + (-it.cy) + ")");
++        var dur = at ? PLAN_POP : it.dur;
++        var s = seg(t, it.start, dur, POP), rot = PLAN_ROT[it.i] * (1 - seg(t, it.start, dur, EASE_OUT));
++        var dy = (1 - it.ring.k) * (CY - it.ring.cy) + bounce(it.ring, t);
++        var px = at ? at[it.i][0] : it.cx, py = at ? at[it.i][1] : it.cy;   // it pops where it is on its hoop, not at home
++        it.g.setAttribute("transform", "translate(0 " + dy + ") translate(" + px + " " + py + ") rotate(" + rot + ") scale(" + Math.max(s, 0.0001) + ") translate(" + (-px) + " " + (-py) + ")");
+         it.g.style.opacity = s > 0.001 ? 1 : 0;
+       });
+     }
+-    return { T: T, render: render };
++    return { T: T, render: render, landAgo: landAgo };
+   }
+ 
+   // ---------- SAVE: seed circle splits 1 -> 2 -> 4 (liquid), each dot stretches into its line, items pop ----------
+@@ -330,7 +347,7 @@
+   var planLive = false;   // true while the toy runs (Plan settled)
+   var planArt = sceneEls.plan.querySelector("svg");
+   if (PMA) PMA.attach(function (i) { return layer("plan", i); });
+-  function planEnter() { if (PMA.enter()) { planArt.style.visibility = "hidden"; planLive = true; } }
++  function planEnter() { if (PMA.enter(SCENES.plan.landAgo)) { planArt.style.visibility = "hidden"; planLive = true; } }
+   function planLeave() { PMA.leave(); planArt.style.visibility = ""; planLive = false; }
+   function show(scene) { for (var k in sceneEls) sceneEls[k].style.display = k === scene ? "block" : "none"; }
+ 
+diff --git a/js/personetics/pain-map-plan.js b/js/personetics/pain-map-plan.js
+index 901fb4a..a59cabc 100644
+--- a/js/personetics/pain-map-plan.js
++++ b/js/personetics/pain-map-plan.js
+@@ -11,10 +11,10 @@
+   // ---------- Values Hadar set by eye in the reference (Glide 45, Bounce 55, Depth 12, Drift 10, Spring speed 60, Spring bounce 70) ----------
+   const P = { mu: 2.4675, e: 0.55, depth: 0.12, drift: 10 };
+   const SP = { K: 32670, anchor: 1452, damp: 8.525, rub: 33 };
+-  // The landing bounce, matched to the reference's "Play the landing bounce": the discs go about 6 px past their places and
+-  // come back once, in about 230 ms. The outer floors answer first.
+-  const LAND = { amp: 9, w: 27.3, decay: 6, lag: 0.03, end: 1 };
+-  const DRIFT_RAMP = 1.5;   // seconds to reach drift speed after landing
++  // The landing bounce: each disc starts it while its own arrival is still slowing, so it never stops first. The discs go
++  // about 6 px past their places and come back once. The landing also carries the objects: they reach the hand-over at
++  // push px/s, each by its own share, and friction brings them down to their drift.
++  const LAND = { amp: 9, w: 27.3, decay: 6, rise: 0.06, end: 1.5, push: 220, share: [1, 0.8, 1.25, 1, 0.9, 0.7] };
+   const SQUEEZE_MAX = 24;   // the red disc's edge reaches a third of the way into the dotted hoop, the black disc mirrors it
+   const GAP = 1, CAP = 1200, HOLD_CAP = 1400, GEAR_THICK = 4, COIN_THICK = 2;
+   const SPIN_R = 18;        // the asterisk turns at the speed of Save's asterisk, whose radius this is
+@@ -81,15 +81,12 @@
+   // after the near ones, so the stack never moves as one block.
+   const FLOORS = [16, 59, 73, 110, 129, 169].map((y) => {
+     const u = (y - 16) / 153;
+-    return { home: y, y: 0, v: 0, els: [], shape: 2 * u - 1, lag: (1 - Math.abs(2 * u - 1)) * LAND.lag };
++    return { home: y, y: 0, v: 0, els: [], shape: 2 * u - 1, ago: 0 };
+   });
+-  let grip = null, gripFrom = 0, gripTo = 0, drag = null, driftOn = 0, landT = -1;
++  let grip = null, gripFrom = 0, gripTo = 0, drag = null, landT = -1;
+   // The landing plays on top of the chain, so a reader who grabs a disc straight away still has the spring.
+-  function shown(f) {
+-    if (landT < 0) return f.y;
+-    const t = landT - f.lag;
+-    return t <= 0 ? f.y : f.y + LAND.amp * f.shape * Math.exp(-LAND.decay * t) * Math.sin(LAND.w * t);
+-  }
++  const landCurve = (f, u) => (u <= 0 ? 0 : LAND.amp * f.shape * smooth01(u / LAND.rise) * Math.exp(-LAND.decay * u) * Math.sin(LAND.w * u));
++  function shown(f) { return landT < 0 ? f.y : f.y + landCurve(f, landT + f.ago); }
+   function stepFloors(dt) {
+     const n = FLOORS.length;
+     for (let i = 0; i < n; i++) {
+@@ -187,7 +184,6 @@
+   let targetS = 0;
+   function step(dt) {
+     stepFloors(dt);
+-    driftOn = Math.min(1, driftOn + dt / DRIFT_RAMP);
+     for (const o of objs) {
+       if (o === drag) {
+         const d = clamp((targetS - o.s) * (1 - Math.exp(-dt * 70)), -HOLD_CAP * dt, HOLD_CAP * dt);
+@@ -197,7 +193,7 @@
+       }
+       // Untouched, an object keeps travelling at its hoop's drift. A fling or a bump adds to that, and friction brings
+       // it back to the drift, never to zero.
+-      const v0 = P.drift * o.H.way * driftOn;
++      const v0 = P.drift * o.H.way;
+       o.s += o.v * dt;
+       o.v = v0 + (o.v - v0) * Math.exp(-P.mu * dt);
+       if (Math.abs(o.v - v0) < 3) o.v = v0 + (o.v - v0) * Math.exp(-12 * dt);
+@@ -399,7 +395,7 @@
+   new IntersectionObserver((en) => { inView = en[0].isIntersecting; if (inView) start(); }, { threshold: 0 }).observe(scene);
+ 
+   function homeAll() {
+-    grip = null; drag = null; driftOn = 0; landT = -1;
++    grip = null; drag = null; landT = -1;
+     for (const f of FLOORS) { f.y = 0; f.v = 0; }
+     for (const o of objs) {
+       o.s = o.home; o.v = 0; o.ang = 0; o.om = 0;
+@@ -500,13 +496,34 @@
+       toy.addEventListener("pointercancel", release);
+       render();
+     },
+-    enter: function () {                   // Plan has settled: run. False under reduced motion, where the static drawing stays
++    land: function (floor, u) {            // the bounce of one floor, u seconds after it started; the arrival adds it to the ring
++      return !fresh || reduced.matches ? 0 : landCurve(FLOORS[floor], u);
++    },
++    arrive: function (u) {                 // u seconds before landing: objects are already travelling. Their speed is the friction
++      if (!fresh || reduced.matches) return null;   // run backwards from the hand-over. Returns where each layer is now.
++      const at = {};
++      objs.forEach((o, n) => {
++        o.s = o.home - ((LAND.push * LAND.share[n] * Math.sign(o.H.way)) / P.mu) * (Math.exp(P.mu * u) - 1);
++        const x = o.H.cx + o.H.rx * Math.cos(thetaOf(o));
++        if (o.kind === "coin") { o.roll = (x - (o.H.cx + o.H.rx * Math.cos(o.home / o.H.rx))) / o.r; o.lastX = x; }
++        const d = drawn(o, o.s);
++        at[o.layer] = [d.x, d.y];
++      });
++      carryOver();
++      return at;
++    },
++    enter: function (ago) {                // Plan has settled: run. False under reduced motion, where the static drawing stays
+       if (reduced.matches) return false;
+       live = true;
+       toy.classList.add("pain-map__plan-toy--live");
+-      if (fresh) {                         // it has just landed: the stack bounces once, then the drift eases in
++      if (fresh) {                         // it has landed mid-bounce: the bounce finishes here, the objects carry on at speed
+         fresh = false;
+         landT = 0;
++        FLOORS.forEach((f, i) => { f.ago = ago[i]; });
++        objs.forEach((o, n) => {
++          o.s = o.home; o.v = LAND.push * LAND.share[n] * Math.sign(o.H.way);
++          if (o.kind === "coin") { o.roll = 0; o.lastX = o.H.cx + o.H.rx * Math.cos(thetaOf(o)); }
++        });
+       }
+       render();
+       start();
+```
+<!-- end patch: landing -->
+
 ## Approved script, version 11
 
 ```html

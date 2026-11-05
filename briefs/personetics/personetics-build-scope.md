@@ -308,3 +308,5 @@ Written before the 26 Oct colour change. Colours, badge rules, theme class and s
 - 28 Oct, pain map phase 1: spec closed-row widths summed to 508, not 540. §17 Self-consistency should have caught it: arithmetic not re-added.
 - 28 Oct, pain map phase 1: number→text gaps were 0 (`p { margin: 0 }` overrode them); the build check measured block sizes only. §17 Done is defined: the check list didn't name internal gaps.
 - 29 Oct, pain map pill slide: fix prompt written from Hadar's description without checking `pain-map.md` §1.3 or git history. The slide already existed (commit d63dc6d); the real cause was the `.no-anim` rule switching off the pill's transition. §17 "Prior attempts" should have caught it.
+- 5 Nov, Plan landing: she asked for two fixes and version 12 replaced the arrival she had approved, costing two reference rounds. §17 Scope diff should have caught it.
+- 5 Nov, Plan landing: `working-with-hadar.md` wasn't read, and the build prompt went out with the spec uncommitted, no pre-flight and no report cap. §17 Pre-flight and Commit should have caught it.
