@@ -178,3 +178,29 @@ Compare the artboard page against the preview page for:
 2. Stylesheets: the full list of CSS files loaded on each page, in order. Flag any site or article CSS (tokens, base, reset, typography) loaded on the artboard but not on the preview, and any rule from it that wins on those elements.
 3. Box: computed height, padding and line-height of one Transaction row on each page.
 Measure inside the page, not from screenshots. Report findings only. No fix proposed, no code changed for D.
+
+#### Fix round 2 (Hadar, 4 Dec)
+
+**E. Library update into the repo** (copy only; never edit library files by hand)
+Source folder: `~/Developer/personetics-ui-handoff/update-2026-12-04b/` (library artifact version `1796409771-0af0`). It holds 3 files and `MANIFEST.sha256`.
+1. Verify the source: in that folder run `shasum -a 256 -c MANIFEST.sha256`. All 3 must be OK, otherwise STOP.
+2. Copy each file, unchanged, to the same relative path under `case-studies/personetics/ui-library/`: `components/SpendingChart/README.md`, `components/TransactionRow/README.md`, `components/bundle.css`.
+3. Verify the copies: from `case-studies/personetics/ui-library/` run `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-04b/MANIFEST.sha256`. All 3 must be OK.
+4. Full check against the whole library: `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-04b/library-manifest-0af0.txt` from the same folder. Expect 102 OK. Report any that are not.
+
+What this brings (Hadar, 4 Dec): Transaction row now has a fixed height (`--transaction-row-height: 90.5px`, the full row with logo and date); hiding the logo or the date never changes the height, and the remaining content centres vertically. Every Transaction row on every screen of the artboard must be the same height. Check this and report the measured row height on each screen that shows rows.
+
+**F. Category page — no title above the rows** (`category-page.js`)
+Decision (Hadar, 4 Dec; library TransactionRow README, "Category page"): on the Category page, both set and not set, the rows sit as plain Transaction rows with no title above them. Remove the "Recent charges:" title (set) and the "Your past months" title (not set). The rows keep the table's row-to-row gap (`space-group-small`).
+If the library's TransactionTable can't render without its title, render the TransactionRow items in a plain stack with that gap inside the screen code. Do not edit library files. Leave `transactionsTitle` and `monthRowsTitle` in `data.json` in place and report them as unused.
+
+**G. Placeholder averages** (`data.json`)
+Decision (Hadar, 4 Dec): the "highest" line currently sits on the tallest bar (Transportation highest 744 vs Aug 745), which reads as clipped. Lower the placeholder averages so they read as averages. Rule: highest = the mean of the category's two highest months, rounded; normal = the mean of its other four months, rounded.
+Set exactly:
+- Transportation: highest 683, normal 577
+- Groceries: highest 865, normal 731
+- Dining: highest 342, normal 289
+
+Change only these six numbers. Do not change months, planned, spent, freedUp or any copy. These remain placeholders (the real values come from Dana's data later).
+
+**Clipping check (report only):** on Manage your spending, for each of the three categories: the six bar values, the two line values, the chart's top value (the scale's maximum), and whether any bar, line or hatch is clipped by its container (overflow). No change for this step.
