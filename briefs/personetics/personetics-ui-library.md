@@ -146,3 +146,35 @@ These settle the pre-flight list. Where a line above disagrees, this section win
 Source: library artifact version `1796384552-0726`. Handoff copy: `~/Developer/personetics-ui-handoff/update-2026-12-04/` (6 files, `MANIFEST.sha256` beside them, paths relative to `ui-library/`).
 - **Data block:** new prop `amountColor: "accent" | "red"` (default accent). On the artboard, "Avg. highest spend" and "Planned spend" pass `"red"`; every other block stays accent.
 - **Page README:** the page-spacing line (Pre-flight answers, item 11). No Page code changes: the body's `space-group-large` top padding under the status bar is the same 24 as Figma's gap after the status bar.
+
+### Stage 2 — open after first look (4 Dec)
+- Tag row shows a visible scrollbar (Hadar). Fix: the row keeps scrolling sideways, no scrollbar shown. Not built yet. **Moved to Fix round 1, B.**
+- Manage your spending: the Planned line and "Planned spend" follow the slider while dragging (Claude Code's decision). Hadar to decide. **Resolved (Hadar, 4 Dec): see Fix round 1, A.**
+- Hadar's full visual review of the artboard: not done yet.
+
+#### Fix round 1 (Hadar, 4 Dec)
+
+**A. Manage your spending — chart** (`manage-your-spending.js` and whatever it calls)
+Decision (Hadar, 4 Dec; now in the library artifact's Spending chart README, version `1796408631-dbcd`; the repo library copy is older and still says otherwise — this section wins until the next library copy):
+- The Spending chart on Manage your spending always renders the "Not set" variant: plain grey bars (Chart / Month, Freed up off), each month at its own spend; two dotted lines: Highest (red, avg. highest spend) and Normal (color-accent, avg. normal spend).
+- No Planned line. No Freed up hatch. This applies whether the budget is set or not.
+- The Data blocks below the chart: Avg. highest spend (red) · Avg. normal spend (accent), same values as the two lines.
+- Dragging the Amount slider changes nothing in the chart or the data blocks: no line moves, no bar rescales. The chart's scale is fixed from the months and the two averages only; the slider value is never an input to the chart.
+- The slider itself, its tooltip and the Budget setup card feedback keep working as now.
+- Do not change the Category page (set or not set). Its Freed up hatch stays as built for now; Hadar is deciding it separately.
+
+**B. Scrollbars inside the phones**
+- Hide every visible scrollbar inside the phone screens on the artboard (the tag row and any other scroller), in all four phones. Scrolling itself keeps working (trackpad, wheel, drag).
+- Use `scrollbar-width: none` plus `::-webkit-scrollbar { display: none }` scoped to the artboard screens' scroll containers. Do not edit the library copy files.
+
+**C. Tag row edges (all four phones)**
+Source: Hadar's screenshots, 4 Dec. Built: the tag row is clipped at the page's inner side padding, giving a hard cut inside the screen. Wanted: the row runs edge to edge of the phone screen. Its scroll container has no side padding and no side margin of its own beyond the screen; the first tag's left edge sits at the page's normal side padding (same value the rest of the page content uses), and the same inset follows the last tag; tags that scroll out are clipped by the screen's own edge, left and right. Achieve this inside the screen code (e.g. negative side margin on the scroller equal to the page side padding, with matching inner padding). Do not edit the library copy files.
+
+**D. Investigation (report only, no changes)**
+Symptom (Hadar, 4 Dec): on the artboard, fonts look the wrong weight (e.g. tag labels like "Transportation" look bold/heavy), spacing is off, Transaction rows are the wrong height, and Data blocks look wrong. The same components look correct in `case-studies/personetics/ui-library-preview.html` on localhost.
+Known prior case in this project: fonts were not loaded properly and the browser fell back to random/synthesized weights. Check that first, then check everything else; do not stop at the first finding.
+Compare the artboard page against the preview page for:
+1. Fonts: which `@font-face` rules apply on each page, whether every font file loads (network status, no 404), the computed font-family and font-weight on a tag label, a Transaction row title and amount, and a Data block amount. Report whether any weight is synthesized or a fallback family is used.
+2. Stylesheets: the full list of CSS files loaded on each page, in order. Flag any site or article CSS (tokens, base, reset, typography) loaded on the artboard but not on the preview, and any rule from it that wins on those elements.
+3. Box: computed height, padding and line-height of one Transaction row on each page.
+Measure inside the page, not from screenshots. Report findings only. No fix proposed, no code changed for D.
