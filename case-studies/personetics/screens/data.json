@@ -1,0 +1,118 @@
+{
+  "currency": "$",
+  "tagOrder": ["Transportation", "Groceries", "Dining"],
+  "dashboardOrder": ["Groceries", "Dining", "Transportation"],
+  "months": ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+  "categories": {
+    "Transportation": {
+      "normal": 600, "highest": 683,
+      "months": [540, 610, 745, 567, 590, 620],
+      "watched": false, "planned": null, "spent": 0, "freedUp": 0
+    },
+    "Groceries": {
+      "normal": 760, "highest": 865,
+      "months": [684, 773, 944, 718, 747, 785],
+      "watched": true, "planned": 800, "spent": 620, "freedUp": 35.56,
+      "meta": "$180 left • $40 per week"
+    },
+    "Dining": {
+      "normal": 300, "highest": 342,
+      "months": [270, 305, 373, 284, 295, 310],
+      "watched": false, "planned": null, "spent": 0, "freedUp": 0
+    }
+  },
+  "spendingWatch": {
+    "title": "Spending watch",
+    "insight": {
+      "header": "Dining is your second biggest spending. We can watch it too",
+      "body": "Set your dining spending watch",
+      "visualHeight": 91
+    },
+    "listTitle": "Top spending categories",
+    "metaNotWatched": "Normally around {normal}",
+    "metaWatched": "{left} left • {perWeek} per week",
+    "weeksPerMonth": 4
+  },
+  "categoryPage": {
+    "title": "Spending watch",
+    "blocksNotSet": ["Avg. highest spend", "Avg. normal spend"],
+    "blocksSet": ["Planned spend", "Avg. freed up"],
+    "monthRowsTitle": "Your past months",
+    "monthRows": [
+      { "merchant": "September", "account": "20% above your average", "amount": 567 },
+      { "merchant": "August", "account": "Over your usual early on", "amount": 1 },
+      { "merchant": "July", "account": "Right at your usual", "amount": 1 },
+      { "merchant": "June", "account": "Under your usual", "amount": 1 }
+    ],
+    "transactionsTitle": "Recent charges:",
+    "transactions": [
+      { "merchant": "Netflix", "account": "Visa gold ****1234", "amount": 1 },
+      { "merchant": "Netflix", "account": "Visa gold ****1234", "amount": 1 },
+      { "merchant": "Netflix", "account": "Visa gold ****1234", "amount": 1 },
+      { "merchant": "Netflix", "account": "Visa gold ****1234", "amount": 1 }
+    ],
+    "buttonNotSet": "Set {category} watch",
+    "buttonSet": "Update {category}"
+  },
+  "manage": {
+    "title": "Manage your spending",
+    "blocksNew": ["Avg. highest spend", "Avg. normal spend"],
+    "blocksEdit": ["Planned spend", "Avg. normal spend"],
+    "rangeTimesUsual": 2,
+    "step": 10,
+    "offBelowShareOfUsual": 0.25,
+    "feedback": {
+      "normal": { "title": "Fits your normal", "body": "Mid-month may be tight. Hold big buys till after the 26th" },
+      "above": { "title": "Fits your normal", "body": "Placeholder feedback for an amount above your usual" },
+      "off": { "title": "Too tight to hold", "body": "Placeholder feedback for an amount below a quarter of your usual" }
+    },
+    "notifyLabel": "Notify when something is off track",
+    "button": "Set at {amount}/Monthly"
+  },
+  "toast": { "text": "{category} watch set", "ms": 4000 },
+  "board": {
+    "counter": "Placeholder or unfinished items: {count}",
+    "phones": [
+      {
+        "name": "Spending watch",
+        "notes": [
+          "All amounts and the Transportation row's meta",
+          "Tracker insight box copy not final",
+          "Story visual, not built: empty placeholder of the visual's size (done outside the library)"
+        ]
+      },
+      {
+        "name": "Category page (not set)",
+        "notes": [
+          "All amounts and chart values",
+          "The month rows",
+          "The table title",
+          "Tag row: plain flex row, scrolls sideways (done outside the library)",
+          "Transaction rows: logo removed (done outside the library)"
+        ]
+      },
+      {
+        "name": "Category page (set)",
+        "notes": [
+          "All amounts and chart values",
+          "The transaction rows",
+          "Tag row: plain flex row, scrolls sideways (done outside the library)",
+          "Transaction rows: logo removed (done outside the library)",
+          "Toast: placeholder design and text"
+        ]
+      },
+      {
+        "name": "Manage your spending",
+        "notes": [
+          "All amounts",
+          "Slider range, step and Off threshold",
+          "Off feedback copy",
+          "\"Fits your normal\" body",
+          "Copy for amounts above usual not written",
+          "Tag row: plain flex row, scrolls sideways (done outside the library)",
+          "Locked tags: 50% opacity, no pointer events (done outside the library)"
+        ]
+      }
+    ]
+  }
+}

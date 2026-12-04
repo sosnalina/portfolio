@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spending watch artboard</title>
+    <!-- The library only, loaded the same way as ui-library-preview.html. Nothing from the article. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/case-studies/personetics/ui-library/tokens.css" />
+    <link rel="stylesheet" href="/case-studies/personetics/ui-library/components/bundle.css" />
+    <script src="/case-studies/personetics/ui-library/components/bundle.js"></script>
+    <style>
+      /* Dev page: plain grey board, phones in one row that scrolls sideways. */
+      body { margin: 0; background: var(--color-surface-Rusted); }
+      .board { padding: var(--space-group-large); }
+      .board__row { display: flex; align-items: flex-start; gap: var(--space-group-xlarge); overflow-x: auto; padding: var(--space-group-small); }
+      .board__column { flex: none; width: var(--board-phone-width); }
+      .board__phone { position: relative; width: var(--board-phone-width); height: var(--board-phone-height); border-radius: var(--radius-screen); }
+      .board__phone--focus { outline: 2px solid var(--color-text-primary-black); }
+      /* No visible scrollbars inside the phones (Fix round 1, B); scrolling still works. */
+      .board__phone .pui-page__body, .board__phone .screen-tag-row { scrollbar-width: none; }
+      .board__phone .pui-page__body::-webkit-scrollbar, .board__phone .screen-tag-row::-webkit-scrollbar { display: none; }
+      .board__toast {
+        position: absolute; left: var(--space-group-small); right: var(--space-group-small); box-sizing: border-box;
+        padding: var(--space-group-small); border-radius: var(--radius-item-large);
+        background: var(--color-text-primary-black); color: var(--color-surface-item);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      :root { --board-phone-width: 428px; --board-phone-height: 926px; } /* the library's Page */
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <p id="counter"></p>
+      <div class="board__row" id="row"></div>
+    </div>
+    <script type="module">
+      import { state, load, connect } from "/case-studies/personetics/screens/state.js";
+      import { spendingWatch } from "/case-studies/personetics/screens/spending-watch.js";
+      import { categoryPage } from "/case-studies/personetics/screens/category-page.js";
+      import { manageYourSpending, attachSliderDrag } from "/case-studies/personetics/screens/manage-your-spending.js";
+
+      var screens = {
+        1: function () { return spendingWatch(state); },
+        2: function () { return categoryPage(state, 2); },
+        3: function () { return categoryPage(state, 3); },
+        4: function () { return manageYourSpending(state); },
+      };
+      var phones = {};
+      var toastTimer = null;
+
+      function render(ids) {
+        ids.forEach(function (id) {
+          var host = phones[id];
+          // Keep the phone's scroll positions across a re-render.
+          var body = host.querySelector(".pui-page__body");
+          var tags = host.querySelector(".screen-tag-row");
+          var top = body ? body.scrollTop : 0;
+          var left = tags ? tags.scrollLeft : 0;
+          var old = host.querySelector(".pui-page");
+          var page = screens[id]();
+          if (old) host.replaceChild(page, old); else host.insertBefore(page, host.firstChild);
+          var nb = page.querySelector(".pui-page__body");
+          var nt = page.querySelector(".screen-tag-row");
+          if (nb) nb.scrollTop = top;
+          if (nt) nt.scrollLeft = left;
+        });
+      }
+
+      function focus(id) {
+        Object.keys(phones).forEach(function (k) { phones[k].classList.toggle("board__phone--focus", +k === id); });
+        phones[id].scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+
+      // Placeholder toast (Material 3 snackbar): one line inside the phone, above its bottom control, 4 s, instant.
+      function toast(id, text) {
+        var host = phones[id];
+        var old = document.querySelector(".board__toast");
+        if (old) old.remove();
+        clearTimeout(toastTimer);
+        var t = document.createElement("div");
+        t.className = "board__toast text-item-title";
+        t.setAttribute("role", "status");
+        t.textContent = text;
+        var button = host.querySelector(".pui-button");
+        var hostRect = host.getBoundingClientRect();
+        t.style.bottom = "calc(" + (hostRect.bottom - button.getBoundingClientRect().top) + "px + var(--space-group-small))";
+        host.appendChild(t);
+        toastTimer = setTimeout(function () { t.remove(); }, state.data.toast.ms);
+      }
+
+      load().then(function () {
+        var board = state.data.board;
+        var count = 0;
+        var row = document.getElementById("row");
+        board.phones.forEach(function (p, i) {
+          var id = i + 1;
+          var col = document.createElement("div");
+          col.className = "board__column";
+          var name = document.createElement("h2");
+          name.textContent = p.name;
+          var ul = document.createElement("ul");
+          p.notes.forEach(function (n) {
+            var li = document.createElement("li");
+            li.textContent = n;
+            ul.appendChild(li);
+            count++;
+          });
+          var phone = document.createElement("div");
+          phone.className = "board__phone";
+          phones[id] = phone;
+          col.append(name, ul, phone);
+          row.appendChild(col);
+        });
+        document.getElementById("counter").textContent = board.counter.replace("{count}", count);
+        connect({ render: render, focus: focus, toast: toast });
+        render([1, 2, 3, 4]);
+        attachSliderDrag(phones[4], state);
+      });
+    </script>
+  </body>
+</html>
