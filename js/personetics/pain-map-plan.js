@@ -454,7 +454,7 @@
       const stripPath = wraps[STRIP.layer].querySelector("path");
       stripHomeD = stripPath.getAttribute("d");
       wraps.stripBack = document.createElementNS(SVGNS, "path");
-      wraps.stripBack.style.fill = "var(--primitive-red-dark)";
+      wraps.stripBack.style.fill = "var(--primitive-blue-dark)";
       stripPath.parentNode.insertBefore(wraps.stripBack, stripPath);
 
       toy = document.createElement("div");
@@ -473,7 +473,7 @@
         return { s, p };
       };
       const greyObjs = level(4), dottedObjs = level(1);
-      const back = stripSvg(2, "var(--primitive-red-dark)"), front = stripSvg(2, "var(--primitive-red)");
+      const back = stripSvg(2, "var(--primitive-blue-dark)"), front = stripSvg(2, "var(--primitive-blue)");
       stripBack = back.p; stripFront = front.p;
       // Painted in stack order, lowest first.
       toy.append(copy(art(5, "bottom"), 4), copy(art(4), 3), greyObjs, copy(art(3), 7), back.s, copy(art(2), 5), front.s, copy(art(1), 9), dottedObjs, copy(art(0, "top"), 2));

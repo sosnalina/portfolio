@@ -28,10 +28,10 @@
   background: var(--primitive-grey-light);
 }
 
-/* Beige section; its badge switches from the theme's dark red to red. Must stay after .section--hero (the hero carries both classes). */
+/* Beige section; its badge switches from the theme's dark blue to blue. Must stay after .section--hero (the hero carries both classes). */
 .section--beige {
   background: var(--primitive-beige);
-  --theme-badge-bg: var(--primitive-red);
+  --theme-badge-bg: var(--primitive-blue);
 }
 
 .section--hero {
