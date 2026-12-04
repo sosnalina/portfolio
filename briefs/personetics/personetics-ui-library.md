@@ -204,3 +204,10 @@ Decision (Hadar, 4 Dec): the "highest" line currently sits on the tallest bar (T
 "highest" is read only by the Spending chart's red line and the red Data block ("Avg. highest spend"). Change only these three numbers. Do not change normal, months, planned, spent, freedUp or any copy. These remain placeholders (the real values come from Dana's data later).
 
 **Clipping check (report only):** on Manage your spending, for each of the three categories: the six bar values, the two line values, the chart's top value (the scale's maximum), and whether any bar, line or hatch is clipped by its container (overflow). No change for this step.
+
+#### Fix round 3 (4 Dec)
+
+1. Library update: copy `update-2026-12-04c` (library artifact version `1796414367-7d3c`) into `ui-library/`, check 102/102 against `library-manifest-7d3c.txt`.
+2. Font loading: make sure Figtree weights 400, 500, 600 and 700 all load on the artboard and the ui-library preview page.
+3. Category row, Not watched: remove whatever paints it filled white on the artboard, so it is transparent and shows the screen behind it.
+4. Remove the stale "The table title" line from the note beside the second phone.
