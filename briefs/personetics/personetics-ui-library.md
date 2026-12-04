@@ -141,3 +141,8 @@ These settle the pre-flight list. Where a line above disagrees, this section win
 15. Slider start: a not-watched category starts at its usual; a watched one at its saved amount.
 16. Amounts above usual stay Zone Normal (BudgetSetupCard README); feedback title "Fits your normal", body "Placeholder feedback for an amount above your usual".
 
+
+### Library update 1 (4 Dec, after the stage 2 build)
+Source: library artifact version `1796384552-0726`. Handoff copy: `~/Developer/personetics-ui-handoff/update-2026-12-04/` (6 files, `MANIFEST.sha256` beside them, paths relative to `ui-library/`).
+- **Data block:** new prop `amountColor: "accent" | "red"` (default accent). On the artboard, "Avg. highest spend" and "Planned spend" pass `"red"`; every other block stays accent.
+- **Page README:** the page-spacing line (Pre-flight answers, item 11). No Page code changes: the body's `space-group-large` top padding under the status bar is the same 24 as Figma's gap after the status bar.
