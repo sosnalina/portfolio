@@ -196,11 +196,11 @@ If the library's TransactionTable can't render without its title, render the Tra
 
 **G. Placeholder averages** (`data.json`)
 Decision (Hadar, 4 Dec): the "highest" line currently sits on the tallest bar (Transportation highest 744 vs Aug 745), which reads as clipped. Lower the placeholder averages so they read as averages. Rule: highest = the mean of the category's two highest months, rounded; normal = the mean of its other four months, rounded.
-Set exactly:
-- Transportation: highest 683, normal 577
-- Groceries: highest 865, normal 731
-- Dining: highest 342, normal 289
+**Superseded (Hadar, 4 Dec, after pre-flight): highest only, normal unchanged.** "normal" also drives the phone 1 "Normally around" copy, the slider start, range and Off threshold, so every "normal" stays as it is (Transportation 600, Groceries 760, Dining 300). Only "highest" changes. Set exactly:
+- Transportation: highest 683
+- Groceries: highest 865
+- Dining: highest 342
 
-Change only these six numbers. Do not change months, planned, spent, freedUp or any copy. These remain placeholders (the real values come from Dana's data later).
+"highest" is read only by the Spending chart's red line and the red Data block ("Avg. highest spend"). Change only these three numbers. Do not change normal, months, planned, spent, freedUp or any copy. These remain placeholders (the real values come from Dana's data later).
 
 **Clipping check (report only):** on Manage your spending, for each of the three categories: the six bar values, the two line values, the chart's top value (the scale's maximum), and whether any bar, line or hatch is clipped by its container (overflow). No change for this step.
