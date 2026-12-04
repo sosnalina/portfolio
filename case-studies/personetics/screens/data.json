@@ -86,7 +86,6 @@
         "notes": [
           "All amounts and chart values",
           "The month rows",
-          "The table title",
           "Tag row: plain flex row, scrolls sideways (done outside the library)",
           "Transaction rows: logo removed (done outside the library)"
         ]

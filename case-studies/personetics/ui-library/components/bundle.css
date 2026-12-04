@@ -15,7 +15,7 @@
   object-fit:cover; display:block; background:var(--beige);
 }
 .pui-transaction-row__details{flex:1; min-width:0; display:flex; flex-direction:column; gap:var(--space-item-large)}
-.pui-transaction-row__identity{display:flex; flex-direction:column; gap:var(--space-item-small)}
+.pui-transaction-row__identity{display:flex; flex-direction:column; gap:var(--space-item-medium)} /* 4, Hadar 4 Dec (was 2) */
 .pui-transaction-row__date{color:var(--color-accent); margin:0}
 .pui-transaction-row__merchant{color:var(--color-text-primary-black); margin:0}
 .pui-transaction-row__account{color:var(--color-text-semi-black); margin:0} /* semi black in Figma since 30 Nov (was muted) */
@@ -79,7 +79,7 @@ img.pui-data-block__icon{background:none}
   display:flex; align-items:center; gap:var(--space-group-small);
 }
 .pui-data-blocks > .pui-data-block{flex:1 1 0; min-width:0}
-.pui-data-blocks__line{flex:none; align-self:center; width:0; height:var(--data-blocks-line-length); border-left:1px solid var(--data-blocks-line)}
+.pui-data-blocks__line{flex:none; align-self:center; width:0; height:var(--data-blocks-line-length); border-left:1px solid var(--data-blocks-line); opacity:.6} /* every divider: muted at 60% (Hadar, 4 Dec) */
 
 /* Hero block */
 .pui-hero-block{
@@ -431,8 +431,8 @@ img.pui-data-block__icon{background:none}
   font-family:var(--font-sans);
 }
 .pui-category-row--watched{background:var(--color-surface-item); box-shadow:var(--shadow-item)}
-/* Not watched: border inside the box (Figma: stroke inside) and the same shadow, unbound there */
-.pui-category-row--not-watched{box-shadow:inset 0 0 0 1px var(--color-text-muted), var(--shadow-item)}
+/* Not watched: border inside the box (Figma: stroke inside), no fill, no shadow (Hadar, 4 Dec: the shadow tinted the space around it, so the row read as filled) */
+.pui-category-row--not-watched{box-shadow:inset 0 0 0 1px var(--color-text-muted)}
 .pui-category-row--link{cursor:pointer}
 .pui-category-row__content{display:flex; align-items:center; gap:var(--space-group-large)}
 .pui-category-row__icon{
@@ -520,7 +520,7 @@ img.pui-data-block__icon{background:none}
 .pui-budget-setup-card__title{margin:0; color:var(--color-text-primary-black)}
 .pui-budget-setup-card__body{margin:0; color:var(--color-text-semi-black)}
 .pui-budget-setup-card__settings{display:flex; flex-direction:column; gap:var(--space-group-large)}
-.pui-budget-setup-card__divider{width:100%; height:1px; margin:0; border:0; background:var(--color-text-muted)}
+.pui-budget-setup-card__divider{width:100%; height:1px; margin:0; border:0; background:var(--color-text-muted); opacity:.6} /* every divider: muted at 60% (Hadar, 4 Dec) */
 .pui-budget-setup-card__notify{display:flex; align-items:center; justify-content:space-between; gap:var(--space-group-small)}
 .pui-budget-setup-card__notify-label{color:var(--color-text-semi-black)}
 

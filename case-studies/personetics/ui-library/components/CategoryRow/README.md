@@ -4,7 +4,7 @@ One spending category on a budget tracker page. **Always 120 tall, content centr
 
 | Part | Watched | Not watched |
 |---|---|---|
-| Box | `color-surface-item`, `shadow-item` | no fill; 1px `color-text-muted` border inside, `shadow-item` |
+| Box | `color-surface-item`, `shadow-item` | no fill; 1px `color-text-muted` border inside; no shadow (Hadar, 4 Dec: with it the row read as filled) |
 | Icon box | 43, `radius-item-small`, `color-light-blue`, icon `color-accent` | `color-surface-Rusted`, icon `color-text-semi-black` |
 | Name | `text-item-title`, `color-text-primary-black` | same |
 | Amount | `text-item-title`, `color-text-semi-black`, name ↔ amount `space-item-large` | – |
@@ -16,7 +16,7 @@ Spacing: padding `space-group-large`; icon → text `space-group-large`; Watched
 
 - Meta: one line; the limit is the box width (content guide: 33 watched, 26 not watched).
 - The amount and meta are bank data and copy the consumer formats; the icon comes from `category`.
-- Figma: `Category row` 436:2547 (State). Figma's Not watched shadow has the same values as `shadow-item`, unbound.
+- Figma: `Category row` 436:2547 (State).
 
 ## Behaviour
 - Both states respond to a tap: the whole Watched row; the + on a Not watched row. Where they lead: README, Screens and flows.

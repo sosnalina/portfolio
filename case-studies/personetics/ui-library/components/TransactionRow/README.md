@@ -6,7 +6,7 @@ One transaction in a list: merchant logo, payment date, merchant name, paying ac
 |---|---|---|---|
 | Row | fixed height (the full row's height as built, 90.5), width fills; content centred vertically | `color-surface-item`, `radius-item-large`, `shadow-item` | padding, and logo → details → amount: `space-group-small` |
 | Payment date | `text-item-meta` | `color-accent` | date ↔ merchant group: `space-item-large` |
-| Merchant name | `text-item-title` | `color-text-primary-black` | merchant ↔ account: `space-item-small` |
+| Merchant name | `text-item-title` | `color-text-primary-black` | merchant ↔ account: `space-item-medium` (4, Hadar 4 Dec; was 2) |
 | Payment account | `text-item-meta` | `color-text-semi-black` (was muted; Figma 30 Nov) | |
 | Amount | `text-item-amount-large` | `color-text-primary-black` | right-aligned |
 

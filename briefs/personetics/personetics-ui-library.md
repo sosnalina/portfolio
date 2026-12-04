@@ -207,7 +207,7 @@ Decision (Hadar, 4 Dec): the "highest" line currently sits on the tallest bar (T
 
 #### Fix round 3 (4 Dec)
 
-1. Library update: copy `update-2026-12-04c` (library artifact version `1796414367-7d3c`) into `ui-library/`, check 102/102 against `library-manifest-7d3c.txt`.
+1. Library update: copy `update-2026-12-04c` (library artifact version `1796414367-7d3c`) into `ui-library/`, check 102/102 against `library-manifest-7d3c.txt`. Library update cd45 (Hadar, 4 Dec): dividers (Budget setup card, Data blocks) color-text-muted at 60%.
 2. Font loading: make sure Figtree weights 400, 500, 600 and 700 all load on the artboard and the ui-library preview page.
-3. Category row, Not watched: remove whatever paints it filled white on the artboard, so it is transparent and shows the screen behind it.
+3. Category row, Not watched: Library update 96a3 (Hadar, 4 Dec): Not watched row has no shadow, border only; with the shadow it read as filled.
 4. Remove the stale "The table title" line from the note beside the second phone.

@@ -16,6 +16,7 @@
 }
 :root {
   --space-item-small: 2px;
+  --space-item-medium: 4px;
   --space-item-large: 6px;
   --space-item-xlarge: 10px;
   --space-group-small: 16px;
@@ -32,7 +33,7 @@
 .text-heading-h3 { font-family: var(--font-sans); font-size: 18px; line-height: 1.2; font-weight: 700; letter-spacing: 0.01em; }
 .text-item-title-large { font-family: var(--font-sans); font-size: 18px; line-height: 1.2; font-weight: 700; letter-spacing: 0.01em; }
 .text-item-title { font-family: var(--font-sans); font-size: 16px; line-height: 1.2; font-weight: 500; }
-.text-item-meta { font-family: var(--font-sans); font-size: 14px; line-height: 1.12; font-weight: 500; }
+.text-item-meta { font-family: var(--font-sans); font-size: 14px; line-height: 1.12; font-weight: 400; }
 .text-item-amount-large { font-family: var(--font-sans); font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: 0.06em; }
 .text-item-amount-small { font-family: var(--font-sans); font-size: 16px; line-height: 1.2; font-weight: 600; letter-spacing: 0.01em; }
 .text-body { font-family: var(--font-sans); font-size: 20px; line-height: 1.4; font-weight: 400; }
@@ -44,5 +45,5 @@
 .text-dashboard-calendar-legend { font-family: var(--font-sans); font-size: 10px; line-height: 12px; font-weight: 400; }
 .text-dashboard-balance-value { font-family: var(--font-sans); font-size: 14px; line-height: 1.2; font-weight: 600; }
 .text-dashboard-chart-pill { font-family: var(--font-sans); font-size: 11px; line-height: 1.2; font-weight: 500; }
-.text-dashboard-category-tag { font-family: var(--font-sans); font-size: 18px; line-height: 1.2; font-weight: 600; }
+.text-dashboard-category-tag { font-family: var(--font-sans); font-size: 18px; line-height: 1.2; font-weight: 500; }
 .text-button-label { font-family: var(--font-sans); font-size: 22px; line-height: 1; font-weight: 600; }
