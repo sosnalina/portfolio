@@ -98,21 +98,46 @@ Asset URLs: resolve `/_blob/<id>` to `ui-library/assets/<group>/<name>` the same
 Build new, vanilla, no package. Material Design 3 snackbar: one line of text, inside the phone, above its bottom control, `space-group-small` from the sides, dark surface, light text, shows for 4 s then disappears. Instant in and out. Text: "[Category] watch set". Hadar designs the real one later.
 
 ### Content (`data.json`)
-From Hadar's screenshot (4 Dec). Every category not shown there (Groceries and Dining on the Category pages and Manage, any others the tag row holds) repeats Transportation's numbers and rows, as placeholders.
+From Hadar's screenshot (4 Dec). Figures per category: Pre-flight answers, item 6.
 
 **Spending watch (phone 1).** Header: back + "Spending watch". Tracker insight box: header "Dining is your second biggest spending. We can watch it too", body "Set your dining spending watch", arrow on; visual: the spending bar with Groceries (watched) and Dining (not watched) labels. Category list title "Top spending categories". Rows: Groceries, watched, $800, meta "$180 left • $40 per week"; Dining, not watched, "Normally around $300"; Transportation, not watched, "Normally around $600". Bottom: Nav.
 
 **Category page, not set (phone 2), Transportation.** Header: back + "Spending watch". Tags: Transportation (selected), Groceries, Dining. Spending chart in its not-set set-up, 6 months. Data blocks: $745.00 "Avg. highest spend", $600.00 "Avg. normal spend". Month rows: September "20% above your average" $567.00; August "Over your usual early on" $1.00; July "Right at your usual" $1.00; June "Under your usual" $1.00. Button / Floating, Filled: "Set Transportation watch".
 
-**Category page, set (phone 3), Groceries.** Same header and tags, Groceries selected. Spending chart in its category-page set-up. Data blocks: $800.00 "Planned spend", $35.56 "Avg. freed up". Transactions: Netflix, Visa gold ****1234, $1.00, four rows. Button / Floating, Outline: "Update Groceries".
+**Category page, set (phone 3), Groceries.** Same header and tags, Groceries selected. Spending chart in its category-page set-up. Data blocks: $800.00 "Planned spend", $35.56 "Avg. freed up". Transactions: Netflix, Visa gold ****1234, $1.00, four rows, date and logo off. Button / Floating, Outline: "Update Groceries".
 
-**Manage your spending (phone 4).** Header: "Manage your spending", "cancel". Tags Locked. Spending chart and Data blocks as on phone 2. Budget setup card: slider at $500; Normal feedback title "Fits your normal", body "Mid-month may be tight. Hold big buys till after the 26th"; Off feedback title "Too tight to hold" (library placeholder), body "Placeholder feedback for an amount below a quarter of your usual"; Notify row "Notify when something is off track", on. Button: "Set at $500/Monthly".
+**Manage your spending (phone 4).** Header: "Manage your spending", "cancel". Tags Locked. Spending chart and Data blocks follow the SpendingChart README for the mode: "New budget" when the category is not watched, "Edit a budget" (Planned + Normal, "Planned spend · Avg. normal spend") when it is. Budget setup card: slider start per Pre-flight answers, item 15 (Transportation: $600); Normal feedback title "Fits your normal", body "Mid-month may be tight. Hold big buys till after the 26th"; Off feedback title "Too tight to hold" (library placeholder), body "Placeholder feedback for an amount below a quarter of your usual"; Notify row "Notify when something is off track", on. Button: "Set at $[amount]/Monthly", following the slider.
 
 All UI copy: no period at the end of a line.
 
 ### Placeholders (go in the notes)
 - Phone 1: all amounts and the Transportation row's meta; Tracker insight box copy not final.
-- Phone 2: all amounts; chart month labels; the month rows; categories other than Transportation repeat its data.
-- Phone 3: all amounts; the transaction rows; categories other than Transportation repeat its data.
+- Phone 2: all amounts and chart values; the month rows; the table title.
+- Phone 3: all amounts and chart values; the transaction rows.
 - Phone 4: all amounts; slider range, step and Off threshold; Off feedback copy; "Fits your normal" body; copy for amounts above usual not written.
 - Toast: placeholder design and text.
+
+### Pre-flight answers (4 Dec, stage 2 pre-flight, items 1–16)
+These settle the pre-flight list. Where a line above disagrees, this section wins.
+
+**Library gaps, done in the screen layer (allowed for these items only, each listed in its phone's note as "done outside the library"):**
+1. Locked tags: apply the CategoryTag README's Locked rule in the screen layer: every tag but the selected one at 50% opacity and `pointer-events: none`.
+2. Tag row: a plain flex row in the screen layer, `space-group-small` between tags (the gap the CategoryTag preview uses), scrolls sideways (Hadar, 4 Dec; supersedes the README's open line).
+4. Transaction rows on both Category page states: date off, and remove the logo element the builder returns (the library has no logo-off prop yet).
+5. Tracker insight box visual on phone 1: not built. Pass an empty placeholder of the visual's size, no fill, no text. Note: "Story visual, not built".
+
+**Content (all placeholders, all in the notes):**
+6. Each category has its own figures in `data.json`. "Avg. normal spend" = the "Normally around" amount on phone 1 (Transportation $600, Dining $300). Groceries: normal $760. "Avg. highest spend" = normal × 1.24, rounded to the dollar. Six months per chart, labels Jun Jul Aug Sep Oct Nov. Bar values for Transportation: 540, 610, 745, 567, 590, 620; other categories scale these by their normal / 600. Phone 3 (Groceries, set at $800): Planned spend $800.00, Avg. freed up $35.56.
+7. Phone 1 Groceries progress: $620 spent of $800 (matches "$180 left").
+8. After a save: the row on phone 1 becomes watched with the saved amount, $0 spent, progress empty, meta "$[amount] left • $[amount ÷ 4, to the dollar] per week". Phone 3 for that category: Planned spend = the saved amount, Avg. freed up $0.00, the same four Netflix rows.
+9. Transaction table titles: phone 3 "Recent charges:" (the library's title for past transactions). Phone 2 "Your past months" (placeholder).
+10. Data block icons: off on every screen.
+11. Page spacing (library Page README, artifact version `1796383979-f95f`, added 4 Dec; the repo copy gets it at the next recopy): the page is one vertical stack, every part, header and content groups alike, `space-group-large` apart; padding `space-group-large` on the sides and bottom, 0 on top. Not a placeholder, not in the notes.
+12. Toast: surface `color-text-primary-black`, text `color-surface-item` in `text-item-title`, corners `radius-item-large`, padding `space-group-small`.
+13. Covered by 6: Dining's Category page and slider use its own $300.
+
+**Decisions:**
+14. Phone 4 starts on Transportation, opened from phone 2.
+15. Slider start: a not-watched category starts at its usual; a watched one at its saved amount.
+16. Amounts above usual stay Zone Normal (BudgetSetupCard README); feedback title "Fits your normal", body "Placeholder feedback for an amount above your usual".
+
