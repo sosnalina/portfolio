@@ -32,3 +32,87 @@ Rules:
 
 ## Eleventy
 Add passthrough copies for `case-studies/personetics/ui-library` and `case-studies/personetics/ui-library-preview.html` in `.eleventy.js`. Nothing else in the config changes.
+
+## Stage 2 — Spending watch artboard
+
+A dev page with the four Spending watch screens side by side, built from the Personetics UI library and fully working, so Hadar can judge the screens and the flow in the browser. Stage 2 of the section 06 build plan (stage 1, above, DONE 2ec599b).
+
+### Sources
+| Element | Source |
+|---|---|
+| Every component, its look, states and behaviour | `case-studies/personetics/ui-library/` (verbatim copy). Component READMEs under `components/<Name>/README.md` |
+| Which components make each screen, their state, where each tap leads | `case-studies/personetics/ui-library/README.md`, section "Screens and flows" |
+| Content on the screens | Hadar's screenshot of the four screens (4 Dec), written out in words under "Content" below |
+| Slider range, step, Off threshold | Placeholders, agreed with Hadar 4 Dec (below) |
+| Toast | Build new: placeholder, Material Design 3 snackbar pattern (below) |
+| Notes and counter | Hadar, 4 Dec (below) |
+| Page host, frame | Same mechanism as `case-studies/personetics/ui-library-preview.html` |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything in this spec conflicts with a component's README, the library README or the library's code, the library wins. STOP and report. Do not redesign, flatten or substitute your own markup.
+
+### Rules
+- **The library is read-only.** Nothing under `ui-library/` is edited. Screens are built only by calling the `window.PersoneticsUI` builders. Interaction is done in the screen layer: listen on the elements the builders return, and re-render with new props. If a screen needs something a builder can't produce through its props, STOP and report.
+- **Isolated.** The artboard page loads the library itself (fonts, `tokens.css`, `components/bundle.css`, `components/bundle.js`), the same way the preview host's iframe does. Nothing from the article (`css/`, `_includes/`, article tokens) is loaded on it, and nothing from it is linked from an article.
+- **Screens are built once, reused later.** One file per screen, each a function that takes the shared state and returns the screen element. The section 06 shell will import the same files later.
+- **No motion.** Every change is instant.
+
+### Files
+| File | What |
+|---|---|
+| `case-studies/personetics/artboard.html` | The board: notes, counter, the four screens. Not linked from the site |
+| `case-studies/personetics/screens/spending-watch.js` | Screen 1 |
+| `case-studies/personetics/screens/category-page.js` | Screens 2 and 3 (one page, two states) |
+| `case-studies/personetics/screens/manage-your-spending.js` | Screen 4 |
+| `case-studies/personetics/screens/state.js` | Shared state and navigation |
+| `case-studies/personetics/screens/data.json` | All content (below). No text or number is written in the screen files |
+| `.eleventy.js` | Add passthrough copies for `artboard.html` and `screens/`. Nothing else changes |
+
+Asset URLs: resolve `/_blob/<id>` to `ui-library/assets/<group>/<name>` the same way the preview host does.
+
+### The board
+- Four phones in one row, left to right: Spending watch, Category page (not set), Category page (set), Manage your spending. Each phone is the library's Page (428 × 926). The row scrolls sideways if the window is narrower. Board background plain grey; no other styling.
+- **A note above each phone**, outside it, in plain dev text: the screen's name, then a list of what on it is placeholder or unfinished (taken from "Placeholders" below). Nothing is ever marked on the screen itself: no red, no badges, no outlines for this purpose (Hadar, 4 Dec: marks on the screen get in the way of judging the design).
+- **Counter** at the top of the board: total number of note items.
+- **Focus:** when a tap leads to another screen, the board scrolls that phone into view and gives it a plain 2px outline around the phone (outside it). The outline moves with the next jump.
+
+### State and navigation
+- **One shared state** for the whole board: for each category, watched or not, and its amount. All four screens read it, so a save on Manage your spending shows on the dashboard and on the Category pages.
+- The two Category page phones are the same page. Each shows one category; its state follows that category (library README). Phone 2 starts on Transportation (not set), phone 3 starts on Groceries (set).
+- Where each tap leads: as in "Screens and flows". On the board:
+  - A screen that leads to the Category page goes to phone 2 if the category is not watched, phone 3 if it is, switched to that category.
+  - Manage your spending opens on the category it was opened from. Cancel returns to the phone it came from, unchanged. "Set at…" saves the amount, marks the category watched, goes to phone 3 on that category, and shows the toast there.
+  - Back on a Category page goes to phone 1.
+- Taps with nowhere to go yet do nothing: the Tracker insight box arrow (open in the library), the Back button on the dashboard, the Nav.
+
+### Inside a screen
+- The dashboard and the Category page scroll inside the phone, behind the Nav / Button / Floating (Page README). Nav hide-on-scroll is motion: not built.
+- The Category tag row scrolls sideways inside the phone (Hadar, 4 Dec). Tags switch the category in place (Category page). On Manage your spending they are Locked.
+- **Amount slider:** drag only. Usual = the category's "Avg. normal spend". Range $0 to 2 × usual, step $10. Zone Off below a quarter of usual. The tooltip, the zone, the Budget setup card's feedback and the button label ("Set at $[amount]/Monthly") follow the drag live. Placeholders (Hadar, 4 Dec), listed in the note.
+- Notify: a real Toggle.
+- The Spending chart is not interactive (its README).
+
+### Toast (placeholder)
+Build new, vanilla, no package. Material Design 3 snackbar: one line of text, inside the phone, above its bottom control, `space-group-small` from the sides, dark surface, light text, shows for 4 s then disappears. Instant in and out. Text: "[Category] watch set". Hadar designs the real one later.
+
+### Content (`data.json`)
+From Hadar's screenshot (4 Dec). Every category not shown there (Groceries and Dining on the Category pages and Manage, any others the tag row holds) repeats Transportation's numbers and rows, as placeholders.
+
+**Spending watch (phone 1).** Header: back + "Spending watch". Tracker insight box: header "Dining is your second biggest spending. We can watch it too", body "Set your dining spending watch", arrow on; visual: the spending bar with Groceries (watched) and Dining (not watched) labels. Category list title "Top spending categories". Rows: Groceries, watched, $800, meta "$180 left • $40 per week"; Dining, not watched, "Normally around $300"; Transportation, not watched, "Normally around $600". Bottom: Nav.
+
+**Category page, not set (phone 2), Transportation.** Header: back + "Spending watch". Tags: Transportation (selected), Groceries, Dining. Spending chart in its not-set set-up, 6 months. Data blocks: $745.00 "Avg. highest spend", $600.00 "Avg. normal spend". Month rows: September "20% above your average" $567.00; August "Over your usual early on" $1.00; July "Right at your usual" $1.00; June "Under your usual" $1.00. Button / Floating, Filled: "Set Transportation watch".
+
+**Category page, set (phone 3), Groceries.** Same header and tags, Groceries selected. Spending chart in its category-page set-up. Data blocks: $800.00 "Planned spend", $35.56 "Avg. freed up". Transactions: Netflix, Visa gold ****1234, $1.00, four rows. Button / Floating, Outline: "Update Groceries".
+
+**Manage your spending (phone 4).** Header: "Manage your spending", "cancel". Tags Locked. Spending chart and Data blocks as on phone 2. Budget setup card: slider at $500; Normal feedback title "Fits your normal", body "Mid-month may be tight. Hold big buys till after the 26th"; Off feedback title "Too tight to hold" (library placeholder), body "Placeholder feedback for an amount below a quarter of your usual"; Notify row "Notify when something is off track", on. Button: "Set at $500/Monthly".
+
+All UI copy: no period at the end of a line.
+
+### Placeholders (go in the notes)
+- Phone 1: all amounts and the Transportation row's meta; Tracker insight box copy not final.
+- Phone 2: all amounts; chart month labels; the month rows; categories other than Transportation repeat its data.
+- Phone 3: all amounts; the transaction rows; categories other than Transportation repeat its data.
+- Phone 4: all amounts; slider range, step and Off threshold; Off feedback copy; "Fits your normal" body; copy for amounts above usual not written.
+- Toast: placeholder design and text.
