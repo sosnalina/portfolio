@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personetics UI library preview</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      (function () {
+        var BASE = "/case-studies/personetics/ui-library/";
+        var FONT = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap";
+        var root = document.getElementById("root");
+        var name = new URLSearchParams(location.search).get("c");
+
+        function getText(url) {
+          return fetch(url).then(function (r) {
+            if (!r.ok) throw new Error(url + " " + r.status);
+            return r.text();
+          });
+        }
+
+        // A static page cannot read a directory: one entry per components/ folder that has a preview.html.
+        var COMPONENTS = ["AccountSelector","AccountTile","AmountInput","AmountSlider","BackButton","BalanceMonitorVisual","Bar","BarChart","BarCompare","BudgetSetupCard","Button","ButtonFloating","CategoryList","CategoryRow","CategoryTag","ChartMonth","Cover","DataBlock","DataBlocks","HeroBlock","IconButton","Icons","InboxTeaser","IntroSlide","Keyboard","LookAheadCalendarDay","LookAheadVisual","MiniBarChart","MonthPicker","MonthTab","Nav","Page","PageHeader","Pager","ProgressBar","SettingList","SettingRow","SetupStep","SpendingChart","StatusBar","TeaserImage","TeaserText","Toggle","TrackerCard","TrackerInsightBox","TransactionRow","TransactionTable"];
+
+        function render(c) {
+          return Promise.all([
+            getText(BASE + "components/" + c + "/preview.html"),
+            getText(BASE + "design-system.json").then(JSON.parse),
+          ]).then(function (res) {
+            var html = res[0].replace(/\/_blob\/([A-Za-z0-9_-]+)/g, function (m, id) {
+              var groups = res[1].assetGroups;
+              for (var g in groups) {
+                var files = groups[g].files;
+                for (var f in files) {
+                  if (files[f].blob === id) return BASE + "assets/" + g + "/" + f;
+                }
+              }
+              return m;
+            });
+            var card = html.match(/@dsCard[^>]*?height=(\d+)/);
+            var frame = document.createElement("iframe");
+            frame.style.width = "100%";
+            frame.style.border = "0";
+            if (card) frame.style.height = card[1] + "px";
+            frame.srcdoc =
+              '<link rel="stylesheet" href="' + FONT + '">' +
+              '<link rel="stylesheet" href="' + BASE + 'tokens.css">' +
+              '<link rel="stylesheet" href="' + BASE + 'components/bundle.css">' +
+              '<script src="' + BASE + 'components/bundle.js"><\/script>' +
+              html;
+            if (!card) {
+              frame.addEventListener("load", function () {
+                frame.style.height = frame.contentDocument.documentElement.scrollHeight + "px";
+              });
+            }
+            root.appendChild(frame);
+          });
+        }
+
+        if (name) {
+          render(name).catch(function (e) { root.textContent = String(e); });
+        } else {
+          var ul = document.createElement("ul");
+          COMPONENTS.forEach(function (c) {
+            var li = document.createElement("li");
+            var a = document.createElement("a");
+            a.href = "?c=" + c;
+            a.textContent = c;
+            li.appendChild(a);
+            ul.appendChild(li);
+          });
+          root.appendChild(ul);
+        }
+      })();
+    </script>
+  </body>
+</html>

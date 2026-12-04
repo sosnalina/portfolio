@@ -1,0 +1,11 @@
+<!-- @dsCard group="Dashboard" height=330 subtitle="Budget not set, and set" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;width:332px;display:flex;flex-direction:column;gap:40px"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+var m = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
+root.appendChild(UI.SpendingChart({ budget: "notSet", highest: 420, normal: 330, max: 480,
+  months: [380, 310, 450, 300, 340, 280].map(function (v, i) { return { month: m[i], value: v }; }) }));
+root.appendChild(UI.SpendingChart({ budget: "set", planned: 400, max: 460,
+  months: [430, 420, 450, 440, 330, 300].map(function (v, i) { return { month: m[i], value: v }; }) }));
+</script>

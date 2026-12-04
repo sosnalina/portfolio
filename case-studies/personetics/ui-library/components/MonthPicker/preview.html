@@ -1,0 +1,9 @@
+<!-- @dsCard group="Insight" height=200 subtitle="2 to 6 months" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;max-width:380px;display:flex;flex-direction:column;gap:16px"></div>
+<script>
+var root = document.getElementById("root");
+root.appendChild(window.PersoneticsUI.MonthPicker({ months: ["Feb","Mar"] }));
+root.appendChild(window.PersoneticsUI.MonthPicker({ months: ["Feb","Mar","Apr","May"] }));
+root.appendChild(window.PersoneticsUI.MonthPicker({ months: ["Feb","Mar","Apr","May","Jun","Jul"], active: 2 }));
+</script>

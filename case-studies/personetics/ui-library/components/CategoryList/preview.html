@@ -1,0 +1,11 @@
+<!-- @dsCard group="Dashboard" height=520 subtitle="Watched rows first" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;width:380px"></div>
+<script>
+var UI = window.PersoneticsUI;
+document.getElementById("root").appendChild(UI.CategoryList({ rows: [
+  { state: "watched", category: "Groceries", amount: "$800", progress: 0.675, meta: "$180 left • 40$ per week" },
+  { state: "notWatched", category: "Dining", meta: "Normally around $300" },
+  { state: "notWatched", category: "Transportation", meta: "Normally around $200" }
+] }));
+</script>

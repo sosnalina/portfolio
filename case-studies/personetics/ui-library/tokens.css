@@ -1,0 +1,48 @@
+/* Personetics UI — generated from tokens.json */
+:root, [data-theme="light"] {
+  --red: #e5071a;
+  --dark-red: #871105;
+  --beige: #f2f2f2;
+  --color-text-primary-black: #23303b;
+  --color-text-semi-black: #6d6d6d;
+  --color-text-muted: #a4a9ae;
+  --color-accent: #456efe;
+  --color-surface-item: #ffffff;
+  --color-surface-Rusted: #f2f2f2;
+  --color-light-red: #f7d5d2;
+  --color-light-blue: #e3e9ff;
+  --shadow-item: 1px 5px 40px 8px rgba(110,117,136,0.07);
+  --shadow-selected: 0px 1px 4px 0px rgba(78,159,255,0.2);
+}
+:root {
+  --space-item-small: 2px;
+  --space-item-large: 6px;
+  --space-item-xlarge: 10px;
+  --space-group-small: 16px;
+  --space-group-large: 24px;
+  --space-group-xlarge: 40px;
+  --radius-item-large: 10px;
+  --radius-item-small: 6px;
+  --radius-pill: 999px;
+  --radius-screen: 35px;
+  --font-sans: Figtree, system-ui, sans-serif;
+}
+.text-heading-insight-header { font-family: var(--font-sans); font-size: 22px; line-height: 26px; font-weight: 700; }
+.text-heading-h1 { font-family: var(--font-sans); font-size: 33px; line-height: 1.2; font-weight: 600; }
+.text-heading-h3 { font-family: var(--font-sans); font-size: 18px; line-height: 1.2; font-weight: 700; letter-spacing: 0.01em; }
+.text-item-title-large { font-family: var(--font-sans); font-size: 18px; line-height: 1.2; font-weight: 700; letter-spacing: 0.01em; }
+.text-item-title { font-family: var(--font-sans); font-size: 16px; line-height: 1.2; font-weight: 500; }
+.text-item-meta { font-family: var(--font-sans); font-size: 14px; line-height: 1.12; font-weight: 500; }
+.text-item-amount-large { font-family: var(--font-sans); font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: 0.06em; }
+.text-item-amount-small { font-family: var(--font-sans); font-size: 16px; line-height: 1.2; font-weight: 600; letter-spacing: 0.01em; }
+.text-body { font-family: var(--font-sans); font-size: 20px; line-height: 1.4; font-weight: 400; }
+.text-teaser-body { font-family: var(--font-sans); font-size: 18px; line-height: 1.2; font-weight: 400; }
+.text-dashboard-tracker-name { font-family: var(--font-sans); font-size: 16px; line-height: 1.2; font-weight: 600; }
+.text-dashboard-tracker-headline { font-family: var(--font-sans); font-size: 18px; line-height: 1.25; font-weight: 500; }
+.text-dashboard-calendar-weekday { font-family: var(--font-sans); font-size: 12px; line-height: 14px; font-weight: 700; }
+.text-dashboard-calendar-date { font-family: var(--font-sans); font-size: 10px; line-height: 12px; font-weight: 700; }
+.text-dashboard-calendar-legend { font-family: var(--font-sans); font-size: 10px; line-height: 12px; font-weight: 400; }
+.text-dashboard-balance-value { font-family: var(--font-sans); font-size: 14px; line-height: 1.2; font-weight: 600; }
+.text-dashboard-chart-pill { font-family: var(--font-sans); font-size: 11px; line-height: 1.2; font-weight: 500; }
+.text-dashboard-category-tag { font-family: var(--font-sans); font-size: 18px; line-height: 1.2; font-weight: 600; }
+.text-button-label { font-family: var(--font-sans); font-size: 22px; line-height: 1; font-weight: 600; }

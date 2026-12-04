@@ -1,0 +1,11 @@
+<!-- @dsCard group="Shared" height=160 subtitle="With and without icon" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;display:flex;gap:24px;align-items:flex-start"></div>
+<script>
+var root = document.getElementById("root");
+[true, false].forEach(function (on) {
+  var b = window.PersoneticsUI.DataBlock({ amount: "$ 6000.00", label: "Avg. amount paid", icon: on });
+  b.style.width = "116px";
+  root.appendChild(b);
+});
+</script>

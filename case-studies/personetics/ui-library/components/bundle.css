@@ -1,0 +1,618 @@
+/* Personetics UI — component styles. Tokens only (tokens.css); type comes from the generated style classes. */
+
+/* Transaction row */
+.pui-transaction-row{
+  --transaction-row-logo-size: 51px; /* component constant: the merchant logo's side, from Figma */
+  display:flex; align-items:center;
+  gap:var(--space-group-small); padding:var(--space-group-small);
+  background:var(--color-surface-item); border-radius:var(--radius-item-large); box-shadow:var(--shadow-item);
+  font-family:var(--font-sans);
+}
+.pui-transaction-row__logo{
+  flex:none; width:var(--transaction-row-logo-size); height:var(--transaction-row-logo-size);
+  object-fit:cover; display:block; background:var(--beige);
+}
+.pui-transaction-row__details{flex:1; min-width:0; display:flex; flex-direction:column; gap:var(--space-item-large)}
+.pui-transaction-row__identity{display:flex; flex-direction:column; gap:var(--space-item-small)}
+.pui-transaction-row__date{color:var(--color-accent); margin:0}
+.pui-transaction-row__merchant{color:var(--color-text-primary-black); margin:0}
+.pui-transaction-row__account{color:var(--color-text-semi-black); margin:0} /* semi black in Figma since 30 Nov (was muted) */
+.pui-transaction-row__amount{flex:none; color:var(--color-text-primary-black); text-align:right; margin:0}
+
+/* Transaction table */
+.pui-transaction-table{display:flex; flex-direction:column; gap:var(--space-group-small); font-family:var(--font-sans)}
+.pui-transaction-table__title{color:var(--color-text-primary-black); margin:0}
+
+/* Account tile */
+.pui-account-tile{
+  --account-tile-visual-width: 83px;  /* component constants: the account visual's size, from Figma */
+  --account-tile-visual-height: 51px;
+  display:flex; flex-direction:column;
+  gap:var(--space-group-small); padding:var(--space-group-small);
+  background:var(--color-surface-item); border-radius:var(--radius-item-large); box-shadow:var(--shadow-item);
+  font-family:var(--font-sans);
+}
+.pui-account-tile__identity{display:flex; align-items:center; gap:var(--space-group-small)}
+.pui-account-tile__visual{flex:none; width:var(--account-tile-visual-width); height:var(--account-tile-visual-height); display:block; object-fit:cover; background:var(--beige); border-radius:var(--radius-item-large)}
+.pui-account-tile__names{flex:1; min-width:0; display:flex; flex-direction:column; gap:var(--space-item-small)}
+.pui-account-tile__name{color:var(--color-text-primary-black); margin:0}
+.pui-account-tile__number{color:var(--color-text-muted); margin:0}
+.pui-account-tile__aggregate{display:flex; flex-direction:column; gap:var(--space-item-large)}
+.pui-account-tile__label{color:var(--color-text-muted); margin:0}
+.pui-account-tile__amount{color:var(--color-accent); margin:0}
+
+/* Pager */
+.pui-pager{display:flex; align-items:center; justify-content:center; gap:var(--space-item-large)}
+.pui-pager__page{
+  --pager-dot: 8px;          /* component constants: dot size and active pill length, from Figma */
+  --pager-active-length: 20px;
+  display:block; width:var(--pager-dot); height:var(--pager-dot);
+  border-radius:var(--radius-pill); background:var(--color-text-muted); opacity:.25;
+}
+.pui-pager__page--active{width:var(--pager-active-length); background:var(--color-accent); opacity:1}
+
+/* Account selector */
+.pui-account-selector{display:flex; flex-direction:column; align-items:center; gap:var(--space-group-large)}
+.pui-account-selector > .pui-account-tile{align-self:stretch}
+
+/* Data block */
+.pui-data-block{
+  --data-block-icon-size: 26px;              /* component constants, from Figma */
+  --data-block-icon-placeholder: #d9d9d9;    /* Figma's placeholder grey, shown until a real icon is provided */
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  gap:var(--space-group-small); padding:0 var(--space-item-large);
+  font-family:var(--font-sans);
+}
+.pui-data-block__icon{flex:none; display:block; width:var(--data-block-icon-size); height:var(--data-block-icon-size); object-fit:contain; background:var(--data-block-icon-placeholder)}
+img.pui-data-block__icon{background:none}
+.pui-data-block__text{align-self:stretch; display:flex; flex-direction:column; gap:var(--space-item-small)}
+.pui-data-block__amount{color:var(--color-accent); margin:0}
+.pui-data-block__label{color:var(--color-text-primary-black); margin:0}
+
+/* Data blocks */
+.pui-data-blocks{
+  --data-blocks-line: var(--color-text-muted);
+  --data-blocks-line-length: 60px;
+  display:flex; align-items:center; gap:var(--space-group-small);
+}
+.pui-data-blocks > .pui-data-block{flex:1 1 0; min-width:0}
+.pui-data-blocks__line{flex:none; align-self:center; width:0; height:var(--data-blocks-line-length); border-left:1px solid var(--data-blocks-line)}
+
+/* Hero block */
+.pui-hero-block{
+  display:flex; flex-direction:column; gap:var(--space-group-large);
+  padding:var(--space-group-large) 0; font-family:var(--font-sans);
+}
+.pui-hero-block__headline{color:var(--color-text-primary-black); margin:0}
+.pui-hero-block__body{color:var(--color-text-semi-black); margin:0}
+
+/* Back button */
+.pui-back-button{
+  --back-button-size: 27px;            /* component constants, from Figma */
+  --back-button-tint: var(--color-accent);   /* background tint at 15% */
+  flex:none; width:var(--back-button-size); height:var(--back-button-size);
+  padding:0; border:0; background:none; cursor:pointer; color:var(--color-accent);
+}
+.pui-back-button svg{display:block; width:100%; height:100%}
+.pui-back-button__bg{fill:var(--back-button-tint); opacity:.15}
+.pui-back-button__chevron{stroke:currentColor}
+
+/* Page header */
+.pui-page-header{display:flex; align-items:center; gap:var(--space-group-small); font-family:var(--font-sans)}
+.pui-page-header__title{color:var(--color-text-primary-black); margin:0}
+
+/* Month tab */
+.pui-month-tab{
+  --month-tab-inactive-text: var(--color-text-primary-black);
+  --month-tab-active-stroke: var(--color-accent);
+  flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center;
+  padding:var(--space-item-large); border:1px solid transparent; border-radius:var(--radius-item-small);
+  background:none; font-family:var(--font-sans); color:var(--month-tab-inactive-text); cursor:pointer;
+}
+.pui-month-tab--active{background:var(--color-surface-item); border-color:var(--month-tab-active-stroke); box-shadow:var(--shadow-selected); color:var(--color-accent)}
+.pui-month-tab__label{margin:0; white-space:nowrap}
+
+/* Month picker */
+.pui-month-picker{
+  display:flex; align-items:stretch; gap:var(--space-group-small); padding:var(--space-item-large);
+  background:var(--color-surface-Rusted); border-radius:var(--radius-item-small);
+}
+
+/* Bar */
+.pui-bar{
+  --bar-primary: linear-gradient(164deg, #4e9fff 0%, var(--color-accent) 100%);   /* from Figma (angle approximated); colours picked at the end */
+  --bar-secondary: linear-gradient(180deg, #e1e1e1 0%, #b5b5b5 96%);
+  display:block; flex:1 1 0; min-width:0; border-radius:var(--radius-item-large); background:var(--bar-secondary);
+}
+.pui-bar--primary{background:var(--bar-primary)}
+
+/* Bar chart */
+.pui-bar-chart{display:flex; flex-direction:column; gap:var(--space-group-xlarge); padding:var(--space-group-small) 0 var(--space-group-large)}
+.pui-bar-chart__chart{display:flex; flex-direction:column; gap:var(--space-group-large)}
+.pui-bar-chart__columns{display:flex; align-items:flex-end; gap:var(--space-group-small); padding:0 var(--space-item-large)}
+.pui-bar-chart__pair{flex:1 1 0; min-width:0; display:flex; align-items:flex-end}
+
+/* Teaser text */
+.pui-teaser-text{display:flex; flex-direction:column; gap:var(--space-group-small); min-width:0; font-family:var(--font-sans)}
+.pui-teaser-text p{margin:0}
+.pui-teaser-text__date{color:var(--color-accent)}
+.pui-teaser-text__header{color:var(--color-text-primary-black); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pui-teaser-text__body{
+  color:var(--color-text-semi-black);
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; /* body: 3 lines max */
+}
+
+/* Bar compare */
+.pui-bar-compare{
+  --bar-compare-label-width: 75px; /* component constant, from Figma */
+  --bar-compare-bar-height: 37px;
+  display:flex; flex-direction:column; gap:var(--space-item-large); font-family:var(--font-sans);
+}
+.pui-bar-compare__row{display:flex; align-items:center; gap:var(--space-group-small)}
+.pui-bar-compare__label{flex:none; width:var(--bar-compare-label-width); margin:0; color:var(--color-text-muted)}
+.pui-bar-compare__label--current{color:var(--color-text-primary-black)}
+.pui-bar-compare__bar{flex:none; height:var(--bar-compare-bar-height); max-width:100%}
+.pui-bar-compare__bar.pui-bar--primary{background:linear-gradient(90deg, #4e9fff 0%, var(--color-accent) 100%)} /* Bar's gradient, turned to run along the bar; colours picked at the end */
+.pui-bar-compare__bar:not(.pui-bar--primary){background:linear-gradient(90deg, #e1e1e1 0%, #b5b5b5 96%)}
+
+/* Mini bar chart */
+.pui-mini-bar-chart{
+  --mini-bar-chart-height: 100px; /* component constant, from Figma: bars + month labels */
+  display:flex; gap:var(--space-group-small); height:var(--mini-bar-chart-height); font-family:var(--font-sans);
+}
+.pui-mini-bar-chart__month{flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; gap:var(--space-item-large)}
+.pui-mini-bar-chart__month > .pui-bar{flex:none}
+.pui-mini-bar-chart__label{margin:0; text-align:center; color:var(--color-text-muted)}
+.pui-mini-bar-chart__label--current{color:var(--color-text-primary-black)}
+
+/* Teaser image */
+.pui-teaser-image{
+  --teaser-image-width: 96px; /* component constant, from Figma; until the image library exists */
+  flex:none; width:var(--teaser-image-width); align-self:stretch; background:var(--beige);
+}
+.pui-teaser-image__img{display:block; width:100%; height:100%; object-fit:contain}
+.pui-teaser-image:has(img){background:none}
+
+/* Inbox teaser */
+.pui-inbox-teaser{
+  display:flex; flex-direction:column; gap:var(--space-group-xlarge);
+  padding:var(--space-group-large);
+  background:var(--color-surface-item); border-radius:var(--radius-item-large); box-shadow:var(--shadow-item);
+  font-family:var(--font-sans);
+}
+.pui-inbox-teaser--two{padding:var(--space-group-xlarge) var(--space-group-large)}
+.pui-inbox-teaser__row{display:flex; gap:var(--space-group-xlarge)}
+.pui-inbox-teaser__row > .pui-teaser-text{flex:1 1 0}
+
+/* Tracker card (Dashboard) */
+.pui-tracker-card{
+  --tracker-card-width: 250px;          /* component constants, from Figma (Tracker card 260:9867) */
+  --tracker-card-headline-height: 72px; /* 3 lines reserved, so every card is 366 tall */
+  --tracker-card-visual-height: 204px;
+  --tracker-card-icon-size: 26px;
+  --tracker-card-icon-padding: 5px;     /* one-off, raw in Figma too */
+  display:flex; flex-direction:column; gap:var(--space-group-large);
+  width:var(--tracker-card-width); box-sizing:border-box;
+  padding:var(--space-group-large) var(--space-group-large) 0;
+  background:var(--color-surface-item); border-radius:var(--radius-item-large); box-shadow:var(--shadow-item);
+  overflow:hidden; font-family:var(--font-sans);
+}
+.pui-tracker-card__header{display:flex; flex-direction:column; gap:var(--space-group-small)}
+.pui-tracker-card__title-row{display:flex; align-items:center; gap:var(--space-item-xlarge)}
+.pui-tracker-card__icon{
+  flex:none; display:flex; align-items:center; justify-content:center; box-sizing:border-box;
+  width:var(--tracker-card-icon-size); height:var(--tracker-card-icon-size); padding:var(--tracker-card-icon-padding);
+  background:var(--color-light-blue); border-radius:var(--radius-item-small); color:var(--color-accent);
+}
+.pui-tracker-card__glyph{display:block; overflow:visible}
+.pui-tracker-card__name{margin:0; flex:1 1 0; min-width:0; color:var(--color-accent)}
+.pui-tracker-card__headline{
+  margin:0; height:var(--tracker-card-headline-height); overflow:hidden; color:var(--color-text-primary-black);
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3;
+}
+.pui-tracker-card__visual{
+  margin:0 calc(-1 * var(--space-group-large)); height:var(--tracker-card-visual-height); overflow:hidden;
+}
+.pui-tracker-card__visual--placeholder{background:var(--beige)}
+
+/* Look ahead (Dashboard): Calendar day, Legend, Visual */
+.pui-look-ahead{
+  --look-ahead-gap: 3px;         /* one-off, raw in Figma too (Hadar, 26 Nov): cell ↔ cell, week ↔ week */
+  --look-ahead-cell-height: 30px; /* component constants, from Figma */
+  --look-ahead-cell-radius: 4px;  /* one-off, raw in Figma too (Hadar, 26 Nov) */
+  --look-ahead-mark-size: 5px;
+  --look-ahead-band-overlap: 1px; /* the band reaches 1px into the next cell, so a range reads as one bar */
+  display:flex; flex-direction:column; gap:var(--space-group-small); box-sizing:border-box;
+  height:var(--tracker-card-visual-height, 204px);
+  padding:0 var(--space-group-large) var(--space-group-small);
+  font-family:var(--font-sans);
+}
+.pui-look-ahead__weekdays, .pui-look-ahead__week{display:grid; grid-template-columns:repeat(7, 1fr); gap:var(--look-ahead-gap)}
+.pui-look-ahead__weekday{text-align:center; color:var(--color-text-primary-black)}
+.pui-look-ahead__weeks{display:flex; flex-direction:column; gap:var(--look-ahead-gap)}
+
+.pui-look-ahead-day{
+  --look-ahead-gap: 3px; --look-ahead-cell-height: 30px; --look-ahead-cell-radius: 4px;
+  --look-ahead-mark-size: 5px; --look-ahead-band-overlap: 1px; /* repeated so a day also works on its own */
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:var(--space-item-small); height:var(--look-ahead-cell-height); min-width:0;
+  color:var(--color-text-primary-black); font-family:var(--font-sans);
+}
+.pui-look-ahead-day__band, .pui-look-ahead-day__cell{position:absolute; top:0; bottom:0; left:0}
+.pui-look-ahead-day__band{width:calc(100% + var(--look-ahead-gap) + var(--look-ahead-band-overlap)); background:var(--color-light-red)}
+.pui-look-ahead-day--range-start .pui-look-ahead-day__band{border-radius:var(--look-ahead-cell-radius) 0 0 var(--look-ahead-cell-radius)}
+.pui-look-ahead-day--range-end .pui-look-ahead-day__band{width:100%; border-radius:0 var(--look-ahead-cell-radius) var(--look-ahead-cell-radius) 0}
+.pui-look-ahead-day__cell{right:0; border-radius:var(--look-ahead-cell-radius); background:var(--color-surface-Rusted)}
+.pui-look-ahead-day__date, .pui-look-ahead-day__mark{position:relative}
+.pui-look-ahead-day__mark{display:flex; align-items:center; justify-content:center; width:var(--look-ahead-mark-size); height:var(--look-ahead-mark-size)}
+.pui-look-ahead-mark{display:block}
+.pui-look-ahead-day--muted{color:var(--color-text-muted)}
+.pui-look-ahead-day--event-income, .pui-look-ahead-day--event-expense{color:var(--color-surface-item)}
+.pui-look-ahead-day--event-income .pui-look-ahead-day__cell, .pui-look-ahead-day--event-expense .pui-look-ahead-day__cell{background:var(--color-text-primary-black)}
+.pui-look-ahead-day--today{color:var(--color-surface-item)}
+.pui-look-ahead-day--today .pui-look-ahead-day__cell{background:var(--color-accent)}
+
+.pui-look-ahead-legend{display:flex; align-items:center; gap:var(--space-group-small); color:var(--color-text-primary-black); font-family:var(--font-sans)}
+.pui-look-ahead-legend__item{display:flex; align-items:center; gap:var(--space-item-large)}
+.pui-look-ahead-legend__mark{display:flex; align-items:center; justify-content:center; width:5px; height:5px} /* the day's mark size */
+.pui-look-ahead-legend__swatch{
+  --look-ahead-swatch-width: 10px; --look-ahead-swatch-height: 6px; /* component constants, from Figma */
+  width:var(--look-ahead-swatch-width); height:var(--look-ahead-swatch-height);
+  border-radius:var(--radius-pill); background:var(--color-light-red);
+}
+
+/* Balance monitor (Dashboard): Visual. The chart is copied as drawn from Figma; its colours are on tokens. */
+.pui-balance-monitor{
+  --balance-monitor-chart-top: 18.5px;     /* component constants, from Figma (358:18650) */
+  --balance-monitor-chart-height: 188.2px;
+  --balance-monitor-line-width: 2px;       /* past lines */
+  --balance-monitor-forecast-width: 3px;   /* forecast dots: 0.8 dash, 7 gap */
+  --balance-monitor-hatch-opacity: 0.67;
+  --balance-monitor-pill-left: 58.6px;     /* centred on the today line (x 83.3) */
+  --balance-monitor-pill-top: 103.5px;
+  position:relative; height:var(--tracker-card-visual-height, 204px); overflow:hidden; font-family:var(--font-sans);
+}
+.pui-balance-monitor__labels{position:relative; z-index:1; display:flex; flex-direction:column; gap:var(--space-item-small); padding:0 var(--space-group-large)}
+.pui-balance-monitor__label-row{display:flex; align-items:center; gap:var(--space-item-large)}
+.pui-balance-monitor__key-box{flex:none; display:flex; align-items:center; justify-content:center; width:12px; height:12px} /* key icons are 12 wide, from Figma */
+.pui-balance-monitor__key-box--balance{color:var(--color-text-primary-black)}
+.pui-balance-monitor__key-box--committed{color:var(--color-text-muted)}
+.pui-balance-monitor__key{display:block}
+.pui-balance-monitor__label{margin:0; white-space:nowrap; color:var(--color-text-muted)}
+.pui-balance-monitor__value{color:var(--color-text-primary-black)}
+.pui-balance-monitor__chart{position:absolute; left:0; right:0; top:var(--balance-monitor-chart-top); height:var(--balance-monitor-chart-height); overflow:hidden}
+.pui-balance-monitor__svg{display:block}
+.pui-balance-monitor__hatch{stroke:var(--color-text-muted); stroke-width:var(--balance-monitor-line-width); opacity:var(--balance-monitor-hatch-opacity)}
+.pui-balance-monitor__balance, .pui-balance-monitor__committed{fill:none; stroke-width:var(--balance-monitor-line-width)}
+.pui-balance-monitor__balance{stroke:var(--color-text-primary-black)}
+.pui-balance-monitor__committed{stroke:var(--color-accent)}
+.pui-balance-monitor__balance--forecast, .pui-balance-monitor__committed--forecast{
+  stroke-width:var(--balance-monitor-forecast-width); stroke-dasharray:0.8 7; stroke-linecap:round;
+}
+.pui-balance-monitor__today-line{fill:var(--color-accent)}
+.pui-balance-monitor__today-dot{fill:var(--color-surface-item); stroke:var(--color-accent); stroke-width:2.47px} /* 9.6 dot, stroke inside in Figma */
+.pui-balance-monitor__pill{
+  position:absolute; left:var(--balance-monitor-pill-left); top:var(--balance-monitor-pill-top);
+  padding:var(--space-item-large) var(--space-item-xlarge); border-radius:var(--radius-pill);
+  background:var(--color-accent); color:var(--color-surface-item); white-space:nowrap;
+}
+
+/* Button (System) */
+.pui-button{
+  --button-height: 70px; /* component constants, from Figma (Button 391:2314) */
+  --button-radius: 23px; /* raw: no radius token matches (6, 10, 999) */
+  display:flex; align-items:center; justify-content:center; box-sizing:border-box;
+  width:100%; height:var(--button-height); padding:0 var(--space-group-large); margin:0; border:0;
+  border-radius:var(--button-radius); background:var(--color-accent); color:var(--color-surface-item);
+  font-family:var(--font-sans); cursor:pointer;
+}
+.pui-button__label{white-space:nowrap; text-align:center} /* one line, never cut: the content guide caps the copy (29) */
+/* Outline: a second action (Figma Style=Outline 442:2752); 2px accent border inside the box */
+.pui-button--outline{background:var(--color-surface-item); color:var(--color-accent); box-shadow:inset 0 0 0 2px var(--color-accent)}
+
+/* Button / Floating (System): the Button on a white fade; the content scrolls behind it */
+.pui-button-floating{
+  --button-floating-width: 428px;  /* component constants, from Figma (388:2315): the screen's width */
+  --button-floating-height: 122px;
+  display:flex; flex-direction:column; justify-content:flex-end; align-items:center; box-sizing:border-box;
+  width:var(--button-floating-width); height:var(--button-floating-height);
+  padding:0 var(--space-group-large) var(--space-group-large); /* same as the page padding (Hadar, 2 Dec) */
+  /* transparent stop unbound in Figma too; the opaque stop is color-surface-item */
+  background:linear-gradient(to bottom, rgba(255,255,255,0) 0%, var(--color-surface-item) 43.27%);
+  border-radius:0 0 var(--radius-screen) var(--radius-screen); /* the phone screen's bottom corners */
+}
+
+/* Status bar — device artwork, exempt from tokens (not our design). */
+.pui-status-bar{display:block; width:428px; height:48px}
+.pui-status-bar__art{display:block}
+
+/* Nav — host-app artwork copied as drawn; only its icon and label colours are on tokens.
+   Its soft shadow reaches 47px past the box, so the SVG is allowed to paint outside it. */
+.pui-nav{display:block; width:428px; height:86px}
+.pui-nav__art{display:block; overflow:visible}
+
+/* Icons (System assets): line icons; stroke follows currentColor, set by the component that uses them */
+.pui-icon{display:block; flex:none; overflow:visible}
+.pui-icon-wrap{display:inline-flex}
+
+/* Icon button (System) */
+.pui-icon-button{
+  display:inline-flex; align-items:center; justify-content:center; flex:none; box-sizing:border-box;
+  padding:0; border:0; background:var(--color-accent); color:var(--color-surface-item); cursor:pointer;
+}
+.pui-icon-button--large{
+  --icon-button-size: 36px; /* component constant, from Figma (Icon button Large) */
+  width:var(--icon-button-size); height:var(--icon-button-size); border-radius:var(--radius-item-large);
+}
+.pui-icon-button--small{
+  --icon-button-size: 17px; /* component constant, from Figma (Icon button Small) */
+  width:var(--icon-button-size); height:var(--icon-button-size); border-radius:var(--radius-item-small);
+}
+
+/* Progress bar (System) */
+.pui-progress-bar{
+  --progress-bar-height: 10px;  /* component constants, from Figma (Progress bar 436:2537) */
+  --progress-bar-marker: 5px;
+  position:relative; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box;
+  width:100%; height:var(--progress-bar-height); padding:0 var(--space-item-small); overflow:hidden;
+  border-radius:var(--radius-pill); background:var(--color-surface-Rusted);
+}
+.pui-progress-bar__fill{position:absolute; left:0; top:0; bottom:0; border-radius:var(--radius-pill); background:var(--color-accent)}
+.pui-progress-bar__marker{position:relative; flex:none; width:var(--progress-bar-marker); height:var(--progress-bar-marker); border-radius:var(--radius-pill); background:var(--color-surface-item)}
+
+/* Toggle (System) */
+.pui-toggle{
+  --toggle-width: 38px;  /* component constants, from Figma (Toggle 445:2796) */
+  --toggle-height: 20px;
+  --toggle-knob: 16px;
+  --toggle-inset: 2px;
+  /* raw, copied as drawn: the knob's two-layer drop shadow */
+  --toggle-knob-shadow: 0 1px 2px rgba(16,24,40,0.06), 0 4px 4px rgba(16,24,40,0.1);
+  position:relative; flex:none; width:var(--toggle-width); height:var(--toggle-height);
+  padding:0; border:0; border-radius:var(--radius-pill); background:var(--color-text-muted); cursor:pointer;
+}
+.pui-toggle--on{background:var(--color-accent)}
+.pui-toggle__knob{
+  position:absolute; top:var(--toggle-inset); left:var(--toggle-inset); width:var(--toggle-knob); height:var(--toggle-knob);
+  border-radius:var(--radius-pill); background:var(--color-surface-item); box-shadow:var(--toggle-knob-shadow);
+}
+.pui-toggle--on .pui-toggle__knob{left:calc(var(--toggle-width) - var(--toggle-knob) - var(--toggle-inset))}
+
+/* Chart / Month (Shared) */
+.pui-chart-month{
+  flex:1 1 0; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end;
+  gap:var(--space-item-large); font-family:var(--font-sans);
+}
+.pui-chart-month__slot{position:relative; flex:1 1 0; min-height:0; display:flex; align-items:flex-end}
+.pui-chart-month__slot .pui-bar{position:relative}
+/* Freed up: accent hatch from the baseline up to the target line; the bar covers the rest.
+   Lines 2px, 47.3° (from Figma's hatch vector: 7.09 apart horizontally = 5.21 square to the lines). */
+.pui-chart-month__freed-up{
+  position:absolute; left:0; right:0; bottom:0; border-radius:var(--radius-item-large);
+  background:repeating-linear-gradient(47.3deg, var(--color-accent) 0 2px, transparent 2px 5.21px);
+}
+.pui-chart-month__label{margin:0; text-align:center; color:var(--color-text-muted)}
+
+/* Spending chart (Dashboard) */
+.pui-spending-chart{
+  --spending-chart-line: 3px;      /* component constants, from Figma (Spending chart 442:2805) */
+  --spending-chart-dot-gap: 8.89px; /* dash 1 · gap 8, round caps: a dotted line */
+  position:relative; display:flex; align-items:flex-end; gap:var(--space-group-small); overflow:hidden;
+}
+.pui-spending-chart__line{
+  position:absolute; left:0; right:0; height:var(--spending-chart-line); transform:translateY(50%); opacity:.8;
+  background:radial-gradient(circle at center, var(--line-colour) 0 calc(var(--spending-chart-line) / 2), transparent calc(var(--spending-chart-line) / 2 + 0.5px)) 0 0 / var(--spending-chart-dot-gap) var(--spending-chart-line) repeat-x;
+}
+.pui-spending-chart__line--alert{--line-colour: var(--red)}
+.pui-spending-chart__line--normal{--line-colour: var(--color-accent)}
+
+/* Tracker insight box (Dashboard) */
+.pui-tracker-insight-box{
+  display:flex; flex-direction:column; gap:var(--space-group-large); box-sizing:border-box;
+  padding:var(--space-group-large); border-radius:var(--radius-item-large); background:var(--color-surface-Rusted);
+  font-family:var(--font-sans);
+}
+.pui-tracker-insight-box--flush{padding-bottom:0}
+.pui-tracker-insight-box__text{display:flex; flex-direction:column; gap:var(--space-item-xlarge)}
+.pui-tracker-insight-box__header{margin:0; color:var(--color-text-primary-black)}
+.pui-tracker-insight-box__body-row{display:flex; align-items:center; gap:var(--space-item-xlarge)}
+.pui-tracker-insight-box__body{margin:0; color:var(--color-text-semi-black)}
+.pui-tracker-insight-box__visual{overflow:hidden}
+
+/* Category row (Dashboard) */
+.pui-category-row{
+  --category-row-height: 120px; /* the template: every row is 120 tall, content centred (Hadar, 30 Nov) */
+  --category-row-icon-box: 43px;
+  display:flex; flex-direction:column; justify-content:center; box-sizing:border-box;
+  height:var(--category-row-height); padding:var(--space-group-large); border-radius:var(--radius-item-large);
+  font-family:var(--font-sans);
+}
+.pui-category-row--watched{background:var(--color-surface-item); box-shadow:var(--shadow-item)}
+/* Not watched: border inside the box (Figma: stroke inside) and the same shadow, unbound there */
+.pui-category-row--not-watched{box-shadow:inset 0 0 0 1px var(--color-text-muted), var(--shadow-item)}
+.pui-category-row--link{cursor:pointer}
+.pui-category-row__content{display:flex; align-items:center; gap:var(--space-group-large)}
+.pui-category-row__icon{
+  display:flex; align-items:center; justify-content:center; flex:none;
+  width:var(--category-row-icon-box); height:var(--category-row-icon-box); border-radius:var(--radius-item-small);
+}
+.pui-category-row--watched .pui-category-row__icon{background:var(--color-light-blue); color:var(--color-accent)}
+.pui-category-row--not-watched .pui-category-row__icon{background:var(--color-surface-Rusted); color:var(--color-text-semi-black)}
+.pui-category-row__text{flex:1 1 0; min-width:0; display:flex; flex-direction:column}
+.pui-category-row--watched .pui-category-row__text{gap:var(--space-item-xlarge)}
+.pui-category-row--not-watched .pui-category-row__text{gap:var(--space-item-small)}
+.pui-category-row__title-row{display:flex; align-items:center; gap:var(--space-item-large)}
+.pui-category-row__name{flex:1 1 0; min-width:0; margin:0; color:var(--color-text-primary-black)}
+.pui-category-row__amount{flex:none; margin:0; color:var(--color-text-semi-black)}
+.pui-category-row__meta{margin:0; white-space:nowrap; color:var(--color-text-semi-black)} /* one line; the content guide holds the length */
+
+/* Category list (Dashboard) */
+.pui-category-list{display:flex; flex-direction:column; gap:var(--space-group-large); font-family:var(--font-sans)}
+.pui-category-list__title{margin:0; color:var(--color-text-primary-black)}
+
+/* Category tag (Dashboard) */
+.pui-category-tag{
+  --category-tag-height: 47px; /* raw, one-off (Hadar, 30 Nov) */
+  display:inline-flex; align-items:center; gap:var(--space-item-xlarge); flex:none; box-sizing:border-box;
+  height:var(--category-tag-height); padding:0 var(--space-group-small); margin:0; border:0;
+  border-radius:var(--radius-item-large); background:none; color:var(--color-text-semi-black);
+  font-family:var(--font-sans); white-space:nowrap; cursor:pointer;
+}
+.pui-category-tag--set{background:var(--color-surface-Rusted)}
+.pui-category-tag--not-set{box-shadow:inset 0 0 0 1px var(--color-text-muted)}
+.pui-category-tag--set.pui-category-tag--selected{background:var(--color-accent); color:var(--color-surface-item)}
+.pui-category-tag--not-set.pui-category-tag--selected{box-shadow:inset 0 0 0 1px var(--color-accent); color:var(--color-accent)}
+
+/* Amount slider (Dashboard) */
+.pui-amount-slider{
+  --amount-slider-track: 26px;     /* component constants, from Figma (Amount slider 447:2883) */
+  --amount-slider-knob: 16px;
+  --amount-slider-knob-inset: 5px; /* knob sits 5 in from the fill's end */
+  --amount-slider-tooltip-row: 50px;
+  --amount-slider-tooltip-top: 6px;
+  --amount-slider-ring: 11px;      /* Dragging: ring outside the knob, at 15% */
+  --amount-slider-drag-shadow: 0 3.25px 6.5px rgba(0,0,0,0.1); /* raw, copied as drawn */
+  --amount-slider-fill: var(--color-accent);
+  --amount-slider-ring-colour: var(--color-accent);
+  /* knob centre, in px from the track's left: fill end − inset − half the knob */
+  --amount-slider-knob-x: calc(var(--amount-slider-value) * 100% - var(--amount-slider-knob-inset) - var(--amount-slider-knob) / 2);
+  display:flex; flex-direction:column; gap:var(--space-item-large); font-family:var(--font-sans);
+}
+.pui-amount-slider--off{--amount-slider-fill: var(--color-light-red); --amount-slider-ring-colour: var(--red)}
+.pui-amount-slider__tooltip-row{position:relative; height:var(--amount-slider-tooltip-row)}
+.pui-amount-slider__tooltip{
+  position:absolute; top:var(--amount-slider-tooltip-top); left:var(--amount-slider-knob-x); transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center;
+}
+.pui-amount-slider__value{
+  margin:0; padding:var(--space-item-large); border-radius:var(--radius-item-large); white-space:nowrap;
+  background:var(--color-text-primary-black); color:var(--color-surface-item);
+}
+.pui-amount-slider__pointer{ /* 13 × 6 triangle, pointing down; overlaps the bubble by 2 as in Figma */
+  width:0; height:0; margin-top:-2px;
+  border-left:6.5px solid transparent; border-right:6.5px solid transparent; border-top:8px solid var(--color-text-primary-black);
+}
+.pui-amount-slider__track{
+  position:relative; height:var(--amount-slider-track); border-radius:var(--radius-pill); background:var(--color-surface-Rusted);
+}
+.pui-amount-slider__fill{position:absolute; left:0; top:0; bottom:0; border-radius:var(--radius-pill); background:var(--amount-slider-fill)}
+.pui-amount-slider__knob{
+  position:absolute; top:calc((var(--amount-slider-track) - var(--amount-slider-knob)) / 2);
+  left:calc(var(--amount-slider-knob-x) - var(--amount-slider-knob) / 2);
+  width:var(--amount-slider-knob); height:var(--amount-slider-knob); border-radius:var(--radius-pill); background:var(--color-surface-item);
+}
+.pui-amount-slider--dragging .pui-amount-slider__knob{
+  box-shadow:0 0 0 var(--amount-slider-ring) color-mix(in srgb, var(--amount-slider-ring-colour) 15%, transparent), var(--amount-slider-drag-shadow);
+}
+
+/* Budget setup card (Dashboard) */
+.pui-budget-setup-card{
+  display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box; height:100%;
+  padding:var(--space-group-large); border-radius:var(--radius-item-large); background:var(--color-surface-item);
+  box-shadow:var(--shadow-item); font-family:var(--font-sans);
+}
+.pui-budget-setup-card__top{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; gap:var(--space-group-xlarge)}
+.pui-budget-setup-card__feedback{display:flex; flex-direction:column; gap:var(--space-group-small); padding:var(--space-item-xlarge) 0}
+.pui-budget-setup-card__title-row{display:flex; align-items:center; gap:var(--space-item-large); color:var(--color-text-primary-black)}
+.pui-budget-setup-card__title{margin:0; color:var(--color-text-primary-black)}
+.pui-budget-setup-card__body{margin:0; color:var(--color-text-semi-black)}
+.pui-budget-setup-card__settings{display:flex; flex-direction:column; gap:var(--space-group-large)}
+.pui-budget-setup-card__divider{width:100%; height:1px; margin:0; border:0; background:var(--color-text-muted)}
+.pui-budget-setup-card__notify{display:flex; align-items:center; justify-content:space-between; gap:var(--space-group-small)}
+.pui-budget-setup-card__notify-label{color:var(--color-text-semi-black)}
+
+/* ---- Pocket money setup (1 Dec) ---- */
+
+/* Page header: Cancel (on/off) — a text link on the right, for flows that can be left */
+.pui-page-header__cancel{margin:0 0 0 auto; padding:0; border:0; background:none; color:var(--color-text-semi-black); cursor:pointer; white-space:nowrap}
+
+/* Amount input (Dashboard) */
+.pui-amount-input{
+  --amount-input-height: 65px; /* component constant, from Figma (Amount input 483:3270) */
+  --amount-input-caret: 35px;
+  display:flex; flex-direction:column; gap:var(--space-group-large); font-family:var(--font-sans);
+}
+.pui-amount-input__field{
+  display:flex; align-items:center; gap:var(--space-item-large); box-sizing:border-box;
+  height:var(--amount-input-height); padding:0 var(--space-group-large);
+  background:var(--color-surface-item); border-radius:var(--radius-item-small); box-shadow:inset 0 0 0 1px var(--color-accent);
+}
+/* raw type: no text style is near (Bold 28 / 146.5%), from Figma */
+.pui-amount-input__amount{color:var(--color-accent); font-size:28px; font-weight:700; line-height:1.465}
+.pui-amount-input__caret{flex:none; width:1px; height:var(--amount-input-caret); background:var(--color-accent)}
+.pui-amount-input__feedback{display:flex; align-items:center; justify-content:space-between; gap:var(--space-group-small)}
+.pui-amount-input__status{display:flex; align-items:center; gap:var(--space-item-large); color:var(--color-text-primary-black)}
+.pui-amount-input__icon{flex:none}
+.pui-amount-input__label{margin:0; color:var(--color-text-primary-black)}
+/* raw type: no text style is near (Medium 18 / 100%), from Figma */
+.pui-amount-input__reset{
+  margin:0; padding:0; border:0; background:none; cursor:pointer; white-space:nowrap;
+  color:var(--color-accent); font-family:var(--font-sans); font-size:18px; font-weight:500; line-height:1;
+}
+
+/* Setting row (System) — the Category row (Watched) card; height follows the text */
+.pui-setting-row{
+  --setting-row-icon-box: 43px; /* same as Category row */
+  display:flex; align-items:center; gap:var(--space-group-large); box-sizing:border-box;
+  padding:var(--space-group-large); border-radius:var(--radius-item-large);
+  background:var(--color-surface-item); box-shadow:var(--shadow-item); font-family:var(--font-sans);
+}
+.pui-setting-row__icon{
+  display:flex; align-items:center; justify-content:center; flex:none;
+  width:var(--setting-row-icon-box); height:var(--setting-row-icon-box); border-radius:var(--radius-item-small);
+  background:var(--color-light-blue); color:var(--color-accent);
+}
+.pui-setting-row__text{flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:var(--space-item-xlarge)}
+.pui-setting-row__title{margin:0; color:var(--color-text-primary-black)}
+.pui-setting-row__meta{margin:0; color:var(--color-text-semi-black)}
+
+/* Setting list (System) */
+.pui-setting-list{display:flex; flex-direction:column; gap:var(--space-group-small)}
+
+/* Keyboard — device artwork (Apple iOS NumericKeyboard), exempt from tokens */
+.pui-keyboard{display:block; flex:none; width:428px; height:290px}
+.pui-keyboard__art{display:block}
+
+/* Page (System): the phone screen every mock is built on */
+.pui-page{
+  --page-width: 428px;  /* the phone screen, from Figma (Page 523:3719) */
+  --page-height: 926px;
+  --page-floating-clearance: 122px; /* Button / Floating's height: content can scroll clear of it */
+  --page-nav-clearance: 86px;       /* Nav's height */
+  position:relative; flex:none; display:flex; flex-direction:column; box-sizing:border-box; overflow:hidden;
+  width:var(--page-width); height:var(--page-height); border-radius:var(--radius-screen);
+  background:var(--color-surface-item); font-family:var(--font-sans);
+}
+.pui-page__body{
+  flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:var(--space-group-large);
+  padding:var(--space-group-large);
+}
+.pui-page__content{flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
+.pui-page__body > .pui-button{flex:none}
+/* Pages that scroll: the body scrolls, the floating button or nav stays on top at the bottom */
+.pui-page--floating .pui-page__body, .pui-page--nav .pui-page__body{overflow-y:auto}
+.pui-page--floating .pui-page__body{padding-bottom:calc(var(--page-floating-clearance) + var(--space-group-large))}
+.pui-page--nav .pui-page__body{padding-bottom:calc(var(--page-nav-clearance) + var(--space-group-large))}
+.pui-page__floating, .pui-page__nav{position:absolute; left:0; bottom:0}
+
+/* Intro slide (Dashboard) */
+.pui-intro-slide__content{flex:1 1 auto; display:flex; flex-direction:column; gap:var(--space-group-xlarge); padding-bottom:var(--space-group-small)}
+.pui-intro-slide__image{
+  --intro-slide-image-width: 380px; /* component constant: the image area is fixed, from Figma */
+  --intro-slide-image-height: 497px;
+  flex:none; box-sizing:border-box; width:var(--intro-slide-image-width); height:var(--intro-slide-image-height); overflow:hidden;
+}
+.pui-intro-slide__image > *{display:block; width:100%; height:100%; object-fit:cover}
+/* placeholder only, until the image is in */
+.pui-intro-slide__image--empty{border:1px dashed var(--color-text-muted); border-radius:var(--radius-item-large); background:var(--color-surface-item)}
+.pui-intro-slide__text{display:flex; flex-direction:column; gap:var(--space-group-small)}
+.pui-intro-slide__headline{margin:0; color:var(--color-text-primary-black)}
+.pui-intro-slide__copy{margin:0; color:var(--color-text-semi-black)}
+.pui-intro-slide__footer{display:flex; align-items:center; justify-content:space-between}
+.pui-intro-slide__skip{margin:0; padding:0; border:0; background:none; cursor:pointer; color:var(--color-accent)}
+
+/* Setup step (Dashboard): headline at a fixed place; button pinned to the bottom; keyboard under it when on */
+.pui-setup-step__content{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:var(--space-group-xlarge); padding-top:var(--space-group-xlarge)}
+.pui-setup-step__title-block{display:flex; flex-direction:column; gap:var(--space-group-small)}
+.pui-setup-step__headline{margin:0; color:var(--color-text-primary-black)}
+.pui-setup-step__copy{margin:0; color:var(--color-text-semi-black)}

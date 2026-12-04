@@ -1,0 +1,10 @@
+<!-- @dsCard group="System" height=190 subtitle="Page title, back button on or off, Cancel" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;max-width:380px"></div>
+<script>
+var root = document.getElementById("root");
+root.style.display = "flex"; root.style.flexDirection = "column"; root.style.gap = "24px";
+root.appendChild(window.PersoneticsUI.PageHeader({ title: "Insights" }));
+root.appendChild(window.PersoneticsUI.PageHeader({ title: "Money Mind", back: false }));
+root.appendChild(window.PersoneticsUI.PageHeader({ title: "Pocket money", cancel: true }));
+</script>

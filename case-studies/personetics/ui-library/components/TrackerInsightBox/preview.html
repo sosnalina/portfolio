@@ -1,0 +1,9 @@
+<!-- @dsCard group="Dashboard" height=520 subtitle="With a visual; bottom padding on and off" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;width:380px;display:flex;flex-direction:column;gap:24px"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+function placeholder() { var d = document.createElement("div"); d.style.cssText = "height:91px;border-radius:10px;background:var(--color-surface-item)"; return d; }
+root.appendChild(UI.TrackerInsightBox({ header: "Dining is your second biggest spending. We can watch it too.", body: "Set your dining spending watch", visual: placeholder() }));
+root.appendChild(UI.TrackerInsightBox({ header: "Dining is your second biggest spending. We can watch it too.", body: "Set your dining spending watch", visual: placeholder(), bottomPadding: false }));
+</script>

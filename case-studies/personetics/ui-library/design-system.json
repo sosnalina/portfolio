@@ -1,0 +1,108 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-12T12:08:00Z"
+  },
+  "title": "Personetics UI",
+  "namespace": "PersoneticsUI",
+  "libraries": [],
+  "sections": {},
+  "groups": [
+    "Accounts",
+    "Icons"
+  ],
+  "assetGroups": {
+    "Accounts": {
+      "name": "Accounts",
+      "tile": "m",
+      "order": [
+        "debit-card.png"
+      ],
+      "files": {
+        "debit-card.png": {
+          "name": "debit-card.png",
+          "blob": "a9ce44feef3d6d49fb5828c7778321be",
+          "size": 19696,
+          "type": "image/png"
+        }
+      }
+    },
+    "Icons": {
+      "name": "Icons",
+      "tile": "xs",
+      "order": [
+        "chevron.svg",
+        "plus.svg",
+        "category-groceries.svg",
+        "category-dining.svg",
+        "category-transportation.svg",
+        "category-utilities.svg",
+        "category-entertainment.svg",
+        "category-healthcare.svg"
+      ],
+      "files": {
+        "chevron.svg": {
+          "name": "chevron.svg",
+          "blob": "be6042abb5405270c07c20302c5f93d6",
+          "size": 224,
+          "type": "image/svg+xml"
+        },
+        "plus.svg": {
+          "name": "plus.svg",
+          "blob": "86f031a41d5d8dcb8bf690e65e9d4421",
+          "size": 216,
+          "type": "image/svg+xml"
+        },
+        "category-groceries.svg": {
+          "name": "category-groceries.svg",
+          "blob": "806f4aff320a3eac24cf6e53fa4740a6",
+          "size": 1040,
+          "type": "image/svg+xml"
+        },
+        "category-dining.svg": {
+          "name": "category-dining.svg",
+          "blob": "bc186f344ec4749532abd9ddf9f6973f",
+          "size": 447,
+          "type": "image/svg+xml"
+        },
+        "category-transportation.svg": {
+          "name": "category-transportation.svg",
+          "blob": "61738207ccc3c86c22d2a60ee697ff9a",
+          "size": 1115,
+          "type": "image/svg+xml"
+        },
+        "category-utilities.svg": {
+          "name": "category-utilities.svg",
+          "blob": "fbeb8413934f15499d9903c4b88f76bf",
+          "size": 1424,
+          "type": "image/svg+xml"
+        },
+        "category-entertainment.svg": {
+          "name": "category-entertainment.svg",
+          "blob": "9feb935157578a93119545f8f5fb1743",
+          "size": 691,
+          "type": "image/svg+xml"
+        },
+        "category-healthcare.svg": {
+          "name": "category-healthcare.svg",
+          "blob": "416fcb43597c58ee02a11abed35db947",
+          "size": 682,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "lastChange": {
+    "at": "2026-12-04T06:20:00Z",
+    "by": "Hadar",
+    "via": "Claude chat",
+    "note": "One home per fact: component READMEs hold what a component does on its own; Screens and flows holds which component, which state, and where taps lead. Removed the duplicates."
+  }
+}

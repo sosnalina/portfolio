@@ -1,0 +1,9 @@
+<!-- @dsCard group="Dashboard" height=470 subtitle="Zone Normal and Off" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;display:flex;gap:24px;align-items:stretch"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+function box(el) { var b = document.createElement("div"); b.style.cssText = "width:380px;height:420px"; b.appendChild(el); root.appendChild(b); }
+box(UI.BudgetSetupCard({ zone: "normal", slider: { value: 0.536, label: "$500.00" }, title: "Fits your normal", body: "Mid-month may be tight. Hold big buys till after the 26th" }));
+box(UI.BudgetSetupCard({ zone: "off", slider: { value: 0.2, label: "$180.00" }, title: "Too tight to hold", body: "Mid-month may be tight. Hold big buys till after the 26th" }));
+</script>

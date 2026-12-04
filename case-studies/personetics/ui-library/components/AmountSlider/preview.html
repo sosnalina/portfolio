@@ -1,0 +1,10 @@
+<!-- @dsCard group="Dashboard" height=420 subtitle="Normal / Off × default / dragging" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;width:332px;display:flex;flex-direction:column;gap:24px"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+root.appendChild(UI.AmountSlider({ value: 0.536, label: "$500.00" }));
+root.appendChild(UI.AmountSlider({ value: 0.536, label: "$500.00", dragging: true }));
+root.appendChild(UI.AmountSlider({ value: 0.536, label: "$500.00", zone: "off" }));
+root.appendChild(UI.AmountSlider({ value: 0.536, label: "$500.00", zone: "off", dragging: true }));
+</script>

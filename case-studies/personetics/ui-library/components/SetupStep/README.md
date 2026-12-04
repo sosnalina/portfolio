@@ -1,0 +1,21 @@
+# Setup step
+
+One screen of Pocket money setup, built on Page (428 × 926, `radius-screen`): headline and body, the step's content, a button at the bottom, and the keyboard when the step takes an amount.
+
+| Part | Style | Colour | Spacing |
+|---|---|---|---|
+| Status bar | Status bar | | |
+| Page header | Page header, Cancel on | | screen padding `space-group-large`; header → content `space-group-large` |
+| Content | | | top padding `space-group-xlarge`; title block → step content `space-group-xlarge` |
+| Headline | `text-heading-h1` | `color-text-primary-black` | headline → body `space-group-small` |
+| Body | `text-body` | `color-text-semi-black` | |
+| Step content | an element: Amount input (step 1), Setting list (step 2) | | |
+| Button | Button, Filled, "Next" | | pinned to the bottom; button → keyboard `space-group-large` |
+| Keyboard | Keyboard (on/off) | | |
+
+- **The headline sits at the same place on every step, keyboard on or off: 163 from the top** (status bar 48 + 24 + header 27 + 24 + 40). Content is top-anchored; the button takes the bottom.
+- Screen background and corners come from Page.
+- Figma: `Setup step` 483:3397 (Keyboard, Headline, Body; Step content = instance swap: Amount input / Setting list; Hadar may make it a Slot).
+
+## Behaviour
+- Open: what follows Next on the last step; where Cancel leads.

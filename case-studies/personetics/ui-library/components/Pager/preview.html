@@ -1,0 +1,7 @@
+<!-- @dsCard group="System" height=80 subtitle="Which card is in view" -->
+<div id="root" style="padding:24px;display:flex;gap:32px"></div>
+<script>
+var root = document.getElementById("root");
+root.appendChild(window.PersoneticsUI.Pager({ count: 2, active: 0 }));
+root.appendChild(window.PersoneticsUI.Pager({ count: 4, active: 2 }));
+</script>

@@ -1,0 +1,9 @@
+<!-- @dsCard group="Shared" height=300 subtitle="2 or 3, icons on or off" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;max-width:417px;box-sizing:border-box;display:flex;flex-direction:column;gap:40px"></div>
+<script>
+var root = document.getElementById("root");
+var b = { amount: "$ 6000.00", label: "Avg. amount paid" };
+root.appendChild(window.PersoneticsUI.DataBlocks({ blocks: [b, b, b] }));
+root.appendChild(window.PersoneticsUI.DataBlocks({ blocks: [b, b], icon: false }));
+</script>

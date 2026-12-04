@@ -1,0 +1,18 @@
+<!-- @dsCard group="Dashboard" height=420 subtitle="In the Tracker card, as in Figma" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px"></div>
+<script>
+var UI = window.PersoneticsUI;
+var M = "muted", T = "today", I = "income", E = "expense";
+var weeks = [
+  [{ date: 8, state: M }, { date: 9, state: M }, { date: 10, state: M }, { date: 11, state: T }, { date: 12, event: I }, { date: 13 }, { date: 14, event: E }],
+  [{ date: 15 }, { date: 16 }, { date: 17, event: E, range: "start" }, { date: 18, range: "middle" }, { date: 19, range: "middle" }, { date: 20, range: "middle" }, { date: 21, range: "end" }],
+  [{ date: 22, range: "start" }, { date: 23, range: "middle" }, { date: 24, range: "middle" }, { date: 25, event: I, range: "end" }, { date: 26 }, { date: 27, event: E }, { date: 28 }],
+  [{ date: 29 }, { date: 30 }, { date: 1, state: M }, { date: 2, state: M }, { date: 3, state: M }, { date: 4, state: M }, { date: 5, state: M }]
+];
+document.getElementById("root").appendChild(UI.TrackerCard({
+  name: "Look ahead",
+  headline: "Mid-month may be tight. Hold big buys till after the 26th",
+  visual: UI.LookAheadVisual({ weeks: weeks })
+}));
+</script>

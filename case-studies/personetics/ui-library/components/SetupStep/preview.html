@@ -1,0 +1,9 @@
+<!-- @dsCard group="Dashboard" height=520 subtitle="Step 1 (keyboard) and step 2 (shown at half size)" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="zoom:0.5;padding:32px;display:flex;gap:48px;background:var(--color-surface-Rusted)"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+var h = "Your balance is always safe, you call the shots", b = "Explain here what does it means Explain here what does it means";
+root.appendChild(UI.SetupStep({ keyboard: true, headline: h, body: b, content: UI.AmountInput({ state: "fits" }) }));
+root.appendChild(UI.SetupStep({ headline: h, body: b, content: UI.SettingList({ rows: [{title:"Set and forget",meta:"Save on auto-pilot. We will grab only ligit funds while keeping"},{title:"Round up",meta:"Save on auto-pilot. We will grab only ligit funds while keeping"},{title:"Set and forget",meta:"Save on auto-pilot. We will grab only ligit funds while keeping"}] }) }));
+</script>

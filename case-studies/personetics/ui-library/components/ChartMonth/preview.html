@@ -1,0 +1,8 @@
+<!-- @dsCard group="Shared" height=150 subtitle="Plain and with Freed up" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;display:flex;gap:16px;height:82px;width:116px;box-sizing:content-box"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+root.appendChild(UI.ChartMonth({ month: "Oct", barHeight: 50 }));
+root.appendChild(UI.ChartMonth({ month: "Nov", barHeight: 44, freedUp: 56 }));
+</script>
