@@ -69,6 +69,8 @@ export interface DataBlockProps {
   /** Merchant logo or category icon URL. The consumer provides it; without one a grey placeholder square shows. */
   iconSrc?: string;
   iconAlt?: string;
+  /** Amount colour: "accent" (default) or "red" (above the plan or above usual: Highest, Planned). */
+  amountColor?: "accent" | "red";
 }
 /** Builds a Data block element. */
 export declare function DataBlock(props: DataBlockProps): HTMLElement;

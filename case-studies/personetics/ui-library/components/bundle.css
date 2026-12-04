@@ -3,6 +3,8 @@
 /* Transaction row */
 .pui-transaction-row{
   --transaction-row-logo-size: 51px; /* component constant: the merchant logo's side, from Figma */
+  --transaction-row-height: 90.5px; /* component constant: the full row's height as built (logo + date); hidden parts don't change it, content centres. Consistency over Figma's 88 (Hadar, 4 Dec) */
+  box-sizing:border-box; height:var(--transaction-row-height);
   display:flex; align-items:center;
   gap:var(--space-group-small); padding:var(--space-group-small);
   background:var(--color-surface-item); border-radius:var(--radius-item-large); box-shadow:var(--shadow-item);
@@ -67,6 +69,7 @@
 img.pui-data-block__icon{background:none}
 .pui-data-block__text{align-self:stretch; display:flex; flex-direction:column; gap:var(--space-item-small)}
 .pui-data-block__amount{color:var(--color-accent); margin:0}
+.pui-data-block__amount--red{color:var(--red)}
 .pui-data-block__label{color:var(--color-text-primary-black); margin:0}
 
 /* Data blocks */

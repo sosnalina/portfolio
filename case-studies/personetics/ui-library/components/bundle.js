@@ -86,7 +86,7 @@
       block.appendChild(icon);
     }
     var text = el("div", "pui-data-block__text");
-    text.appendChild(el("p", "pui-data-block__amount text-item-amount-small", p.amount));
+    text.appendChild(el("p", "pui-data-block__amount text-item-amount-small" + (p.amountColor === "red" ? " pui-data-block__amount--red" : ""), p.amount));
     text.appendChild(el("p", "pui-data-block__label text-item-meta", p.label));
     block.appendChild(text);
     return block;

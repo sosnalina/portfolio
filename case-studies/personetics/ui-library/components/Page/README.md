@@ -2,6 +2,8 @@
 
 The phone screen every mock is built on: 428 × 926, corners `radius-screen`. Status bar on top, Page header, the content, and one choice at the bottom.
 
+The page is one vertical stack: every part, header and content groups alike, `space-group-large` apart; padding `space-group-large` on the sides and bottom, 0 on top (Hadar, 4 Dec; Figma `Page` auto layout).
+
 | Part | Style | Spacing |
 |---|---|---|
 | Screen | `color-surface-item`, corners `radius-screen` (35), clips its content | |
