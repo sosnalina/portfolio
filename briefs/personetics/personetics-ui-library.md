@@ -1,4 +1,4 @@
-# Personetics UI library — repo copy
+# Personetics UI library — repo copy — DONE 2ec599b
 
 The Personetics UI component library (tokens, components, READMEs, previews, assets) lives in the repo as an unchanged copy of the approved library. The library is the source of truth for how every Personetics component looks, behaves and is used (Hadar, 4 Dec 2026). Figma is no longer used for it.
 
