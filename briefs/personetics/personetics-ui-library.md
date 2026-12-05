@@ -74,7 +74,7 @@ Asset URLs: resolve `/_blob/<id>` to `ui-library/assets/<group>/<name>` the same
 
 ### The board
 - Four phones in one row, left to right: Spending watch, Category page (not set), Category page (set), Manage your spending. Each phone is the library's Page (428 × 926). The row scrolls sideways if the window is narrower. Board background plain grey; no other styling.
-- **A note above each phone**, outside it, in plain dev text: the screen's name, then a list of what on it is placeholder or unfinished (taken from "Placeholders" below). Nothing is ever marked on the screen itself: no red, no badges, no outlines for this purpose (Hadar, 4 Dec: marks on the screen get in the way of judging the design).
+- **A note below each phone** (Hadar, 5 Dec; was above), outside it, in plain dev text: the screen's name, then a list of what on it is placeholder or unfinished (taken from "Placeholders" below). Nothing is ever marked on the screen itself: no red, no badges, no outlines for this purpose (Hadar, 4 Dec: marks on the screen get in the way of judging the design).
 - **Counter** at the top of the board: total number of note items.
 - **Focus:** when a tap leads to another screen, the board scrolls that phone into view and gives it a plain 2px outline around the phone (outside it). The outline moves with the next jump.
 
@@ -211,3 +211,7 @@ Decision (Hadar, 4 Dec): the "highest" line currently sits on the tallest bar (T
 2. Font loading: make sure Figtree weights 400, 500, 600 and 700 all load on the artboard and the ui-library preview page.
 3. Category row, Not watched: Library update 96a3 (Hadar, 4 Dec): Not watched row has no shadow, border only; with the shadow it read as filled.
 4. Remove the stale "The table title" line from the note beside the second phone.
+
+#### Fix round 4 (Hadar, 5 Dec)
+
+1. Notes go below the phones. Built: each column is name, note list, phone, so a longer note pushes its phone down and the phones start at different heights. Wanted: each column is phone, then name, then note list. The top edges of all four phones sit on one line. Change only the order in `artboard.html` (`col.append`) and any spacing needed so the name sits clear of the phone. Nothing inside the phones changes.
