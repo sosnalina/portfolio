@@ -212,11 +212,11 @@ Decision (Hadar, 4 Dec): the "highest" line currently sits on the tallest bar (T
 3. Category row, Not watched: Library update 96a3 (Hadar, 4 Dec): Not watched row has no shadow, border only; with the shadow it read as filled.
 4. Remove the stale "The table title" line from the note beside the second phone.
 
-#### Fix round 4 (Hadar, 5 Dec)
+#### Fix round 4 (Hadar, 5 Dec) — DONE 41da069
 
 1. Notes go below the phones. Built: each column is name, note list, phone, so a longer note pushes its phone down and the phones start at different heights. Wanted: each column is phone, then name, then note list. The top edges of all four phones sit on one line. Change only the order in `artboard.html` (`col.append`) and any spacing needed so the name sits clear of the phone. Nothing inside the phones changes.
 
-## Stage 3, gate A — Flow phone (Hadar, 5 Dec)
+## Stage 3, gate A — Flow phone (Hadar, 5 Dec) — DONE a1719a3
 
 One more phone on the artboard that plays the Spending watch flow end to end (setting a budget), with the screens swapping inside it. It exists so screen-to-screen transitions can be built and judged later (gate C) before the section 06 shell. Tied to this flow only. No motion in this gate.
 
@@ -254,3 +254,43 @@ One more phone on the artboard that plays the Spending watch flow end to end (se
 ### Done
 Hadar walks the flow in the flow phone: dashboard → category (set or not set) → Manage your spending → Set at… (toast) or Cancel → Back. Every tap lands on the right screen, the board follows, and nothing on the board phones breaks. Out of scope: motion, the real toast, new screens, the Freed up hatch.
 
+
+## Stage 2, fix round 5 (Hadar, 5 Dec)
+
+### Sources
+| Element | Source |
+|---|---|
+| Nav bar on the button line, Spending chart scale, black slider line, tag letter spacing | Library artifact version `1796454425-b48d` (Nav, SpendingChart, CategoryTag READMEs, `bundle.js`, `bundle.css`, `tokens.json`, `tokens.css`). Handoff copy: `~/Developer/personetics-ui-handoff/update-2026-12-05/` (9 files, `MANIFEST.sha256`, `library-manifest-b48d.txt`) |
+| Tag row: selected tag first | Library CategoryTag README, Behaviour (Hadar, 5 Dec) |
+| Month rows: one per chart month | Library README, Screens and flows, Category page (Hadar, 5 Dec) |
+| Black line value | The slider's current amount on phone 4 |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not redesign.
+
+### 1. Library update (copy only; never edit library files by hand)
+1. In `~/Developer/personetics-ui-handoff/update-2026-12-05/` run `shasum -a 256 -c MANIFEST.sha256`. All 9 must be OK, otherwise STOP.
+2. Copy each of the 9 files, unchanged, to the same relative path under `case-studies/personetics/ui-library/`.
+3. From `case-studies/personetics/ui-library/` run `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-05/MANIFEST.sha256`: 9 OK.
+4. From the same folder run `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-05/library-manifest-b48d.txt`: expect 102 OK.
+
+The Nav lift, the chart scale (baseline above 0) and the tag letter spacing arrive with the copy. Nothing to build for them.
+
+### 2. Black line on Manage your spending (phone 4)
+Pass `amount` to its `SpendingChart`: the slider's current amount, the same value the tooltip shows. It follows the drag live. Phone 4 only.
+
+### 3. Tag row: selected tag first (`tagRow`, all screens that use it)
+- After the row is in the page, set its horizontal scroll so the selected tag's left edge sits at the page's side padding, lined up with the Back button's left edge.
+- Every tag, the last one too, can reach that place: the row ends with enough empty space (e.g. a spacer after the last tag, sized from the row's width and the last tag's width).
+- On every render: page load, a tag tap (the new tag moves there), and Manage your spending (Locked).
+- Jump, no motion. Pre-flight answer 2 (flex row, gap, edge to edge, no scroll bar) stays as it is.
+
+### 4. Month rows on phone 2 (Category page, not set)
+- One row per chart month, 6, newest first: November, October, September, August, July, June. So the page scrolls behind the floating button.
+- Amount: that category's value for that month, the same number as its bar. The rows follow the category on a tag switch.
+- The line under each month: the existing text in `data.json` for September to June, unchanged. November and October: placeholder text, as long as the longest existing line, listed in phone 2's note.
+
+### Done
+Hadar checks on the artboard: the Nav bar on phone 1 sits on the same top line as the bottom button on phones 2 to 4; tag letters slightly apart; chart bars clearly different heights, month names under them; on phone 4 the black line moves with the slider; phone 2 has six month rows and scrolls behind its button; a tag tap moves the new tag to first place, lined up with Back. Out of scope: motion (gate B), the Freed up hatch, real copy.
