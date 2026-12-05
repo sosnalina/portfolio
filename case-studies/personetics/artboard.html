@@ -13,6 +13,11 @@
       /* Dev page: plain grey board, phones in one row that scrolls sideways. */
       body { margin: 0; background: var(--color-surface-Rusted); }
       .board { padding: var(--space-group-large); }
+      /* Flow phone left of the row, then a line, then the row (Stage 3, gate A). The row scrolls on its own. */
+      .board--flow { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: var(--space-group-xlarge); align-items: start; }
+      .board--flow #counter { grid-column: 1 / -1; }
+      .board__flow, .board__divider { margin-top: var(--space-group-small); } /* level with the row's phones (row padding) */
+      .board__divider { width: 1px; height: var(--board-phone-height); background: var(--color-text-muted); opacity: .6; } /* the library's divider */
       .board__row { display: flex; align-items: flex-start; gap: var(--space-group-xlarge); overflow-x: auto; padding: var(--space-group-small); }
       .board__column { flex: none; width: var(--board-phone-width); }
       .board__column h2 { margin-top: var(--space-group-large); }
@@ -31,8 +36,10 @@
     </style>
   </head>
   <body>
-    <div class="board">
+    <div class="board board--flow">
       <p id="counter"></p>
+      <div class="board__column board__flow" id="flow"></div>
+      <div class="board__divider"></div>
       <div class="board__row" id="row"></div>
     </div>
     <script type="module">
@@ -48,46 +55,54 @@
         4: function () { return manageYourSpending(state); },
       };
       var phones = {};
+      // Flow phone: one of the board's screens at a time, same state and actions (Stage 3, gate A).
+      var flow = { phone: null, screen: 1 };
       var toastTimer = null;
 
+      // keep: a re-render of the same screen keeps its scroll positions; a new screen starts at the top.
+      function renderInto(host, id, keep) {
+        var body = host.querySelector(".pui-page__body");
+        var tags = host.querySelector(".screen-tag-row");
+        var top = keep && body ? body.scrollTop : 0;
+        var left = keep && tags ? tags.scrollLeft : 0;
+        var old = host.querySelector(".pui-page");
+        var page = screens[id]();
+        if (old) host.replaceChild(page, old); else host.insertBefore(page, host.firstChild);
+        var nb = page.querySelector(".pui-page__body");
+        var nt = page.querySelector(".screen-tag-row");
+        if (nb) nb.scrollTop = top;
+        if (nt) nt.scrollLeft = left;
+      }
+
       function render(ids) {
-        ids.forEach(function (id) {
-          var host = phones[id];
-          // Keep the phone's scroll positions across a re-render.
-          var body = host.querySelector(".pui-page__body");
-          var tags = host.querySelector(".screen-tag-row");
-          var top = body ? body.scrollTop : 0;
-          var left = tags ? tags.scrollLeft : 0;
-          var old = host.querySelector(".pui-page");
-          var page = screens[id]();
-          if (old) host.replaceChild(page, old); else host.insertBefore(page, host.firstChild);
-          var nb = page.querySelector(".pui-page__body");
-          var nt = page.querySelector(".screen-tag-row");
-          if (nb) nb.scrollTop = top;
-          if (nt) nt.scrollLeft = left;
-        });
+        ids.forEach(function (id) { renderInto(phones[id], id, true); });
+        if (ids.indexOf(flow.screen) !== -1) renderInto(flow.phone, flow.screen, true);
       }
 
       function focus(id) {
         Object.keys(phones).forEach(function (k) { phones[k].classList.toggle("board__phone--focus", +k === id); });
         phones[id].scrollIntoView({ block: "nearest", inline: "nearest" });
+        if (flow.screen !== id) { flow.screen = id; renderInto(flow.phone, id, false); }
       }
 
       // Placeholder toast (Material 3 snackbar): one line inside the phone, above its bottom control, 4 s, instant.
       function toast(id, text) {
-        var host = phones[id];
-        var old = document.querySelector(".board__toast");
-        if (old) old.remove();
+        document.querySelectorAll(".board__toast").forEach(function (old) { old.remove(); });
         clearTimeout(toastTimer);
-        var t = document.createElement("div");
-        t.className = "board__toast text-item-title";
-        t.setAttribute("role", "status");
-        t.textContent = text;
-        var button = host.querySelector(".pui-button");
-        var hostRect = host.getBoundingClientRect();
-        t.style.bottom = "calc(" + (hostRect.bottom - button.getBoundingClientRect().top) + "px + var(--space-group-small))";
-        host.appendChild(t);
-        toastTimer = setTimeout(function () { t.remove(); }, state.data.toast.ms);
+        // The board phone, and the flow phone too when it is on the same screen.
+        var hosts = flow.screen === id ? [phones[id], flow.phone] : [phones[id]];
+        var shown = hosts.map(function (host) {
+          var t = document.createElement("div");
+          t.className = "board__toast text-item-title";
+          t.setAttribute("role", "status");
+          t.textContent = text;
+          var button = host.querySelector(".pui-button");
+          var hostRect = host.getBoundingClientRect();
+          t.style.bottom = "calc(" + (hostRect.bottom - button.getBoundingClientRect().top) + "px + var(--space-group-small))";
+          host.appendChild(t);
+          return t;
+        });
+        toastTimer = setTimeout(function () { shown.forEach(function (t) { t.remove(); }); }, state.data.toast.ms);
       }
 
       load().then(function () {
@@ -113,10 +128,18 @@
           col.append(phone, name, ul);
           row.appendChild(col);
         });
+        // Flow phone: same box as the board phones, a name below, no notes, not counted.
+        var flowCol = document.getElementById("flow");
+        flow.phone = document.createElement("div");
+        flow.phone.className = "board__phone";
+        var flowName = document.createElement("h2");
+        flowName.textContent = "Spending watch flow";
+        flowCol.append(flow.phone, flowName);
         document.getElementById("counter").textContent = board.counter.replace("{count}", count);
         connect({ render: render, focus: focus, toast: toast });
         render([1, 2, 3, 4]);
         attachSliderDrag(phones[4], state);
+        attachSliderDrag(flow.phone, state);
       });
     </script>
   </body>
