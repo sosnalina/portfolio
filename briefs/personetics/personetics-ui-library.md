@@ -215,3 +215,42 @@ Decision (Hadar, 4 Dec): the "highest" line currently sits on the tallest bar (T
 #### Fix round 4 (Hadar, 5 Dec)
 
 1. Notes go below the phones. Built: each column is name, note list, phone, so a longer note pushes its phone down and the phones start at different heights. Wanted: each column is phone, then name, then note list. The top edges of all four phones sit on one line. Change only the order in `artboard.html` (`col.append`) and any spacing needed so the name sits clear of the phone. Nothing inside the phones changes.
+
+## Stage 3, gate A — Flow phone (Hadar, 5 Dec)
+
+One more phone on the artboard that plays the Spending watch flow end to end (setting a budget), with the screens swapping inside it. It exists so screen-to-screen transitions can be built and judged later (gate C) before the section 06 shell. Tied to this flow only. No motion in this gate.
+
+### Sources
+| Element | Source |
+|---|---|
+| The screens, their content, state and navigation | Existing `screens/*.js` and `screens/state.js`, unchanged. Duplicate nothing, call the same functions |
+| Phone size, frame, toast, slider drag | Existing board phones in `artboard.html`: same `board__phone` box, same `toast()` mechanism, same `attachSliderDrag()` |
+| Placement, divider | Hadar, 5 Dec: left of the row, separated by a line |
+| Shared state, board follows | Claude's call, 5 Dec (below) |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or the existing screen files, they win. STOP and report. Do not redesign.
+
+### Layout
+- The flow phone sits left of the board row, outside it. Then a vertical line, then the row. Gaps on both sides of the line: `space-group-xlarge`.
+- Line: 1px, `color-text-muted` at 60% (the library's divider), full height of the phone.
+- The row keeps scrolling sideways on its own; the flow phone and the line stay where they are.
+- The flow phone's top edge sits on the same line as the board phones' top edges.
+- Below it, like the board columns: a name, "Spending watch flow". No note list. It does not add to the counter.
+
+### Behaviour
+- Change only `artboard.html`. `screens/*.js`, `state.js` and `ui-library/` are not edited. If the flow phone can't be built without editing them, STOP and report.
+- **One state.** The flow phone uses the same state and actions as the board. It shows one screen at a time, one of the board's screen ids 1–4, and starts on 1 (Spending watch).
+- The host connected to `state.js` serves both:
+  - `render(ids)`: re-render those board phones as now, and the flow phone too if its current screen is in `ids`. Keep its scroll positions the same way.
+  - `focus(id)`: as now on the board (outline + scroll the row), and the flow phone switches to screen `id`.
+  - `toast(id, text)`: shows in the flow phone when it is on screen `id`, and on the board phone as now.
+- So a tap in either place moves both: the flow phone swaps screens, and the board outlines and scrolls to the same screen.
+- The slider works inside the flow phone: call `attachSliderDrag()` on it too.
+- Taps with nowhere to go stay dead, as on the board.
+
+### Done
+Hadar walks the flow in the flow phone: dashboard → category (set or not set) → Manage your spending → Set at… (toast) or Cancel → Back. Every tap lands on the right screen, the board follows, and nothing on the board phones breaks. Out of scope: motion, the real toast, new screens, the Freed up hatch.
+
