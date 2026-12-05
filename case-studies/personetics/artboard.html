@@ -15,6 +15,7 @@
       .board { padding: var(--space-group-large); }
       .board__row { display: flex; align-items: flex-start; gap: var(--space-group-xlarge); overflow-x: auto; padding: var(--space-group-small); }
       .board__column { flex: none; width: var(--board-phone-width); }
+      .board__column h2 { margin-top: var(--space-group-large); }
       .board__phone { position: relative; width: var(--board-phone-width); height: var(--board-phone-height); border-radius: var(--radius-screen); }
       .board__phone--focus { outline: 2px solid var(--color-text-primary-black); }
       /* No visible scrollbars inside the phones (Fix round 1, B); scrolling still works. */
@@ -109,7 +110,7 @@
           var phone = document.createElement("div");
           phone.className = "board__phone";
           phones[id] = phone;
-          col.append(name, ul, phone);
+          col.append(phone, name, ul);
           row.appendChild(col);
         });
         document.getElementById("counter").textContent = board.counter.replace("{count}", count);
