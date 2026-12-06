@@ -294,3 +294,44 @@ Pass `amount` to its `SpendingChart`: the slider's current amount, the same valu
 
 ### Done
 Hadar checks on the artboard: the Nav bar on phone 1 sits on the same top line as the bottom button on phones 2 to 4; tag letters slightly apart; chart bars clearly different heights, month names under them; on phone 4 the black line moves with the slider; phone 2 has six month rows and scrolls behind its button; a tag tap moves the new tag to first place, lined up with Back. Out of scope: motion (gate B), the Freed up hatch, real copy.
+
+## Stage 2, fix round 6 (Hadar, 6 Dec)
+
+Builds on fix round 5, which is built and not committed yet. Both are QA'd and committed together.
+
+### Sources
+| Element | Source |
+|---|---|
+| No Category tags on the Category page and Manage your spending; titles; buttons; chart 220 tall | Library README "Screens and flows" and SpendingChart README, artifact version `1796547876-2f95` (Hadar, 6 Dec). Mirrored in the Story 1 content doc. Figma `5236h2a4WjPQrrlsatu4Oc` matches |
+| Chart top padding 16 | Library `bundle.js` / `bundle.css`, same version. Arrives with the copy |
+| Handoff copy | `~/Developer/personetics-ui-handoff/update-2026-12-06/` (6 files, `MANIFEST.sha256`, `library-manifest-2f95.txt`) |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not redesign.
+
+### 1. Library update (copy only; never edit library files by hand)
+Same four steps as fix round 5, step 1, with the folder `update-2026-12-06`: 6 OK before the copy, 6 OK after, then `library-manifest-2f95.txt` from `case-studies/personetics/ui-library/`: expect 102 OK.
+
+### 2. No tag row
+- Category page (both states) and Manage your spending: no tag row. Remove it from both screens.
+- Remove `tagRow`, `alignSelected` and anything only they use (e.g. a category-switch action, the `.screen-tag-row` rules and scroll-keeping in `artboard.html`). No dead code. Report what you removed.
+- Notes: remove every "Tag row" and "Locked tags" line from the phone notes. Pre-flight answers 1 and 2 no longer apply.
+
+### 3. Titles and buttons (`data.json`)
+| Slot | Text |
+|---|---|
+| Category page title (both states) | `{category} spending`, e.g. "Transportation spending" |
+| Manage your spending title | `{category} spending` (with cancel, as now) |
+| Category page button, not set (Filled) | Set up spending watch |
+| Category page button, set (Outline) | Edit spending watch |
+| Manage your spending button | `Set at {amount}/month` (was `/Monthly`) |
+
+The category name is the category as written in the tags today (Transportation, Groceries, Dining). Use the existing `fill()`.
+
+### 4. Chart height
+Category page (both states) and Manage your spending: `SpendingChart` with `height: 220` (month names included). The 16 top padding comes from the library.
+
+### Done
+Hadar checks on the artboard and the flow phone: no tags on phones 2 to 4; titles "[Category] spending"; buttons "Set up spending watch" / "Edit spending watch" / "Set at $…/month"; the chart clearly taller, with room above the tallest bar or line; the flow still walks end to end. Out of scope: motion (gate B), the Freed up hatch, real copy.
