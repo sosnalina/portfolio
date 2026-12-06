@@ -389,7 +389,7 @@ Nothing in the screens or `artboard.html` changes. Measure again as in fix round
 ### Done
 Hadar scrolls phones 1, 2 and 3 (and the flow phone on those screens) to the end, and the last row is fully visible above the bottom control.
 
-## Stage 2, fix round 9 (Hadar, 6 Dec)
+## Stage 2, fix round 9 (Hadar, 6 Dec) — DONE 8c4f16f
 
 Spending chart colour logic: one meaning per colour on every budget screen. Red = Avg. highest spend, blue (accent) = Avg. lowest spend. "Avg. normal spend" is renamed "Avg. lowest spend". The customer's budget is her normal and sits between the two lines.
 
@@ -441,7 +441,7 @@ Every `SpendingChart` call drops `budget` and passes `lowest: c.lowest` (never `
 ### Done
 Hadar checks on the artboard and the flow phone: phone 3 shows the red and blue dotted lines on white halos, semi-black hatch on the months under the budget, no budget line, and three data blocks (red · blue · black "Freed since watching"); phone 2 and Manage (from a not-set category) show two blocks, "Avg. lowest spend" in blue; Manage opened with "Edit spending watch" shows three blocks and no hatch; the blue line sits below the usual; Manage on a not-set category opens with the slider halfway between the red and blue lines (Transportation $610). Out of scope: motion (gate B), real data and copy.
 
-## Stage 2, fix round 10 (Hadar, 6 Dec)
+## Stage 2, fix round 10 (Hadar, 6 Dec) — DONE 8c4f16f
 
 Builds on fix round 9 (built, not committed). Both are QA'd and committed together.
 
