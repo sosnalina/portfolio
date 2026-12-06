@@ -363,3 +363,28 @@ For phones 1, 2 and 3 on the board and for the flow phone on the same screens, r
 
 ### Done
 Hadar taps anywhere on a not-watched row on phone 1 (and in the flow phone) and lands on the Category page, not set, on that category. The scroll report is read before any scroll fix is specced.
+
+## Stage 2, fix round 8 (Hadar, 6 Dec)
+
+Builds on fix rounds 5 to 7 (built, not committed).
+
+### Sources
+| Element | Source |
+|---|---|
+| Scroll cause | Fix round 7, step 3 report: `.pui-page__content` (`flex: 1 1 auto; min-height: 0`) shrinks to what the body leaves, the stack overflows it, and the body's scroll area misses the overflow and the bottom clearance |
+| Fix | Library `bundle.css` and Page README, artifact version `1796549756-3207`: on `floating` and `nav` pages, `.pui-page__content` is `flex: none` |
+| Handoff copy | `~/Developer/personetics-ui-handoff/update-2026-12-06c/` (2 files, `MANIFEST.sha256`, `library-manifest-3207.txt`) |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not redesign.
+
+### 1. Library update (copy only)
+In `update-2026-12-06c/`: `shasum -a 256 -c MANIFEST.sha256` → 2 OK, else STOP. Copy the 2 files unchanged to the same paths under `case-studies/personetics/ui-library/`. From `ui-library/`: the same manifest → 2 OK, then `library-manifest-3207.txt` → 102 OK.
+
+### 2. Check, no other change
+Nothing in the screens or `artboard.html` changes. Measure again as in fix round 7, step 3, for phones 1 to 3 and the flow phone: `clientHeight`, `scrollHeight`. Expected: `scrollHeight` > `clientHeight` on phones 1, 2 and 3, and at the end of the scroll the last row sits fully above the Nav (phone 1) or the floating button (phones 2 and 3). Manage your spending (phone 4, bottom button, doesn't scroll) is unchanged. If any of this fails, STOP and report; do not fix in the screen layer.
+
+### Done
+Hadar scrolls phones 1, 2 and 3 (and the flow phone on those screens) to the end, and the last row is fully visible above the bottom control.
