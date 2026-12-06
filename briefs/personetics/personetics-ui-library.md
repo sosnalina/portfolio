@@ -255,7 +255,7 @@ One more phone on the artboard that plays the Spending watch flow end to end (se
 Hadar walks the flow in the flow phone: dashboard → category (set or not set) → Manage your spending → Set at… (toast) or Cancel → Back. Every tap lands on the right screen, the board follows, and nothing on the board phones breaks. Out of scope: motion, the real toast, new screens, the Freed up hatch.
 
 
-## Stage 2, fix round 5 (Hadar, 5 Dec)
+## Stage 2, fix round 5 (Hadar, 5 Dec) — DONE 11578ec
 
 ### Sources
 | Element | Source |
@@ -295,7 +295,7 @@ Pass `amount` to its `SpendingChart`: the slider's current amount, the same valu
 ### Done
 Hadar checks on the artboard: the Nav bar on phone 1 sits on the same top line as the bottom button on phones 2 to 4; tag letters slightly apart; chart bars clearly different heights, month names under them; on phone 4 the black line moves with the slider; phone 2 has six month rows and scrolls behind its button; a tag tap moves the new tag to first place, lined up with Back. Out of scope: motion (gate B), the Freed up hatch, real copy.
 
-## Stage 2, fix round 6 (Hadar, 6 Dec)
+## Stage 2, fix round 6 (Hadar, 6 Dec) — DONE 11578ec
 
 Builds on fix round 5, which is built and not committed yet. Both are QA'd and committed together.
 
@@ -336,7 +336,7 @@ Category page (both states) and Manage your spending: `SpendingChart` with `heig
 ### Done
 Hadar checks on the artboard and the flow phone: no tags on phones 2 to 4; titles "[Category] spending"; buttons "Set up spending watch" / "Edit spending watch" / "Set at $…/month"; the chart clearly taller, with room above the tallest bar or line; the flow still walks end to end. Out of scope: motion (gate B), the Freed up hatch, real copy.
 
-## Stage 2, fix round 7 (Hadar, 6 Dec)
+## Stage 2, fix round 7 (Hadar, 6 Dec) — DONE 11578ec
 
 Builds on fix rounds 5 and 6 (built, not committed).
 
@@ -364,7 +364,7 @@ For phones 1, 2 and 3 on the board and for the flow phone on the same screens, r
 ### Done
 Hadar taps anywhere on a not-watched row on phone 1 (and in the flow phone) and lands on the Category page, not set, on that category. The scroll report is read before any scroll fix is specced.
 
-## Stage 2, fix round 8 (Hadar, 6 Dec)
+## Stage 2, fix round 8 (Hadar, 6 Dec) — DONE 11578ec
 
 Builds on fix rounds 5 to 7 (built, not committed).
 
@@ -388,3 +388,55 @@ Nothing in the screens or `artboard.html` changes. Measure again as in fix round
 
 ### Done
 Hadar scrolls phones 1, 2 and 3 (and the flow phone on those screens) to the end, and the last row is fully visible above the bottom control.
+
+## Stage 2, fix round 9 (Hadar, 6 Dec)
+
+Spending chart colour logic: one meaning per colour on every budget screen. Red = Avg. highest spend, blue (accent) = Avg. lowest spend. "Avg. normal spend" is renamed "Avg. lowest spend". The customer's budget is her normal and sits between the two lines.
+
+### Sources
+| Element | Source |
+|---|---|
+| Lines (100%, white halo), Freed up hatch (semi-black, 1.5), `normal` → `lowest`, Set state = both lines + Freed up up to the budget (no Planned line, no `budget` prop), Data block `amountColor: "black"` | Library artifact version `1796552232-32a4`: `bundle.js`, `bundle.css`, `index.d.ts`, SpendingChart, ChartMonth and DataBlock READMEs, main README, `tokens.json` (usage notes only), `design-system.json`. Figma `5236h2a4WjPQrrlsatu4Oc` matches (Category page – set 409:19750; viewing copy 581:4056) |
+| Which marks and data blocks each screen shows | Library SpendingChart README, table "Which marks each screen shows" (Hadar, 6 Dec) |
+| Handoff copy | `~/Developer/personetics-ui-handoff/update-2026-12-06d/` (10 files, `MANIFEST.sha256`, `library-manifest-32a4.txt`) |
+| Avg. lowest spend values | Placeholder (Claude, 6 Dec): each category's lowest chart month. Transportation 540, Groceries 684, Dining 270. Listed in the notes |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not redesign.
+
+### 1. Library update (copy only; never edit library files by hand)
+In `update-2026-12-06d/`: `shasum -a 256 -c MANIFEST.sha256` → 10 OK, else STOP. Copy the 10 files unchanged to the same paths under `case-studies/personetics/ui-library/`. From `ui-library/`: the same manifest → 10 OK, then `library-manifest-32a4.txt` → 102 OK.
+
+The halo, line opacity and hatch colour arrive with the copy. Nothing to build for them.
+
+### 2. Data (`data.json`)
+- Each category gets `"lowest"`: Transportation 540, Groceries 684, Dining 270. `normal` stays, used only for the dashboard row meta ("Normally around …").
+- Labels:
+
+| Key | Value |
+|---|---|
+| `categoryPage.blocksNotSet` | `["Avg. highest spend", "Avg. lowest spend"]` |
+| `categoryPage.blocksSet` | `["Avg. highest spend", "Avg. lowest spend", "Freed since watching"]` |
+| `manage.blocksNew` | `["Avg. highest spend", "Avg. lowest spend"]` |
+| `manage.blocksEdit` | `["Avg. highest spend", "Avg. lowest spend", "Freed since watching"]` |
+
+- Notes: add "Avg. lowest spend values (placeholder: the category's lowest month)" to the notes of phones 2, 3 and 4. The counter follows.
+
+### 3. Screens
+Every `SpendingChart` call drops `budget` and passes `lowest: c.lowest` (never `normal`). Blocks with `icon: false`, as now.
+
+| Screen | Chart | Data blocks, left to right |
+|---|---|---|
+| Category page, not set (phone 2) | `highest`, `lowest` | Avg. highest spend (`red`) · Avg. lowest spend (accent) |
+| Category page, set (phone 3) | `highest`, `lowest`, `planned: c.planned` (turns on Freed up; no line for it) | Avg. highest spend (`red`) · Avg. lowest spend (accent) · Freed since watching (`amountColor: "black"`, value `c.freedUp`) |
+| Manage your spending, category not watched (first time) | `highest`, `lowest`, `amount` (slider) | `blocksNew`: same two as phone 2 |
+| Manage your spending, category watched (editing) | `highest`, `lowest`, `amount`; **no `planned`** (no Freed up while the slider moves) | `blocksEdit`: same three as phone 3 |
+
+- Manage picks first time / editing by `c.watched` (it changes only on "Set at…", as now).
+- **Slider usual = halfway between Avg. highest and Avg. lowest** (Hadar, 6 Dec), rounded to the slider step ($10): Transportation 610, Groceries 770, Dining 310. Compute it in `state.js` from `highest` and `lowest`; don't store it. It replaces `normal` everywhere on Manage your spending: the start for a not-watched category (a watched one still starts at its saved amount), the range ($0 to 2 × usual), the Off threshold (below a quarter of usual) and the above / normal feedback. Replaces fix round 1's "Usual = Avg. normal spend" and pre-flight answer 15's "its usual".
+- Update the header comments in `category-page.js` and `manage-your-spending.js` to match. Remove nothing else.
+
+### Done
+Hadar checks on the artboard and the flow phone: phone 3 shows the red and blue dotted lines on white halos, semi-black hatch on the months under the budget, no budget line, and three data blocks (red · blue · black "Freed since watching"); phone 2 and Manage (from a not-set category) show two blocks, "Avg. lowest spend" in blue; Manage opened with "Edit spending watch" shows three blocks and no hatch; the blue line sits below the usual; Manage on a not-set category opens with the slider halfway between the red and blue lines (Transportation $610). Out of scope: motion (gate B), real data and copy.
