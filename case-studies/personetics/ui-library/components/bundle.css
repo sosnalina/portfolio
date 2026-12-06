@@ -401,6 +401,7 @@ img.pui-data-block__icon{background:none}
   --spending-chart-line: 3px;      /* component constants, from Figma (Spending chart 442:2805) */
   --spending-chart-dot-gap: 8.89px; /* dash 1 · gap 8, round caps: a dotted line */
   position:relative; display:flex; align-items:flex-end; gap:var(--space-group-small); overflow:hidden;
+  box-sizing:border-box; padding-top:var(--space-group-small); /* room above the tallest bar or line (Hadar, 6 Dec) */
 }
 .pui-spending-chart__line{
   position:absolute; left:0; right:0; height:var(--spending-chart-line); transform:translateY(50%); opacity:.8;
@@ -408,6 +409,11 @@ img.pui-data-block__icon{background:none}
 }
 .pui-spending-chart__line--alert{--line-colour: var(--red)}
 .pui-spending-chart__line--normal{--line-colour: var(--color-accent)}
+/* The slider's amount on Manage your spending (Hadar, 5 Dec): solid, 2 thick, primary black, full strength */
+.pui-spending-chart__line--amount{
+  --spending-chart-amount-line: 2px;
+  height:var(--spending-chart-amount-line); opacity:1; background:var(--color-text-primary-black);
+}
 
 /* Tracker insight box (Dashboard) */
 .pui-tracker-insight-box{
@@ -581,7 +587,7 @@ img.pui-data-block__icon{background:none}
   --page-width: 428px;  /* the phone screen, from Figma (Page 523:3719) */
   --page-height: 926px;
   --page-floating-clearance: 122px; /* Button / Floating's height: content can scroll clear of it */
-  --page-nav-clearance: 86px;       /* Nav's height */
+  --page-nav-clearance: calc(86px + var(--space-group-large) - var(--space-group-small)); /* Nav's height + its lift */
   position:relative; flex:none; display:flex; flex-direction:column; box-sizing:border-box; overflow:hidden;
   width:var(--page-width); height:var(--page-height); border-radius:var(--radius-screen);
   background:var(--color-surface-item); font-family:var(--font-sans);
@@ -596,7 +602,18 @@ img.pui-data-block__icon{background:none}
 .pui-page--floating .pui-page__body, .pui-page--nav .pui-page__body{overflow-y:auto}
 .pui-page--floating .pui-page__body{padding-bottom:calc(var(--page-floating-clearance) + var(--space-group-large))}
 .pui-page--nav .pui-page__body{padding-bottom:calc(var(--page-nav-clearance) + var(--space-group-large))}
+/* Pages that scroll: the content keeps its natural height, so the body's scroll area covers it and the bottom
+   clearance (Hadar, 6 Dec: a shrinking content box hid the overflow from the scroll container) */
+.pui-page--floating .pui-page__content, .pui-page--nav .pui-page__content{flex:none}
 .pui-page__floating, .pui-page__nav{position:absolute; left:0; bottom:0}
+/* The Nav's bar sits exactly where a bottom button sits (Hadar, 5 Dec): its art has the bar at the top and 16
+   (space-group-small) of fade below, so it is lifted by the difference to the page's bottom padding; a white strip
+   continues the fade under it */
+.pui-page__nav{
+  --page-nav-lift: calc(var(--space-group-large) - var(--space-group-small));
+  box-sizing:content-box; padding-bottom:var(--page-nav-lift);
+  background:linear-gradient(to top, var(--color-surface-item) var(--page-nav-lift), transparent var(--page-nav-lift));
+}
 
 /* Intro slide (Dashboard) */
 .pui-intro-slide__content{flex:1 1 auto; display:flex; flex-direction:column; gap:var(--space-group-xlarge); padding-bottom:var(--space-group-small)}

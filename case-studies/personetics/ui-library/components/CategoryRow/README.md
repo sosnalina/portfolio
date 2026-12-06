@@ -19,4 +19,4 @@ Spacing: padding `space-group-large`; icon → text `space-group-large`; Watched
 - Figma: `Category row` 436:2547 (State).
 
 ## Behaviour
-- Both states respond to a tap: the whole Watched row; the + on a Not watched row. Where they lead: README, Screens and flows.
+- Both states respond to a tap on the whole row (Hadar, 6 Dec; was: only the + on a Not watched row). On a Not watched row the + stays as the visible cue; a tap anywhere on the row, the + included, acts once. Where they lead: README, Screens and flows.

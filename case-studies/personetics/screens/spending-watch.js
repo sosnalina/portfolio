@@ -13,7 +13,7 @@ export function spendingWatch(state) {
     var c = state.cats[cat];
     if (!c.watched) {
       return { state: "notWatched", category: cat, meta: fill(d.metaNotWatched, { normal: money(c.normal) }),
-        onAdd: function () { actions.openCategory(cat); } };
+        onClick: function () { actions.openCategory(cat); } };
     }
     var left = c.planned - c.spent;
     return {

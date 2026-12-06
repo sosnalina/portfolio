@@ -1,6 +1,5 @@
 {
   "currency": "$",
-  "tagOrder": ["Transportation", "Groceries", "Dining"],
   "dashboardOrder": ["Groceries", "Dining", "Transportation"],
   "months": ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
   "categories": {
@@ -34,15 +33,18 @@
     "weeksPerMonth": 4
   },
   "categoryPage": {
-    "title": "Spending watch",
+    "title": "{category} spending",
+    "chartHeight": 220,
     "blocksNotSet": ["Avg. highest spend", "Avg. normal spend"],
     "blocksSet": ["Planned spend", "Avg. freed up"],
     "monthRowsTitle": "Your past months",
     "monthRows": [
-      { "merchant": "September", "account": "20% above your average", "amount": 567 },
-      { "merchant": "August", "account": "Over your usual early on", "amount": 1 },
-      { "merchant": "July", "account": "Right at your usual", "amount": 1 },
-      { "merchant": "June", "account": "Under your usual", "amount": 1 }
+      { "month": "November", "line": "Placeholder month line 1" },
+      { "month": "October", "line": "Placeholder month line 2" },
+      { "month": "September", "line": "20% above your average" },
+      { "month": "August", "line": "Over your usual early on" },
+      { "month": "July", "line": "Right at your usual" },
+      { "month": "June", "line": "Under your usual" }
     ],
     "transactionsTitle": "Recent charges:",
     "transactions": [
@@ -51,11 +53,12 @@
       { "merchant": "Netflix", "account": "Visa gold ****1234", "amount": 1 },
       { "merchant": "Netflix", "account": "Visa gold ****1234", "amount": 1 }
     ],
-    "buttonNotSet": "Set {category} watch",
-    "buttonSet": "Update {category}"
+    "buttonNotSet": "Set up spending watch",
+    "buttonSet": "Edit spending watch"
   },
   "manage": {
-    "title": "Manage your spending",
+    "title": "{category} spending",
+    "chartHeight": 220,
     "blocksNew": ["Avg. highest spend", "Avg. normal spend"],
     "blocksEdit": ["Planned spend", "Avg. normal spend"],
     "rangeTimesUsual": 2,
@@ -67,7 +70,7 @@
       "off": { "title": "Too tight to hold", "body": "Placeholder feedback for an amount below a quarter of your usual" }
     },
     "notifyLabel": "Notify when something is off track",
-    "button": "Set at {amount}/Monthly"
+    "button": "Set at {amount}/month"
   },
   "toast": { "text": "{category} watch set", "ms": 4000 },
   "board": {
@@ -85,8 +88,7 @@
         "name": "Category page (not set)",
         "notes": [
           "All amounts and chart values",
-          "The month rows",
-          "Tag row: plain flex row, scrolls sideways (done outside the library)",
+          "The month rows; November and October lines are placeholder text",
           "Transaction rows: logo removed (done outside the library)"
         ]
       },
@@ -95,7 +97,6 @@
         "notes": [
           "All amounts and chart values",
           "The transaction rows",
-          "Tag row: plain flex row, scrolls sideways (done outside the library)",
           "Transaction rows: logo removed (done outside the library)",
           "Toast: placeholder design and text"
         ]
@@ -107,9 +108,7 @@
           "Slider range, step and Off threshold",
           "Off feedback copy",
           "\"Fits your normal\" body",
-          "Copy for amounts above usual not written",
-          "Tag row: plain flex row, scrolls sideways (done outside the library)",
-          "Locked tags: 50% opacity, no pointer events (done outside the library)"
+          "Copy for amounts above usual not written"
         ]
       }
     ]

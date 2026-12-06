@@ -24,8 +24,8 @@
       .board__phone { position: relative; width: var(--board-phone-width); height: var(--board-phone-height); border-radius: var(--radius-screen); }
       .board__phone--focus { outline: 2px solid var(--color-text-primary-black); }
       /* No visible scrollbars inside the phones (Fix round 1, B); scrolling still works. */
-      .board__phone .pui-page__body, .board__phone .screen-tag-row { scrollbar-width: none; }
-      .board__phone .pui-page__body::-webkit-scrollbar, .board__phone .screen-tag-row::-webkit-scrollbar { display: none; }
+      .board__phone .pui-page__body { scrollbar-width: none; }
+      .board__phone .pui-page__body::-webkit-scrollbar { display: none; }
       .board__toast {
         position: absolute; left: var(--space-group-small); right: var(--space-group-small); box-sizing: border-box;
         padding: var(--space-group-small); border-radius: var(--radius-item-large);
@@ -62,16 +62,12 @@
       // keep: a re-render of the same screen keeps its scroll positions; a new screen starts at the top.
       function renderInto(host, id, keep) {
         var body = host.querySelector(".pui-page__body");
-        var tags = host.querySelector(".screen-tag-row");
         var top = keep && body ? body.scrollTop : 0;
-        var left = keep && tags ? tags.scrollLeft : 0;
         var old = host.querySelector(".pui-page");
         var page = screens[id]();
         if (old) host.replaceChild(page, old); else host.insertBefore(page, host.firstChild);
         var nb = page.querySelector(".pui-page__body");
-        var nt = page.querySelector(".screen-tag-row");
         if (nb) nb.scrollTop = top;
-        if (nt) nt.scrollLeft = left;
       }
 
       function render(ids) {

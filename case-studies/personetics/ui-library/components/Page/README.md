@@ -21,6 +21,7 @@ The page is one vertical stack: every part, header and content groups alike, `sp
 | `nav` | a scrolling dashboard (Spending watch) | Nav over the bottom; content scrolls behind it |
 
 - Nav and the floating button never appear together (Hadar, 2 Dec).
+- On `floating` and `nav` pages the content keeps its natural height, so the whole content and the bottom clearance scroll (6 Dec; a shrinking content box had stopped the dashboard and the Category page, set, from scrolling).
 - Behaviour: the Nav hides on scroll down and comes back on scroll up (Nav README). Not built yet: its pause, easing and duration are open motion values. Page builds the still state; the keyboard is static.
 - Templates built on it: Intro slide, Setup step.
 - Figma: `Page` 523:3719 (Bottom). Content is the frame to convert to a Slot.

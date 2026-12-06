@@ -1,7 +1,7 @@
 // Screens 2 and 3: Category page, one page with two states. The state follows the selected category.
-// Not set: Spending chart and Data blocks in their new-budget set-up, month-summary rows, button Filled.
+// Not set: Spending chart and Data blocks in their new-budget set-up, one month-summary row per chart month, button Filled.
 // Set: category-page set-up (Planned only), transactions, button Outline.
-import { fill, money, stack, tagRow, dropLogos, chartMonths, actions } from "./state.js";
+import { fill, money, stack, dropLogos, chartMonths, actions } from "./state.js";
 
 export function categoryPage(state, phone) {
   var UI = window.PersoneticsUI;
@@ -11,8 +11,8 @@ export function categoryPage(state, phone) {
   var set = c.watched;
 
   var chart = set
-    ? UI.SpendingChart({ budget: "set", planned: c.planned, months: chartMonths(cat) })
-    : UI.SpendingChart({ budget: "notSet", highest: c.highest, normal: c.normal, months: chartMonths(cat) });
+    ? UI.SpendingChart({ budget: "set", height: d.chartHeight, planned: c.planned, months: chartMonths(cat) })
+    : UI.SpendingChart({ budget: "notSet", height: d.chartHeight, highest: c.highest, normal: c.normal, months: chartMonths(cat) });
   var blocks = UI.DataBlocks({
     icon: false,
     blocks: set
@@ -23,13 +23,17 @@ export function categoryPage(state, phone) {
   // its title, so the rows go in a plain stack with the table's row gap.
   var table = document.createElement("div");
   table.style.cssText = "display:flex; flex-direction:column; gap:var(--space-group-small)";
-  (set ? d.transactions : d.monthRows).forEach(function (r) {
+  // Not set (Fix round 5): one row per chart month, newest first, the amount the month's bar shows.
+  var rows = set ? d.transactions : d.monthRows.map(function (r) {
+    return { merchant: r.month, account: r.line, amount: c.months[state.data.months.indexOf(r.month.slice(0, 3))] };
+  });
+  rows.forEach(function (r) {
     table.appendChild(UI.TransactionRow({ showDate: false, merchant: r.merchant, account: r.account, amount: money(r.amount, true) }));
   });
   dropLogos(table);
 
   return UI.Page({
-    title: d.title,
+    title: fill(d.title, { category: cat }),
     onBack: actions.back,
     bottom: "floating",
     button: {
@@ -38,7 +42,6 @@ export function categoryPage(state, phone) {
       onClick: function () { actions.openManage(cat, phone); },
     },
     content: stack([
-      tagRow(cat, { onPick: function (next) { actions.switchCategory(phone, next); } }),
       chart,
       blocks,
       table,

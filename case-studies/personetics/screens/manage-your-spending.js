@@ -1,7 +1,7 @@
-// Screen 4: Manage your spending, the edit mode of a category. Page (bottom: button) · Category tags (Locked) ·
+// Screen 4: Manage your spending, the edit mode of a category. Page (bottom: button) ·
 // Spending chart · Data blocks · Budget setup card · Button. Chart and blocks are always the "Not set" variant
-// (Highest + Normal), watched or not (Fix round 1, A): the slider amount is never an input to them.
-import { fill, money, stack, tagRow, chartMonths, sliderMax, actions } from "./state.js";
+// (Highest + Normal), watched or not (Fix round 1, A). The chart gets the slider amount for its black line only (Fix round 5).
+import { fill, money, stack, chartMonths, sliderMax, actions } from "./state.js";
 
 export function manageYourSpending(state) {
   var UI = window.PersoneticsUI;
@@ -10,7 +10,7 @@ export function manageYourSpending(state) {
   var cat = m.category;
   var c = state.cats[cat];
 
-  var chart = UI.SpendingChart({ budget: "notSet", highest: c.highest, normal: c.normal, months: chartMonths(cat) });
+  var chart = UI.SpendingChart({ budget: "notSet", height: d.chartHeight, highest: c.highest, normal: c.normal, months: chartMonths(cat), amount: m.amount });
   var blocks = UI.DataBlocks({
     icon: false,
     blocks: [{ amount: money(c.highest, true), label: d.blocksNew[0], amountColor: "red" }, { amount: money(c.normal, true), label: d.blocksNew[1] }],
@@ -34,13 +34,13 @@ export function manageYourSpending(state) {
   cardBox.appendChild(card);
 
   return UI.Page({
-    title: d.title,
+    title: fill(d.title, { category: cat }),
     back: false,
     cancel: true,
     onCancel: actions.cancelManage,
     bottom: "button",
     button: { label: fill(d.button, { amount: money(m.amount) }), onClick: actions.save },
-    content: stack([tagRow(cat, { locked: true }), chart, blocks, cardBox], true),
+    content: stack([chart, blocks, cardBox], true),
   });
 }
 

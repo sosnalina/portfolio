@@ -65,29 +65,6 @@ export function stack(children, fill) {
   return s;
 }
 
-// Tag row (pre-flight answer 2): a plain flex row, space-group-small apart, scrolls sideways.
-// Edge to edge of the screen (Fix round 1, C): pulled out over the page's side padding, which it puts back inside,
-// so the first and last tags sit at the page inset and scrolled tags are cut by the screen's edge.
-// Locked (answer 1): every tag but the selected one at 50% opacity and no pointer events.
-export function tagRow(selected, opts) {
-  var UI = window.PersoneticsUI;
-  var row = document.createElement("div");
-  row.className = "screen-tag-row";
-  row.style.cssText = "display:flex; gap:var(--space-group-small); overflow-x:auto; flex:none; " +
-    "margin:0 calc(-1 * var(--space-group-large)); padding:0 var(--space-group-large)";
-  state.data.tagOrder.forEach(function (cat) {
-    var tag = UI.CategoryTag({
-      category: cat,
-      budget: state.cats[cat].watched ? "set" : "notSet",
-      selected: cat === selected,
-      onClick: opts.locked || cat === selected ? null : function () { opts.onPick(cat); },
-    });
-    if (opts.locked && cat !== selected) { tag.style.opacity = "0.5"; tag.style.pointerEvents = "none"; }
-    row.appendChild(tag);
-  });
-  return row;
-}
-
 // Removes the logo element TransactionRow returns (pre-flight answer 4: no logo-off prop yet).
 export function dropLogos(table) {
   table.querySelectorAll(".pui-transaction-row__logo").forEach(function (l) { l.remove(); });
@@ -113,10 +90,6 @@ export var actions = {
     state.view[phone] = category;
     host.render([phone]);
     host.focus(phone);
-  },
-  switchCategory: function (phone, category) {
-    state.view[phone] = category;
-    host.render([phone]);
   },
   back: function () { host.focus(1); },
   openManage: function (category, origin) {

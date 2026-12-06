@@ -527,16 +527,36 @@
   // budget "notSet": Highest line (red) and Normal line (accent). budget "set": Planned line (red); months under it show
   // Freed up. Values are in money; the chart scales them to its own height (default 108, as in Figma). `lines: false`
   // hides the lines (e.g. Budget setup). Height-flexible: bars stay on the baseline, lines keep their value.
+  // Scale (Hadar, 5 Dec): the baseline is not 0 but a round number below the lowest value, so month-to-month
+  // differences show. amount: the slider's amount on Manage your spending, a solid black line that follows it.
+  function niceStep(v) { var p10 = Math.pow(10, Math.floor(Math.log10(v))); return p10 / 2; }
   function SpendingChart(props) {
     var p = props || {};
     var set = p.budget === "set";
     var months = (p.months || []).slice(0, 6);
     var height = p.height || 108;
     var LABEL = 22; // month label (16) + bar → month (space-item-large, 6)
-    var slotH = height - LABEL;
+    var TOP = 16;   // space-group-small above the tallest bar or line (Hadar, 6 Dec); the CSS pads the same
+    var slotH = height - LABEL - TOP;
     var refs = set ? [p.planned, p.normal] : [p.highest, p.normal];
-    var max = p.max || Math.max.apply(null, months.map(function (m) { return m.value || 0; }).concat(refs.filter(function (v) { return v != null; })));
-    var px = function (v) { return max ? Math.round((v / max) * slotH * 100) / 100 : 0; };
+    var values = months.map(function (m) { return m.value || 0; }).concat(refs.filter(function (v) { return v != null; }));
+    var max = p.max != null ? p.max : Math.max.apply(null, values);
+    var low = Math.min.apply(null, values);
+    // Baseline: the largest round number (a multiple of half the top value's order of magnitude, e.g. 50 for 520)
+    // at or below the lowest value minus half the spread; always below the lowest value, never below 0.
+    var base = p.min;
+    if (base == null) {
+      var step = max > 0 ? niceStep(max) : 1;
+      base = Math.floor((low - (max - low) / 2) / step) * step;
+      if (base >= low) base -= step;
+      base = Math.max(0, base);
+    }
+    var span = max - base;
+    var px = function (v) {
+      if (!span) return 0;
+      var h = ((v - base) / span) * slotH;
+      return Math.round(Math.max(0, Math.min(slotH, h)) * 100) / 100;
+    };
     var chart = el("div", "pui-spending-chart");
     chart.style.height = height + "px";
     chart.setAttribute("role", "img");
@@ -555,6 +575,8 @@
       // Set: the planned line; editing a budget also passes normal, so the gap between plan and usual shows (Hadar, 2 Dec).
       if (set) { line(p.planned, "pui-spending-chart__line--alert"); line(p.normal, "pui-spending-chart__line--normal"); }
       else { line(p.highest, "pui-spending-chart__line--alert"); line(p.normal, "pui-spending-chart__line--normal"); }
+      // The slider's amount, drawn last so it paints over the dotted lines; outside the scale it stops at the edge.
+      line(p.amount, "pui-spending-chart__line--amount");
     }
     return chart;
   }

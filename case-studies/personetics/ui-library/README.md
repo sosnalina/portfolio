@@ -71,7 +71,7 @@ Dashboard styles are for one component each, so they are named `text-dashboard-�
 | `text-dashboard-calendar-legend` | text/dashboard/calendar-legend | 10 Regular, 12px | Look ahead calendar (legend) |
 | `text-dashboard-balance-value` | text/dashboard/balance-value | 14 SemiBold, Auto | Balance monitor (amount after a label) |
 | `text-dashboard-chart-pill` | text/dashboard/chart-pill | 11 Medium, Auto | Dashboard charts (Today pill) |
-| `text-dashboard-category-tag` | text/dashboard/category-tag | 18 SemiBold, 120% | Category tag (label) — added 30 Nov |
+| `text-dashboard-category-tag` | text/dashboard/category-tag | 18 Medium, 120%, letter spacing 0.4px | Category tag (label) — added 30 Nov; 0.4px since 5 Dec |
 
 Letter spacing (+1%, +6%) is extra space between letters as a share of the font size.
 
@@ -163,16 +163,16 @@ Generic screens built from the components: which components each screen uses, in
 | Screen | Made of | Mode and where things lead |
 |---|---|---|
 | **Insight (full)** | Page (bottom: floating) · Page header · Hero block · Bar chart with Data blocks · Transaction table · Button / Floating | Opens from its push or its teaser. Scrolls; no Nav. The Bar chart drives the data blocks and the table. One button: the insight's action (October: opens Manage your spending) |
-| **Spending watch** (tracker dashboard) | Page (bottom: nav) · Tracker insight box · Category list | Opens from the Spending watch Tracker card. One Tracker insight box on top, always. A watched Category row opens the Category page, set; the + on a not-watched row opens the Category page, not set; both on that category |
-| **Category page** — one page, two states | Page (bottom: floating) · Category tags · Spending chart · Data blocks · Transaction table (rows with icon and date off) · Button / Floating | View mode: Back to the dashboard; tags active. The state follows the selected category. **Not set:** Spending chart and Data blocks in their new-budget set-up (Spending chart README), month-summary rows, button Filled "Set [Category] watch". **Set:** Spending chart and Data blocks in their category-page set-up, transactions, button Outline "Update [Category]". Switching category keeps the page; the content changes in place. Both buttons open Manage your spending on the same category |
-| **Manage your spending** | Page (bottom: button) · Category tags (Locked) · Spending chart · Data blocks · Budget setup card · Button "Set at $[amount]/Monthly" | Edit mode of the same category: Cancel, no Back. Opens from both Category page buttons and from an insight's action. Doesn't scroll. "Set at…" saves, returns to the Category page, set, on that category, and shows a toast (below). No confirmation screen, not back to the dashboard |
+| **Spending watch** (tracker dashboard) | Page (bottom: nav) · Tracker insight box · Category list | Opens from the Spending watch Tracker card. One Tracker insight box on top, always. A tap anywhere on a Category row opens its Category page on that category: set if watched, not set if not (Hadar, 6 Dec; was: only the + on a not-watched row) |
+| **Category page** — one page, two states | Page (bottom: floating) · Page header "[Category] spending" with Back · Spending chart (220 tall) · Data blocks · Transaction table (rows with icon and date off) · Button / Floating | View mode: Back to the dashboard. No Category tags (Hadar, 6 Dec): the customer picked the category on the dashboard, and switching in place served no decision on this page. The state follows the category. **Not set:** Spending chart and Data blocks in their new-budget set-up (Spending chart README), month-summary rows, one per chart month (6), so the page scrolls behind the floating button (Hadar, 5 Dec), button Filled "Set up spending watch". **Set:** Spending chart and Data blocks in their category-page set-up, transactions, button Outline "Edit spending watch" (Hadar, 6 Dec: the category is in the title; "Set" is kept for the button that actually saves). Both buttons open Manage your spending on the same category |
+| **Manage your spending** | Page (bottom: button) · Page header "[Category] spending" with Cancel · Spending chart (220 tall, with the slider's black line) · Data blocks · Budget setup card · Button "Set at $[amount]/month" (Hadar, 6 Dec; was "/Monthly") | Edit mode of the same category: Cancel, no Back. Opens from both Category page buttons and from an insight's action. Doesn't scroll. "Set at…" saves, returns to the Category page, set, on that category, and shows a toast (below). No confirmation screen, not back to the dashboard |
 | **Pocket money intro** (3 slides) | Intro slide | Skip, Cancel, Pager. Advancing: open |
 | **Pocket money setup** (2 steps) | Setup step with Amount input (1) / Setting list (2) | Next, Cancel. Typing in step 1: open |
 
 **Toast** (Hadar, 4 Dec): confirms a saved watch. Not in the library yet. First build: a placeholder that follows a standard mobile pattern (taken from an established mobile spec, written in vanilla code, no package), so Hadar can judge it in the browser; she designs the real one later (Notion task "Personetics UI: design a Toast").
 
 ### Open (screens)
-- The transition when content changes in place (category switch on the Category page; entering and leaving edit mode): motion, not specced; decide against the animation planning standard.
+- The transition when entering and leaving edit mode: motion, not specced; decide against the animation planning standard.
 - How the Spending watch page scrolls (what disappears where).
 - Where the Tracker insight box arrow leads.
 - Hover and tap feedback on desktop: proposed, not decided (story content doc).

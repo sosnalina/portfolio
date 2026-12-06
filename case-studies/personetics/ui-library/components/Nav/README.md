@@ -5,6 +5,7 @@ The bank app's bottom navigation, shown on dashboards only: the main dashboard a
 - Host-app artwork, not our design: copied as drawn from Figma. Raw colours and sizes inside it are correct, except two that are on tokens: unselected icons `color-text-muted`; the selected tab's icon and label `color-text-primary-black`.
 - A static picture of the bank's nav: the selected tab is fixed, no tab can be switched and nothing is clickable. Decorative: hidden from screen readers.
 - 428 × 86, at the bottom of the screen: Page with `bottom: "nav"` places it. Its soft shadow paints 47px past the box.
+- **Its bar sits on the same line as a bottom button** (Hadar, 5 Dec): the bar (70 tall, the art's top) takes exactly the place of a Button at the page bottom, top and bottom edges alike. The Page lifts the Nav by `space-group-large` − `space-group-small` (8) and fills the strip under it with white.
 - Figma: `Nav` (260:9691).
 
 ## Scroll behaviour (Hadar, 26 Nov)
