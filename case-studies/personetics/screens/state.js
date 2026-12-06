@@ -73,12 +73,19 @@ export function dropLogos(table) {
 
 // ---- Manage your spending draft ----
 
-export function sliderMax(category) { return state.cats[category].normal * state.data.manage.rangeTimesUsual; }
+// Slider usual (fix round 9): halfway between Avg. highest and Avg. lowest, rounded to the slider step. Computed, not stored.
+export function usual(category) {
+  var c = state.cats[category];
+  var step = state.data.manage.step;
+  return Math.round(((c.highest + c.lowest) / 2) / step) * step;
+}
+
+export function sliderMax(category) { return usual(category) * state.data.manage.rangeTimesUsual; }
 
 function resetManage(category, origin) {
   var c = state.cats[category];
-  // Slider start (answer 15): a not-watched category at its usual, a watched one at its saved amount.
-  state.manage = { category: category, origin: origin, amount: c.watched ? c.planned : c.normal, notify: true, dragging: false };
+  // Slider start (answer 15): a not-watched category at its usual (halfway between highest and lowest), a watched one at its saved amount.
+  state.manage = { category: category, origin: origin, amount: c.watched ? c.planned : usual(category), notify: true, dragging: false };
 }
 
 // ---- navigation ----

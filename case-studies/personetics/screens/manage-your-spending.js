@@ -1,7 +1,8 @@
 // Screen 4: Manage your spending, the edit mode of a category. Page (bottom: button) ·
-// Spending chart · Data blocks · Budget setup card · Button. Chart and blocks are always the "Not set" variant
-// (Highest + Normal), watched or not (Fix round 1, A). The chart gets the slider amount for its black line only (Fix round 5).
-import { fill, money, stack, chartMonths, sliderMax, actions } from "./state.js";
+// Spending chart · Data blocks · Budget setup card · Button. Chart: Highest + Lowest + the slider amount's black line, no
+// Freed up (Fix round 9). Not watched: two Data blocks; watched (editing): three, with Freed since watching.
+// Usual = halfway between Avg. highest and Avg. lowest, rounded to the step (state.js usual()).
+import { fill, money, stack, chartMonths, sliderMax, usual, actions } from "./state.js";
 
 export function manageYourSpending(state) {
   var UI = window.PersoneticsUI;
@@ -10,15 +11,20 @@ export function manageYourSpending(state) {
   var cat = m.category;
   var c = state.cats[cat];
 
-  var chart = UI.SpendingChart({ budget: "notSet", height: d.chartHeight, highest: c.highest, normal: c.normal, months: chartMonths(cat), amount: m.amount });
+  var chart = UI.SpendingChart({ height: d.chartHeight, highest: c.highest, lowest: c.lowest, months: chartMonths(cat), amount: m.amount });
+  var two = [
+    { amount: money(c.highest, true), label: d.blocksNew[0], amountColor: "red" },
+    { amount: money(c.lowest, true), label: d.blocksNew[1] },
+  ];
   var blocks = UI.DataBlocks({
     icon: false,
-    blocks: [{ amount: money(c.highest, true), label: d.blocksNew[0], amountColor: "red" }, { amount: money(c.normal, true), label: d.blocksNew[1] }],
+    blocks: c.watched ? two.concat([{ amount: money(c.freedUp, true), label: d.blocksEdit[2], amountColor: "black" }]) : two,
   });
+  var usualAmount = usual(cat);
 
   // Zone Off below a quarter of usual; amounts above usual stay Normal, only the text changes.
-  var off = m.amount < c.normal * d.offBelowShareOfUsual;
-  var fb = off ? d.feedback.off : m.amount > c.normal ? d.feedback.above : d.feedback.normal;
+  var off = m.amount < usualAmount * d.offBelowShareOfUsual;
+  var fb = off ? d.feedback.off : m.amount > usualAmount ? d.feedback.above : d.feedback.normal;
   var card = UI.BudgetSetupCard({
     zone: off ? "off" : "normal",
     slider: { value: m.amount / sliderMax(cat), label: money(m.amount, true), dragging: m.dragging },

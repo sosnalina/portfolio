@@ -4,18 +4,18 @@
   "months": ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
   "categories": {
     "Transportation": {
-      "normal": 600, "highest": 683,
+      "normal": 600, "lowest": 540, "highest": 683,
       "months": [540, 610, 745, 567, 590, 620],
       "watched": false, "planned": null, "spent": 0, "freedUp": 0
     },
     "Groceries": {
-      "normal": 760, "highest": 865,
+      "normal": 760, "lowest": 684, "highest": 865,
       "months": [684, 773, 944, 718, 747, 785],
       "watched": true, "planned": 800, "spent": 620, "freedUp": 35.56,
       "meta": "$180 left • $40 per week"
     },
     "Dining": {
-      "normal": 300, "highest": 342,
+      "normal": 300, "lowest": 270, "highest": 342,
       "months": [270, 305, 373, 284, 295, 310],
       "watched": false, "planned": null, "spent": 0, "freedUp": 0
     }
@@ -35,8 +35,8 @@
   "categoryPage": {
     "title": "{category} spending",
     "chartHeight": 220,
-    "blocksNotSet": ["Avg. highest spend", "Avg. normal spend"],
-    "blocksSet": ["Planned spend", "Avg. freed up"],
+    "blocksNotSet": ["Avg. highest spend", "Avg. lowest spend"],
+    "blocksSet": ["Avg. highest spend", "Avg. lowest spend", "Freed since watching"],
     "monthRowsTitle": "Your past months",
     "monthRows": [
       { "month": "November", "line": "Placeholder month line 1" },
@@ -59,8 +59,8 @@
   "manage": {
     "title": "{category} spending",
     "chartHeight": 220,
-    "blocksNew": ["Avg. highest spend", "Avg. normal spend"],
-    "blocksEdit": ["Planned spend", "Avg. normal spend"],
+    "blocksNew": ["Avg. highest spend", "Avg. lowest spend"],
+    "blocksEdit": ["Avg. highest spend", "Avg. lowest spend", "Freed since watching"],
     "rangeTimesUsual": 2,
     "step": 10,
     "offBelowShareOfUsual": 0.25,
@@ -88,6 +88,7 @@
         "name": "Category page (not set)",
         "notes": [
           "All amounts and chart values",
+          "Avg. lowest spend values (placeholder: the category's lowest month)",
           "The month rows; November and October lines are placeholder text",
           "Transaction rows: logo removed (done outside the library)"
         ]
@@ -96,6 +97,7 @@
         "name": "Category page (set)",
         "notes": [
           "All amounts and chart values",
+          "Avg. lowest spend values (placeholder: the category's lowest month)",
           "The transaction rows",
           "Transaction rows: logo removed (done outside the library)",
           "Toast: placeholder design and text"
@@ -105,6 +107,7 @@
         "name": "Manage your spending",
         "notes": [
           "All amounts",
+          "Avg. lowest spend values (placeholder: the category's lowest month)",
           "Slider range, step and Off threshold",
           "Off feedback copy",
           "\"Fits your normal\" body",

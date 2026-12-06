@@ -86,7 +86,7 @@
       block.appendChild(icon);
     }
     var text = el("div", "pui-data-block__text");
-    text.appendChild(el("p", "pui-data-block__amount text-item-amount-small" + (p.amountColor === "red" ? " pui-data-block__amount--red" : ""), p.amount));
+    text.appendChild(el("p", "pui-data-block__amount text-item-amount-small" + (p.amountColor === "red" ? " pui-data-block__amount--red" : p.amountColor === "black" ? " pui-data-block__amount--black" : ""), p.amount));
     text.appendChild(el("p", "pui-data-block__label text-item-meta", p.label));
     block.appendChild(text);
     return block;
@@ -506,8 +506,8 @@
   }
 
   // Chart / Month (Figma: Chart / Month 414:2508): one month of the Spending chart — a grey bar on the baseline and the
-  // month under it. barHeight: the bar in px. freedUp: px from the baseline to the target line; the accent hatch fills
-  // that height behind the bar, so it shows only above a bar that stayed under the target. Bottom-aligned.
+  // month under it. barHeight: the bar in px. freedUp: px from the baseline to the budget; the semi-black hatch fills
+  // that height behind the bar, so it shows only above a bar that stayed under the budget. Bottom-aligned.
   function ChartMonth(props) {
     var p = props || {};
     var month = el("div", "pui-chart-month");
@@ -523,22 +523,24 @@
     return month;
   }
 
-  // Spending chart (Figma: Spending chart 442:2805): six months of one category, with reference lines across the bars.
-  // budget "notSet": Highest line (red) and Normal line (accent). budget "set": Planned line (red); months under it show
-  // Freed up. Values are in money; the chart scales them to its own height (default 108, as in Figma). `lines: false`
-  // hides the lines (e.g. Budget setup). Height-flexible: bars stay on the baseline, lines keep their value.
+  // Spending chart (Figma: Spending chart 442:2805): six months of one category, with two dotted reference lines across
+  // the bars, one meaning per colour on every screen (Hadar, 6 Dec): Highest (red) = avg. highest spend, Lowest (accent)
+  // = avg. lowest spend. Each line sits on a white halo so its dots stay visible over the hatch. planned: the budget;
+  // months under it show Freed up (semi-black hatch up to the budget's height); the budget itself has no line.
+  // amount: the slider's amount on Manage your spending, a solid black line that follows it. Values are in money; the
+  // chart scales them to its own height (default 108, as in Figma). `lines: false` hides the lines (e.g. Budget setup).
+  // Height-flexible: bars stay on the baseline, lines keep their value.
   // Scale (Hadar, 5 Dec): the baseline is not 0 but a round number below the lowest value, so month-to-month
-  // differences show. amount: the slider's amount on Manage your spending, a solid black line that follows it.
+  // differences show.
   function niceStep(v) { var p10 = Math.pow(10, Math.floor(Math.log10(v))); return p10 / 2; }
   function SpendingChart(props) {
     var p = props || {};
-    var set = p.budget === "set";
     var months = (p.months || []).slice(0, 6);
     var height = p.height || 108;
     var LABEL = 22; // month label (16) + bar → month (space-item-large, 6)
     var TOP = 16;   // space-group-small above the tallest bar or line (Hadar, 6 Dec); the CSS pads the same
     var slotH = height - LABEL - TOP;
-    var refs = set ? [p.planned, p.normal] : [p.highest, p.normal];
+    var refs = [p.highest, p.lowest, p.planned];
     var values = months.map(function (m) { return m.value || 0; }).concat(refs.filter(function (v) { return v != null; }));
     var max = p.max != null ? p.max : Math.max.apply(null, values);
     var low = Math.min.apply(null, values);
@@ -562,7 +564,7 @@
     chart.setAttribute("role", "img");
     if (p.ariaLabel) chart.setAttribute("aria-label", p.ariaLabel);
     months.forEach(function (m) {
-      var under = set && p.planned != null && m.value < p.planned;
+      var under = p.planned != null && m.value < p.planned;
       chart.appendChild(ChartMonth({ month: m.month, barHeight: px(m.value), freedUp: under && m.freedUp !== false ? px(p.planned) : 0 }));
     });
     if (p.lines !== false) {
@@ -572,9 +574,8 @@
         l.style.bottom = (LABEL + px(v)) + "px";
         chart.appendChild(l);
       };
-      // Set: the planned line; editing a budget also passes normal, so the gap between plan and usual shows (Hadar, 2 Dec).
-      if (set) { line(p.planned, "pui-spending-chart__line--alert"); line(p.normal, "pui-spending-chart__line--normal"); }
-      else { line(p.highest, "pui-spending-chart__line--alert"); line(p.normal, "pui-spending-chart__line--normal"); }
+      line(p.highest, "pui-spending-chart__line--highest");
+      line(p.lowest, "pui-spending-chart__line--lowest");
       // The slider's amount, drawn last so it paints over the dotted lines; outside the scale it stops at the edge.
       line(p.amount, "pui-spending-chart__line--amount");
     }

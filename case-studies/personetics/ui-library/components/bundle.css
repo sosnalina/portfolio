@@ -70,6 +70,7 @@ img.pui-data-block__icon{background:none}
 .pui-data-block__text{align-self:stretch; display:flex; flex-direction:column; gap:var(--space-item-small)}
 .pui-data-block__amount{color:var(--color-accent); margin:0}
 .pui-data-block__amount--red{color:var(--red)}
+.pui-data-block__amount--black{color:var(--color-text-primary-black)}
 .pui-data-block__label{color:var(--color-text-primary-black); margin:0}
 
 /* Data blocks */
@@ -388,11 +389,16 @@ img.pui-data-block__icon{background:none}
 }
 .pui-chart-month__slot{position:relative; flex:1 1 0; min-height:0; display:flex; align-items:flex-end}
 .pui-chart-month__slot .pui-bar{position:relative}
-/* Freed up: accent hatch from the baseline up to the target line; the bar covers the rest.
-   Lines 2px, 47.3° (from Figma's hatch vector: 7.09 apart horizontally = 5.21 square to the lines). */
+/* Freed up: semi-black hatch from the baseline up to the budget's height; the bar covers the rest (Hadar, 6 Dec; was accent 2px).
+   Lines 1.5px (component constant), 5.21 apart, leaning 42.7° from upright (from Figma's hatch vector: 7.09 apart
+   horizontally). Drawn as an SVG pattern used as a mask over the token colour: a CSS repeating gradient with hard
+   stops renders thin diagonal lines jagged (Hadar, 6 Dec: "looks broken"). The SVG has no viewBox, so it draws at the
+   element's own size and the lines are never scaled. */
 .pui-chart-month__freed-up{
   position:absolute; left:0; right:0; bottom:0; border-radius:var(--radius-item-large);
-  background:repeating-linear-gradient(47.3deg, var(--color-accent) 0 2px, transparent 2px 5.21px);
+  background:var(--color-text-semi-black);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cdefs%3E%3Cpattern id='h' width='5.21' height='20' patternUnits='userSpaceOnUse' patternTransform='rotate(-42.7)'%3E%3Crect width='1.5' height='20'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23h)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cdefs%3E%3Cpattern id='h' width='5.21' height='20' patternUnits='userSpaceOnUse' patternTransform='rotate(-42.7)'%3E%3Crect width='1.5' height='20'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23h)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 .pui-chart-month__label{margin:0; text-align:center; color:var(--color-text-muted)}
 
@@ -400,20 +406,31 @@ img.pui-data-block__icon{background:none}
 .pui-spending-chart{
   --spending-chart-line: 3px;      /* component constants, from Figma (Spending chart 442:2805) */
   --spending-chart-dot-gap: 8.89px; /* dash 1 · gap 8, round caps: a dotted line */
+  --spending-chart-halo: 6px;      /* white halo under each dotted line, round caps (Hadar, 6 Dec) */
   position:relative; display:flex; align-items:flex-end; gap:var(--space-group-small); overflow:hidden;
   box-sizing:border-box; padding-top:var(--space-group-small); /* room above the tallest bar or line (Hadar, 6 Dec) */
 }
+/* A line box is the halo's height, centred on its value; ::before is the halo, ::after the dots on top of it.
+   Both share one centre, so no offset is needed (unlike Figma). Lines at full strength (Hadar, 6 Dec; was 80%). */
 .pui-spending-chart__line{
-  position:absolute; left:0; right:0; height:var(--spending-chart-line); transform:translateY(50%); opacity:.8;
+  position:absolute; left:0; right:0; height:var(--spending-chart-halo); transform:translateY(50%);
+}
+.pui-spending-chart__line::before,
+.pui-spending-chart__line::after{content:""; position:absolute; left:0; right:0; top:50%; transform:translateY(-50%)}
+.pui-spending-chart__line::before{
+  height:var(--spending-chart-halo); border-radius:var(--radius-pill);
+  background:color-mix(in srgb, var(--color-surface-item) 50%, transparent);
+}
+.pui-spending-chart__line::after{
+  height:var(--spending-chart-line);
   background:radial-gradient(circle at center, var(--line-colour) 0 calc(var(--spending-chart-line) / 2), transparent calc(var(--spending-chart-line) / 2 + 0.5px)) 0 0 / var(--spending-chart-dot-gap) var(--spending-chart-line) repeat-x;
 }
-.pui-spending-chart__line--alert{--line-colour: var(--red)}
-.pui-spending-chart__line--normal{--line-colour: var(--color-accent)}
-/* The slider's amount on Manage your spending (Hadar, 5 Dec): solid, 2 thick, primary black, full strength */
-.pui-spending-chart__line--amount{
-  --spending-chart-amount-line: 2px;
-  height:var(--spending-chart-amount-line); opacity:1; background:var(--color-text-primary-black);
-}
+.pui-spending-chart__line--highest{--line-colour: var(--red)}
+.pui-spending-chart__line--lowest{--line-colour: var(--color-accent)}
+/* The slider's amount on Manage your spending (Hadar, 5 Dec): solid, 2 thick, primary black, no halo */
+.pui-spending-chart__line--amount{--spending-chart-amount-line: 2px}
+.pui-spending-chart__line--amount::before{content:none}
+.pui-spending-chart__line--amount::after{height:var(--spending-chart-amount-line); background:var(--color-text-primary-black)}
 
 /* Tracker insight box (Dashboard) */
 .pui-tracker-insight-box{

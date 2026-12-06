@@ -93,7 +93,7 @@ The two blacks are named by colour (primary black, semi black) at Hadar's reques
 | `color-surface-Rusted` | color/surface/Rusted | #f2f2f2 | Month picker background |
 | `color-light-red` | color/light-red | #f7d5d2 | Look ahead calendar: range band behind a run of days; Amount slider fill in Zone Off |
 | `color-light-blue` | color/light-blue | #e3e9ff | Tracker card: icon box; Category row (watched): icon box |
-| `red` | red | #e5071a | Above the plan or above usual: Spending chart Highest and Planned lines; red Data block amounts; Amount slider ring in Zone Off. In the app since 30 Nov (Hadar chose it over the screens' #d72f20) |
+| `red` | red | #e5071a | Avg. highest spend (Hadar, 6 Dec: one meaning per colour): Spending chart Highest line; red Data block amounts; Amount slider ring in Zone Off. In the app since 30 Nov (Hadar chose it over the screens' #d72f20) |
 
 Illustrations (the card image) keep their own colours and are never bound to UI tokens: changing the accent must not repaint the artwork.
 
@@ -137,7 +137,7 @@ Grouped by where they live, one word each: **System** (the app frame on every sc
 | Progress bar | Progress bar | `PersoneticsUI.ProgressBar({value})` (spent of budget, 5 week markers) |
 | Toggle | Toggle | `PersoneticsUI.Toggle({on, onChange})` |
 | Chart / Month | Chart / Month | `PersoneticsUI.ChartMonth({month, barHeight, freedUp})` |
-| Spending chart | Spending chart | `PersoneticsUI.SpendingChart({budget, months, highest, normal, planned, lines, height})` |
+| Spending chart | Spending chart | `PersoneticsUI.SpendingChart({months, highest, lowest, planned, amount, lines, height})` |
 | Tracker insight box | Tracker insight box | `PersoneticsUI.TrackerInsightBox({header, body, arrow, visual, bottomPadding})` |
 | Category row | Category row | `PersoneticsUI.CategoryRow({state, category, amount, progress, meta, onAdd})` (always 120 tall) |
 | Category list | Category list | `PersoneticsUI.CategoryList({title, rows})` |

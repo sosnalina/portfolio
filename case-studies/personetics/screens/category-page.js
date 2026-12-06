@@ -1,6 +1,6 @@
 // Screens 2 and 3: Category page, one page with two states. The state follows the selected category.
-// Not set: Spending chart and Data blocks in their new-budget set-up, one month-summary row per chart month, button Filled.
-// Set: category-page set-up (Planned only), transactions, button Outline.
+// Not set: Spending chart (Highest + Lowest) and two Data blocks, one month-summary row per chart month, button Filled.
+// Set: Highest + Lowest, Freed up up to the budget (planned; no line), three Data blocks, transactions, button Outline.
 import { fill, money, stack, dropLogos, chartMonths, actions } from "./state.js";
 
 export function categoryPage(state, phone) {
@@ -10,14 +10,17 @@ export function categoryPage(state, phone) {
   var c = state.cats[cat];
   var set = c.watched;
 
-  var chart = set
-    ? UI.SpendingChart({ budget: "set", height: d.chartHeight, planned: c.planned, months: chartMonths(cat) })
-    : UI.SpendingChart({ budget: "notSet", height: d.chartHeight, highest: c.highest, normal: c.normal, months: chartMonths(cat) });
+  var chart = UI.SpendingChart({
+    height: d.chartHeight, highest: c.highest, lowest: c.lowest, months: chartMonths(cat),
+    planned: set ? c.planned : undefined,
+  });
+  var two = [
+    { amount: money(c.highest, true), label: d.blocksNotSet[0], amountColor: "red" },
+    { amount: money(c.lowest, true), label: d.blocksNotSet[1] },
+  ];
   var blocks = UI.DataBlocks({
     icon: false,
-    blocks: set
-      ? [{ amount: money(c.planned, true), label: d.blocksSet[0], amountColor: "red" }, { amount: money(c.freedUp, true), label: d.blocksSet[1] }]
-      : [{ amount: money(c.highest, true), label: d.blocksNotSet[0], amountColor: "red" }, { amount: money(c.normal, true), label: d.blocksNotSet[1] }],
+    blocks: set ? two.concat([{ amount: money(c.freedUp, true), label: d.blocksSet[2], amountColor: "black" }]) : two,
   });
   // No title above the rows (Fix round 2, F; TransactionRow README, "Category page"). TransactionTable always renders
   // its title, so the rows go in a plain stack with the table's row gap.

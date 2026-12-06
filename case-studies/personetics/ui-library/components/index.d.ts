@@ -69,8 +69,9 @@ export interface DataBlockProps {
   /** Merchant logo or category icon URL. The consumer provides it; without one a grey placeholder square shows. */
   iconSrc?: string;
   iconAlt?: string;
-  /** Amount colour: "accent" (default) or "red" (above the plan or above usual: Highest, Planned). */
-  amountColor?: "accent" | "red";
+  /** Amount colour, the legend for its mark in the chart: "accent" (default; Avg. lowest spend), "red" (Avg. highest
+   *  spend) or "black" (primary black; Freed since watching, the hatch). */
+  amountColor?: "accent" | "red" | "black";
 }
 /** Builds a Data block element. */
 export declare function DataBlock(props: DataBlockProps): HTMLElement;
@@ -297,23 +298,23 @@ export interface ChartMonthProps {
   month: string;
   /** The bar, in px. */
   barHeight: number;
-  /** Px from the baseline to the target line: the accent hatch shows above a bar under it. 0 or absent: off. */
+  /** Px from the baseline to the budget: the semi-black hatch shows above a bar under it. 0 or absent: off. */
   freedUp?: number;
 }
 export declare function ChartMonth(props: ChartMonthProps): HTMLElement;
 
-/** Six months of spending in one category, with reference lines across the bars. Figma: Spending chart 442:2805. */
+/** Six months of spending in one category, with reference lines across the bars (red = avg. highest, accent = avg. lowest). Figma: Spending chart 442:2805. */
 export interface SpendingChartProps {
-  /** "notSet" (default): Highest (red) and Normal (accent) lines. "set": Planned line (red); months under it show Freed up. */
-  budget?: "set" | "notSet";
-  /** Up to 6, oldest first. value in money; freedUp: false to hide the hatch on a month under the plan. */
+  /** Up to 6, oldest first. value in money; freedUp: false to hide the hatch on a month under the budget. */
   months: { month: string; value: number; freedUp?: boolean }[];
-  /** Avg. highest spend (notSet). */
+  /** Avg. highest spend: red dotted line. */
   highest?: number;
-  /** Avg. normal spend (notSet). */
-  normal?: number;
-  /** The budget (set). */
+  /** Avg. lowest spend: accent dotted line. */
+  lowest?: number;
+  /** The budget, once set (Category page, set): months under it show Freed up up to its height. No line. */
   planned?: number;
+  /** The slider's amount (Manage your spending): solid black line. */
+  amount?: number;
   /** The value at the top of the bar area. Default: the largest value or line. */
   max?: number;
   /** Default true. */
