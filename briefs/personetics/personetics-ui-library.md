@@ -335,3 +335,31 @@ Category page (both states) and Manage your spending: `SpendingChart` with `heig
 
 ### Done
 Hadar checks on the artboard and the flow phone: no tags on phones 2 to 4; titles "[Category] spending"; buttons "Set up spending watch" / "Edit spending watch" / "Set at $…/month"; the chart clearly taller, with room above the tallest bar or line; the flow still walks end to end. Out of scope: motion (gate B), the Freed up hatch, real copy.
+
+## Stage 2, fix round 7 (Hadar, 6 Dec)
+
+Builds on fix rounds 5 and 6 (built, not committed).
+
+### Sources
+| Element | Source |
+|---|---|
+| Whole Category row is the tap target, both states | Library CategoryRow README, Behaviour, and README "Screens and flows", Spending watch row; artifact version `1796548780-7e89` (Hadar, 6 Dec) |
+| Handoff copy | `~/Developer/personetics-ui-handoff/update-2026-12-06b/` (2 files, `MANIFEST.sha256`) |
+| Scroll symptom | Hadar, 6 Dec: in the browser only phone 2 (Category page, not set) scrolls; phone 1 (Spending watch) and phone 3 (Category page, set) do not |
+
+### Unresolved — do not build
+- Why phones 1 and 3 don't scroll: cause unknown. Step 3 below investigates only.
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not redesign.
+
+### 1. Library update (copy only)
+In `update-2026-12-06b/`: `shasum -a 256 -c MANIFEST.sha256` → 2 OK, else STOP. Copy the 2 files unchanged to the same paths under `case-studies/personetics/ui-library/`. From `ui-library/` run the same manifest: 2 OK.
+
+### 2. Whole row opens the Category page (phone 1, and the flow phone)
+A not-watched Category row responds to a tap anywhere on the row, as a watched row already does. The + stays visible. One tap = one navigation (a tap on the + must not fire twice).
+
+### 3. Scroll: investigate only, no change
+For phones 1, 2 and 3 on the board and for the flow phone on the same screens, report for the page's scroll container: its `clientHeight`, its `scrollHeight`, the natural height of the content inside it (sum of the children plus gaps and padding), and its computed `overflow-y`. Then report, without fixing, why phones 1 and 3 don't scroll: content shorter than the screen, or content taller but not scrollable (and what stops it). Consider the whole chain: Page body, Page content, the screen's stack, `artboard.html`.
+
+### Done
+Hadar taps anywhere on a not-watched row on phone 1 (and in the flow phone) and lands on the Category page, not set, on that category. The scroll report is read before any scroll fix is specced.
