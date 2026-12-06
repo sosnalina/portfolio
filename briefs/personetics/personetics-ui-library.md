@@ -440,3 +440,27 @@ Every `SpendingChart` call drops `budget` and passes `lowest: c.lowest` (never `
 
 ### Done
 Hadar checks on the artboard and the flow phone: phone 3 shows the red and blue dotted lines on white halos, semi-black hatch on the months under the budget, no budget line, and three data blocks (red · blue · black "Freed since watching"); phone 2 and Manage (from a not-set category) show two blocks, "Avg. lowest spend" in blue; Manage opened with "Edit spending watch" shows three blocks and no hatch; the blue line sits below the usual; Manage on a not-set category opens with the slider halfway between the red and blue lines (Transportation $610). Out of scope: motion (gate B), real data and copy.
+
+## Stage 2, fix round 10 (Hadar, 6 Dec)
+
+Builds on fix round 9 (built, not committed). Both are QA'd and committed together.
+
+### Sources
+| Element | Source |
+|---|---|
+| Freed up hatch drawn smooth | Hadar, 6 Dec: the diagonal lines look broken. Cause: a CSS repeating gradient with hard stops renders thin diagonal lines jagged. Fix in the library `bundle.css`, artifact version `1796553064-955a`: the hatch is an SVG pattern used as a mask over `color-text-semi-black` |
+| Handoff copy | `~/Developer/personetics-ui-handoff/update-2026-12-06e/` (2 files, `MANIFEST.sha256`, `library-manifest-955a.txt`) |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not redesign.
+
+### 1. Library update (copy only)
+In `update-2026-12-06e/`: `shasum -a 256 -c MANIFEST.sha256` → 2 OK, else STOP. Copy the 2 files unchanged to the same paths under `case-studies/personetics/ui-library/`. From `ui-library/`: the same manifest → 2 OK, then `library-manifest-955a.txt` → 102 OK.
+
+### 2. No other change
+Nothing in the screens or `artboard.html` changes.
+
+### Done
+Hadar looks at the hatch on phone 3: straight, even diagonal lines, nothing broken.
