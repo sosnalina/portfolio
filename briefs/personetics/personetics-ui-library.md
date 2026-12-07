@@ -490,7 +490,7 @@ Zone edges (placeholder): zone 1 = strictly below `lowest`, zone 5 = strictly ab
 ### 1. Library update (copy only; never edit library files by hand)
 In `update-2026-12-07/`: `shasum -a 256 -c MANIFEST.sha256` → 8 OK, else STOP. Copy the 8 files unchanged to the same paths under `case-studies/personetics/ui-library/`. From `ui-library/`: the same manifest → 8 OK, then `library-manifest-da15.txt` → 102 OK.
 
-### 2. Where each transition runs
+### 2. Where each transition runs — superseded by "Stage 3, gate B2" below (7 Dec)
 `ui-library/` stays read-only. The motion lives in the screen layer: `artboard.html` and `screens/*.js` may change.
 
 | Transition | Flow phone | Board phones |
@@ -534,3 +534,51 @@ The card's icon, title and body and the slider's zone follow the drag live. Rang
 
 ### Done
 Hadar walks the flow phone: a row slides its Category page in, Back slides it out; "Set up / Edit spending watch" swaps the list for the edit card with the header, button and chart changing together, and Cancel / "Set at…" reverse it; header and Nav hide on scroll down and return on scroll up. On Manage (flow phone and phone 4), dragging walks the feedback through all 5 zones, red only below the blue line and above the red line. Number: no transition over 300ms. Out of scope: slider drag motion, board jumps (instant), the real toast, real zone boundaries, gate C.
+
+## Stage 3, gate B2 — transitions (Hadar, 6 Dec; library motion, 7 Dec)
+
+The approved transitions in the flow phone, plus hide on scroll everywhere. Gate B's pre-flight (7 Dec) found the library couldn't carry the reference, so the motion is now **built into the library** (`PersoneticsUI.motion`). This gate only wires the screens to it.
+
+### Sources
+| Element | Source |
+|---|---|
+| Library update | Library artifact version `1796639864-36f8`. Handoff: `~/Developer/personetics-ui-handoff/update-2026-12-07b/` (10 files, `MANIFEST.sha256`, `library-manifest-36f8.txt`). Changed: `bundle.js`, `bundle.css`, `index.d.ts`, main README, Page, Page header, Button, Nav, SpendingChart READMEs, `design-system.json` |
+| Every motion: values, curves, order | Inside the library: `motion.push` / `pop`, `hideOnScroll`, `enterEdit` / `exitEdit` (they call `swapIn` / `swapOut`, `setButton`, `chartIn` / `chartOut`). Ported from the approved reference ("Spending watch transitions" 1796553862-7a01, proposal B). **Call them. Never write a motion in the screen layer** |
+| Editable page: `Page({editable, editing})`, `EditSwap`, SpendingChart `edit`, `page._pui` | `ui-library/components/index.d.ts`; Page README; library README, Screens and flows |
+| First save on a not-set category | Library README, Screens and flows (Claude, 7 Dec) |
+| Static look | Unchanged by the library update (Claude checked the new bundle against the old one, 7 Dec) |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not edit `ui-library/`; do not write your own motion.
+
+### 1. Library update (copy only)
+In `update-2026-12-07b/`: `shasum -a 256 -c MANIFEST.sha256` → 10 OK, else STOP. Copy the 10 files unchanged to the same paths under `ui-library/`. From `ui-library/`: the same manifest → 10 OK, then `library-manifest-36f8.txt` → 102 OK.
+
+### 2. Board phones (1–4)
+- Unchanged, except: every page that scrolls (`bottom` "floating" or "nav") gets `PersoneticsUI.motion.hideOnScroll(page)` after each render.
+- Jumps between board phones stay instant, with the focus outline.
+
+### 3. The flow phone
+- The flow phone box clips its pages: `overflow: hidden`, corners `radius-screen` (it is the `container` for `push` / `pop`).
+- **Screens 2, 3 and 4 are one page here:** `Page({editable: true, editing, bottom: "floating", button})`. Content, top to bottom: the Spending chart with both `planned` (set categories) and `amount`, and `edit` = editing; the Data blocks; last, `EditSwap({view: the Category page's list, edit: the Budget setup card, editing})`. Header title and the view-mode button as the Category page has them now; edit mode's button label "Set at $[amount]/month". The board's screen files stay as they are; add what the flow phone needs without changing what they build for the board.
+- **Transitions, by the screen the flow phone leaves and the one it goes to** (one place, in the host's `focus()`, so a tap on the board or in the flow phone does the same):
+
+| From → to | Call |
+|---|---|
+| 1 → 2 or 3 | build the editable page in view mode, `motion.push(flowPhone, dashboardPage, page)` |
+| 2 or 3 → 1 | `motion.pop(flowPhone, page, dashboardPage)` |
+| 2 or 3 → 4 | `motion.enterEdit(page, swap, chart, "Set at $[amount]/month")` |
+| 4 → 2 or 3 (Cancel, "Set at…") | `motion.exitEdit(page, swap, chart, viewLabel, filled)`: `filled` true if the category is not watched, false if it is |
+| anything else | instant, as now |
+
+- **First save on a not-set category:** before `exitEdit`, replace the EditSwap's view content with the transactions, rebuild the chart with `planned` (and `edit: true`), switch the Data blocks to three. The button goes to Outline "Edit spending watch".
+- **No whole-page re-render in the flow phone** while it shows the editable page: a state change (slider drag, Notify) replaces only the chart, the Data blocks and the Budget setup card inside their places, and the button label with `motion.setButton(button, true, label, true)`. Nothing is re-rendered while a motion is running; apply the state when it ends.
+- `hideOnScroll` on the dashboard page and the editable page.
+- The flow phone's toast shows after `exitEdit` has finished.
+- The slider drag keeps working in the flow phone (`attachSliderDrag`).
+
+### Done
+Hadar walks the flow phone: a row slides its Category page in, Back slides it out; "Set up / Edit spending watch" swaps the list for the edit card with the header (Back → cancel), the button and the chart (hatch out, black line in) changing together; Cancel and "Set at…" reverse it; header and Nav hide on scroll down and return on scroll up, on the board too. No transition over 300ms. Out of scope: slider drag motion, board jumps (instant), the real toast, gate C.
+
