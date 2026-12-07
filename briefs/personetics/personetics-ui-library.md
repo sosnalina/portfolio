@@ -469,6 +469,10 @@ Hadar looks at the hatch on phone 3: straight, even diagonal lines, nothing brok
 
 Two things, one gate: (1) the approved transitions, ported into the flow phone and the board; (2) the 5-zone feedback under the slider on Manage your spending.
 
+**Split (7 Dec).** Pre-flight (7 Dec) found the library can't carry the reference code yet: no two-mode Page, Button has no fill / label layers, Page header has no editing mode and sits inside the scroll, the chart can't hold the hatch and the Amount line together, helpers missing from the pasted code. So: **run §1, §3 and §4 now (the slider feedback)**. **§2 (transitions) waits** for a library update and its own spec section. Do not build §2 from this section.
+
+Zone edges (placeholder): zone 1 = strictly below `lowest`, zone 5 = strictly above `highest`; each third includes its lower edge.
+
 ### Sources
 | Element | Source |
 |---|---|
