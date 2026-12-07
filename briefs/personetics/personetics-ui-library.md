@@ -464,3 +464,69 @@ Nothing in the screens or `artboard.html` changes.
 
 ### Done
 Hadar looks at the hatch on phone 3: straight, even diagonal lines, nothing broken.
+
+## Stage 3, gate B — transitions and slider feedback (Hadar, 6 Dec)
+
+Two things, one gate: (1) the approved transitions, ported into the flow phone and the board; (2) the 5-zone feedback under the slider on Manage your spending.
+
+### Sources
+| Element | Source |
+|---|---|
+| Library update | Library artifact version `1796638937-da15`. Handoff copy: `~/Developer/personetics-ui-handoff/update-2026-12-07/` (8 files, `MANIFEST.sha256`, `library-manifest-da15.txt`). Changed since 955a: main README (Screens and flows: the edit swap), Page, Page header, Button, Nav, Amount slider, Budget setup card READMEs, `design-system.json`. No code file changed |
+| Every transition: values and code | The approved reference, pasted verbatim into the READMEs (artifact "Spending watch transitions" `1796553862-7a01`, proposal B). `anim()`, drill-down `push()`/`pop()`, `hideOnScroll()` and its CSS: `ui-library/components/Page/README.md`, Behaviour. Back → Cancel CSS: `PageHeader/README.md`, Behaviour. `setBtn()`: `Button/README.md`, Behaviour. The edit swap `swapIn()`/`swapOut()`, `chartIn()`/`chartOut()`, `enter()`/`exit()`: `ui-library/README.md`, Screens and flows. **Port this code. Do not re-derive any behaviour from the prose. Where prose and code disagree, the code wins.** Port only the B branch; `slow` = 1 |
+| 5 feedback zones, variant per zone, live while dragging | `BudgetSetupCard/README.md`, Behaviour (Hadar, 6 Dec). Replaces the 3-state rule (Off below a quarter, above usual stays Normal) |
+| Feedback copy, 5 titles and bodies | Story 1 content doc, "Manage your spending: feedback under the slider" (Hadar, 6 Dec), written out under "Data" below |
+| Zone boundaries between the lines | Placeholder (Claude, 7 Dec; open in the README, waits for Dana's data) |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not redesign, flatten or substitute your own mechanism.
+
+### 1. Library update (copy only; never edit library files by hand)
+In `update-2026-12-07/`: `shasum -a 256 -c MANIFEST.sha256` → 8 OK, else STOP. Copy the 8 files unchanged to the same paths under `case-studies/personetics/ui-library/`. From `ui-library/`: the same manifest → 8 OK, then `library-manifest-da15.txt` → 102 OK.
+
+### 2. Where each transition runs
+`ui-library/` stays read-only. The motion lives in the screen layer: `artboard.html` and `screens/*.js` may change.
+
+| Transition | Flow phone | Board phones |
+|---|---|---|
+| Drill-down: dashboard row → Category page (push); Back → dashboard (pop) | Yes | No: jumps stay instant, with the focus outline |
+| Edit swap: Category page → Manage your spending (`enter()`); Cancel and "Set at…" back (`exit()`) | Yes | No: instant |
+| Inside the edit swap: Back → Cancel (Page header), Button / Floating ↔ Button morph (`setBtn()`), hatch out / Amount line in (`chartIn()`/`chartOut()`), scroll glide to 0 | Yes | – |
+| Page header + Nav hide on scroll | Yes, on scrolling screens | Yes, on phones 1–3 |
+
+- In the flow phone, Category page and Manage your spending are **one page in two modes** (library README, Screens and flows): the chart and the Data blocks stay; only the lower content (transaction list ↔ Budget setup card), the header and the button change. Not a page swap.
+- After "Set at…" the toast shows when `exit(true)` has finished.
+- A tap from either side still moves both (gate A). The flow phone animates whenever its screen changes; the board stays instant.
+- Anything the reference does not cover (e.g. a first save on a not-set category: Data blocks go from 2 to 3, month rows become transactions): list it in pre-flight. Do not invent a motion for it.
+
+### 3. Slider feedback: 5 zones
+Replace the 3-state logic in `manage-your-spending.js`. Zone, by the slider amount:
+
+| Zone | Amount (placeholder boundaries) | Card `zone` |
+|---|---|---|
+| 1 | below `lowest` | `off` |
+| 2 | `lowest` up to the lower third of the band between `lowest` and `highest` | `normal` |
+| 3 | the middle third (the start, halfway, sits here) | `normal` |
+| 4 | the upper third, up to `highest` | `normal` |
+| 5 | above `highest` | `off` |
+
+The card's icon, title and body and the slider's zone follow the drag live. Range ($0 to 2 × usual) and step stay as now.
+
+### 4. Data (`data.json`)
+- `manage.feedback` becomes five entries, zone 1 to 5 (no period at the end):
+
+| Zone | title | body |
+|---|---|---|
+| 1 | Hard to hold | Leaves almost no room compared to usual spend |
+| 2 | A tight squeeze | Could free up cash for other expenses, yet leaves little margin |
+| 3 | Steady ground | Matches what you usually spend, keeping the month in balance |
+| 4 | Room to breathe | Above what you usually spend, trading margin for less cash |
+| 5 | Too wide to guide | Higher than you usually spend, letting spending drift with no cap |
+
+- Remove `offBelowShareOfUsual` if nothing else uses it.
+- Manage your spending notes: remove "Off feedback copy", "\"Fits your normal\" body", "Copy for amounts above usual not written". Change "Slider range, step and Off threshold" to "Slider range and step". Add "Zone boundaries between the lines (placeholder: thirds)". The counter follows.
+
+### Done
+Hadar walks the flow phone: a row slides its Category page in, Back slides it out; "Set up / Edit spending watch" swaps the list for the edit card with the header, button and chart changing together, and Cancel / "Set at…" reverse it; header and Nav hide on scroll down and return on scroll up. On Manage (flow phone and phone 4), dragging walks the feedback through all 5 zones, red only below the blue line and above the red line. Number: no transition over 300ms. Out of scope: slider drag motion, board jumps (instant), the real toast, real zone boundaries, gate C.
