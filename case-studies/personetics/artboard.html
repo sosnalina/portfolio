@@ -23,6 +23,8 @@
       .board__column h2 { margin-top: var(--space-group-large); }
       .board__phone { position: relative; width: var(--board-phone-width); height: var(--board-phone-height); border-radius: var(--radius-screen); }
       .board__phone--focus { outline: 2px solid var(--color-text-primary-black); }
+      /* The flow phone clips its pages: it is the container for motion.push / pop (gate B2). */
+      .board__phone--flow { overflow: hidden; }
       /* No visible scrollbars inside the phones (Fix round 1, B); scrolling still works. */
       .board__phone .pui-page__body { scrollbar-width: none; }
       .board__phone .pui-page__body::-webkit-scrollbar { display: none; }
@@ -45,8 +47,8 @@
     <script type="module">
       import { state, load, connect } from "/case-studies/personetics/screens/state.js";
       import { spendingWatch } from "/case-studies/personetics/screens/spending-watch.js";
-      import { categoryPage } from "/case-studies/personetics/screens/category-page.js";
-      import { manageYourSpending, attachSliderDrag } from "/case-studies/personetics/screens/manage-your-spending.js";
+      import { categoryPage, editablePage, editableChart, categoryBlocks, categoryList, viewLabel, editLabel } from "/case-studies/personetics/screens/category-page.js";
+      import { manageYourSpending, attachSliderDrag, budgetCard } from "/case-studies/personetics/screens/manage-your-spending.js";
 
       var screens = {
         1: function () { return spendingWatch(state); },
@@ -55,9 +57,21 @@
         4: function () { return manageYourSpending(state); },
       };
       var phones = {};
-      // Flow phone: one of the board's screens at a time, same state and actions (Stage 3, gate A).
-      var flow = { phone: null, screen: 1 };
+      var UI = window.PersoneticsUI;
+      // Flow phone (Stage 3, gate A; transitions, gate B2): the dashboard, and over it screens 2-4 as one editable page.
+      // dash: the dashboard page; top: the editable page over it (or null); cat: its category; parts: its chart, blocks,
+      // swap; snap: the category state it shows. busy: a motion is running (nothing re-renders; dirty, dashDirty and
+      // toast wait for its end). want: the screen the flow phone goes to next.
+      var flow = { phone: null, screen: 1, dash: null, top: null, cat: null, parts: null, snap: null,
+        busy: false, want: 1, dirty: false, dashDirty: false, toast: null };
       var toastTimer = null;
+
+      // Header and Nav hide on scroll, on every page that scrolls (gate B2). A re-render starts with them shown (§4.5);
+      // attached a frame later, so restoring the scroll position is not taken for a scroll down.
+      function watchScroll(page) {
+        if (!page.classList.contains("pui-page--floating") && !page.classList.contains("pui-page--nav")) return;
+        requestAnimationFrame(function () { UI.motion.hideOnScroll(page); });
+      }
 
       // keep: a re-render of the same screen keeps its scroll positions; a new screen starts at the top.
       function renderInto(host, id, keep) {
@@ -68,36 +82,149 @@
         if (old) host.replaceChild(page, old); else host.insertBefore(page, host.firstChild);
         var nb = page.querySelector(".pui-page__body");
         if (nb) nb.scrollTop = top;
+        watchScroll(page);
       }
 
       function render(ids) {
         ids.forEach(function (id) { renderInto(phones[id], id, true); });
-        if (ids.indexOf(flow.screen) !== -1) renderInto(flow.phone, flow.screen, true);
+        if (ids.indexOf(1) !== -1) flow.dashDirty = true;
+        if (flow.top && ids.some(function (id) { return id !== 1; })) flow.dirty = true;
+        // After the action's focus(): a transition it starts runs first, the state follows when it ends.
+        Promise.resolve().then(flowSettle);
       }
 
       function focus(id) {
         Object.keys(phones).forEach(function (k) { phones[k].classList.toggle("board__phone--focus", +k === id); });
         phones[id].scrollIntoView({ block: "nearest", inline: "nearest" });
-        if (flow.screen !== id) { flow.screen = id; renderInto(flow.phone, id, false); }
+        flow.want = id;
+        flowGo();
+      }
+
+      // ---- Flow phone ----
+
+      function flowCat(id) { return id === 4 ? state.manage.category : state.view[id]; }
+      function snapOf(cat) { var c = state.cats[cat]; return [c.watched, c.planned, c.spent, c.freedUp].join(); }
+
+      // The dashboard, built or rebuilt in place (also while hidden under the editable page, §4.4).
+      function flowDashboard(keep) {
+        var top = keep && flow.dash ? flow.dash.querySelector(".pui-page__body").scrollTop : 0;
+        var page = screens[1]();
+        if (flow.dash) flow.phone.replaceChild(page, flow.dash); else flow.phone.insertBefore(page, flow.phone.firstChild);
+        page.querySelector(".pui-page__body").scrollTop = top;
+        watchScroll(page);
+        flow.dash = page;
+      }
+
+      function flowEditable(cat, editing) {
+        var parts = editablePage(state, cat, editing);
+        flow.cat = cat; flow.parts = parts; flow.snap = snapOf(cat);
+        watchScroll(parts.page);
+        return parts.page;
+      }
+
+      function swapPart(name, elm) { flow.parts[name].replaceWith(elm); flow.parts[name] = elm; }
+
+      // No whole-page re-render on the editable page: the chart, the Data blocks, the lists in the EditSwap and the
+      // button replaced in place.
+      function flowApply(editing) {
+        var cat = flow.cat, p = flow.parts;
+        swapPart("chart", editableChart(state, cat, editing));
+        swapPart("blocks", categoryBlocks(state, cat));
+        var view = p.swap._pui.view, edit = p.swap._pui.edit;
+        if (snapOf(cat) !== flow.snap) view.replaceChild(categoryList(state, cat), view.firstChild);
+        edit.replaceChild(budgetCard(state), edit.firstChild);
+        UI.motion.setButton(p.page._pui.button, editing || !state.cats[cat].watched,
+          editing ? editLabel(state) : viewLabel(state, cat), true);
+        flow.snap = snapOf(cat);
+      }
+
+      // A save (first or not, §3 and §4.2): before exitEdit, the list, the chart (new planned, edit) and the Data blocks.
+      function flowPreSave() {
+        var cat = flow.cat, view = flow.parts.swap._pui.view;
+        view.replaceChild(categoryList(state, cat), view.firstChild);
+        swapPart("chart", editableChart(state, cat, true));
+        swapPart("blocks", categoryBlocks(state, cat));
+        flow.snap = snapOf(cat);
+      }
+
+      function flowRun(motion) {
+        flow.busy = true;
+        motion.then(function () { flow.busy = false; flowSettle(); flowGo(); });
+      }
+
+      // The state that waited, applied when no motion runs.
+      function flowSettle() {
+        if (flow.busy) return;
+        if (flow.dashDirty || !flow.dash) { flow.dashDirty = false; flowDashboard(true); }
+        if (flow.dirty) { flow.dirty = false; if (flow.top) flowApply(flow.screen === 4); }
+        if (flow.toast) {
+          var t = placeToast(flow.phone, flow.toast);
+          flow.toast = null;
+          setTimeout(function () { t.remove(); }, state.data.toast.ms);
+        }
+      }
+
+      // Transitions by the screen the flow phone leaves and the one it goes to (gate B2 §3), in one place.
+      // A different category than the editable page shows: no motion, rebuilt for the target (§4.1).
+      function flowGo() {
+        if (flow.busy) return;
+        var id = flow.want, from = flow.screen;
+        var same = id !== 1 && flow.top && flow.cat === flowCat(id);
+        if (id === from && (id === 1 || same)) return;
+        flow.screen = id;
+        var p = flow.parts;
+        if (from === 1 && (id === 2 || id === 3)) {
+          var page = flowEditable(flowCat(id), false);
+          flow.top = page;
+          return flowRun(UI.motion.push(flow.phone, flow.dash, page));
+        }
+        if ((from === 2 || from === 3) && id === 1) {
+          var top = flow.top;
+          flow.top = null; flow.parts = null; flow.cat = null;
+          return flowRun(UI.motion.pop(flow.phone, top, flow.dash));
+        }
+        if (same && from !== 4 && id === 4) {
+          flowApply(false);
+          return flowRun(UI.motion.enterEdit(p.page, p.swap, p.chart, editLabel(state)));
+        }
+        if (same && from === 4) {
+          if (snapOf(flow.cat) !== flow.snap) flowPreSave();
+          // Cancel resets the slider after exitEdit (§4.3): the render it made is applied when the motion ends.
+          return flowRun(UI.motion.exitEdit(p.page, p.swap, p.chart, viewLabel(state, flow.cat), !state.cats[flow.cat].watched));
+        }
+        // Anything else: instant.
+        if (id === 1) {
+          if (flow.top) { flow.top.remove(); flow.top = null; flow.parts = null; flow.cat = null; }
+          flowDashboard(false);
+          return;
+        }
+        var next = flowEditable(flowCat(id), id === 4);
+        next.classList.add("pui-page--pushed"); // over the dashboard, as push leaves a page
+        if (flow.top) flow.phone.replaceChild(next, flow.top); else flow.phone.appendChild(next);
+        flow.top = next;
       }
 
       // Placeholder toast (Material 3 snackbar): one line inside the phone, above its bottom control, 4 s, instant.
+      function placeToast(host, text) {
+        var t = document.createElement("div");
+        t.className = "board__toast text-item-title";
+        t.setAttribute("role", "status");
+        t.textContent = text;
+        var button = host.querySelector(".pui-button");
+        var hostRect = host.getBoundingClientRect();
+        t.style.bottom = "calc(" + (hostRect.bottom - button.getBoundingClientRect().top) + "px + var(--space-group-small))";
+        host.appendChild(t);
+        return t;
+      }
+
       function toast(id, text) {
         document.querySelectorAll(".board__toast").forEach(function (old) { old.remove(); });
         clearTimeout(toastTimer);
-        // The board phone, and the flow phone too when it is on the same screen.
-        var hosts = flow.screen === id ? [phones[id], flow.phone] : [phones[id]];
-        var shown = hosts.map(function (host) {
-          var t = document.createElement("div");
-          t.className = "board__toast text-item-title";
-          t.setAttribute("role", "status");
-          t.textContent = text;
-          var button = host.querySelector(".pui-button");
-          var hostRect = host.getBoundingClientRect();
-          t.style.bottom = "calc(" + (hostRect.bottom - button.getBoundingClientRect().top) + "px + var(--space-group-small))";
-          host.appendChild(t);
-          return t;
-        });
+        var shown = [placeToast(phones[id], text)];
+        // The flow phone too when it is on the same screen: after exitEdit has finished (gate B2).
+        if (flow.screen === id) {
+          if (flow.busy) flow.toast = text; else shown.push(placeToast(flow.phone, text));
+        }
         toastTimer = setTimeout(function () { shown.forEach(function (t) { t.remove(); }); }, state.data.toast.ms);
       }
 
@@ -127,7 +254,7 @@
         // Flow phone: same box as the board phones, a name below, no notes, not counted.
         var flowCol = document.getElementById("flow");
         flow.phone = document.createElement("div");
-        flow.phone.className = "board__phone";
+        flow.phone.className = "board__phone board__phone--flow";
         var flowName = document.createElement("h2");
         flowName.textContent = "Spending watch flow";
         flowCol.append(flow.phone, flowName);
@@ -135,7 +262,10 @@
         connect({ render: render, focus: focus, toast: toast });
         render([1, 2, 3, 4]);
         attachSliderDrag(phones[4], state);
-        attachSliderDrag(flow.phone, state);
+        attachSliderDrag(flow.phone, state, {
+          chart: function (amount) { return (flow.parts.chart = editableChart(state, flow.cat, true, amount)); },
+          busy: function () { return flow.busy; },
+        });
       });
     </script>
   </body>

@@ -643,6 +643,8 @@ img.pui-data-block__icon{background:none}
   --page-floating-clearance: 122px; /* Button / Floating's height: content can scroll clear of it */
   --page-nav-clearance: calc(86px + var(--space-group-large) - var(--space-group-small)); /* Nav's height + its lift */
   position:relative; flex:none; display:flex; flex-direction:column; box-sizing:border-box; overflow:hidden;
+  isolation:isolate; /* the page keeps its layers (header, Nav, floating button: z-index 2) to itself, so a page under
+     another can't paint them over it (7 Dec fix: a rebuilt dashboard's Nav showed over the pushed page) */
   width:var(--page-width); height:var(--page-height); border-radius:var(--radius-screen);
   background:var(--color-surface-item); font-family:var(--font-sans);
 }
@@ -679,11 +681,12 @@ img.pui-data-block__icon{background:none}
   .pui-page-header--editable .pui-page-header__title{transition:none}
 }
 /* Edit mode (7 Dec; library README, Screens and flows): the page stops scrolling, its content fills the height down to
-   the button, which stays where a Page bottom "button" puts it (70 tall + the page's bottom padding + the gap). */
-.pui-page--editing .pui-page__body{overflow-y:hidden; padding-bottom:calc(var(--page-button-height) + 2 * var(--space-group-large))}
+   the button, which stays where a Page bottom "button" puts it (70 tall + the page's bottom padding + the gap).
+   .pui-page.pui-page--editing: one class more than the floating-page rules below, so edit mode wins (7 Dec fix). */
+.pui-page.pui-page--editing .pui-page__body{overflow-y:hidden; padding-bottom:calc(var(--page-button-height) + 2 * var(--space-group-large))}
 .pui-page{--page-button-height: 70px} /* the Button's height */
-.pui-page--editing .pui-page__content{flex:1 1 auto; min-height:0}
-.pui-page--editing .pui-page__content > *{flex:1 1 auto; min-height:0}
+.pui-page.pui-page--editing .pui-page__content{flex:1 1 auto; min-height:0}
+.pui-page.pui-page--editing .pui-page__content > *{flex:1 1 auto; min-height:0}
 /* Edit swap: view (list) and edit (card) in one grid cell; in edit mode it fills the height left */
 .pui-edit-swap{display:grid; grid-template:minmax(0, 1fr) / minmax(0, 1fr); flex:1 1 auto; min-height:0}
 .pui-edit-swap__view, .pui-edit-swap__edit{grid-area:1 / 1; min-height:0}

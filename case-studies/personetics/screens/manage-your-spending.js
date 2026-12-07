@@ -19,21 +19,10 @@ export function manageYourSpending(state) {
     icon: false,
     blocks: c.watched ? two.concat([{ amount: money(c.freedUp, true), label: d.blocksEdit[2], amountColor: "black" }]) : two,
   });
-  var range = sliderRange(cat);
-  var fb = feedbackAt(state, m.amount);
-  var card = UI.BudgetSetupCard({
-    zone: fb.zone,
-    slider: { value: (m.amount - range.min) / (range.max - range.min), label: money(m.amount, true), dragging: m.dragging },
-    title: fb.title,
-    body: fb.body,
-    notify: m.notify,
-    notifyLabel: d.notifyLabel,
-    onNotifyChange: actions.setNotify,
-  });
   // The card fills the height the screen leaves it.
   var cardBox = document.createElement("div");
   cardBox.style.cssText = "flex:1 1 auto; min-height:0";
-  cardBox.appendChild(card);
+  cardBox.appendChild(budgetCard(state));
 
   return UI.Page({
     title: fill(d.title, { category: cat }),
@@ -43,6 +32,22 @@ export function manageYourSpending(state) {
     bottom: "button",
     button: { label: fill(d.button, { amount: money(m.amount) }), onClick: actions.save },
     content: stack([chart, blocks, cardBox], true),
+  });
+}
+
+// The Budget setup card for the draft (also the flow phone's edit card).
+export function budgetCard(state) {
+  var m = state.manage;
+  var range = sliderRange(m.category);
+  var fb = feedbackAt(state, m.amount);
+  return window.PersoneticsUI.BudgetSetupCard({
+    zone: fb.zone,
+    slider: { value: (m.amount - range.min) / (range.max - range.min), label: money(m.amount, true), dragging: m.dragging },
+    title: fb.title,
+    body: fb.body,
+    notify: m.notify,
+    notifyLabel: state.data.manage.notifyLabel,
+    onNotifyChange: actions.setNotify,
   });
 }
 
@@ -72,7 +77,9 @@ var dragPhones = [];
 // Drag only: the host listens on the phone (it outlives each re-render). While dragging nothing re-renders: the cards,
 // the button label and the chart's Amount line update in place through the library (Fix round 3); on release the knob
 // glides to the rounded amount, then the state settles as before.
-export function attachSliderDrag(phoneEl, state) {
+// opts (flow phone, gate B2): chart(amount) builds that phone's chart; busy() true while a motion runs (left alone then).
+export function attachSliderDrag(phoneEl, state, opts) {
+  phoneEl._dragOpts = opts || {};
   dragPhones.push(phoneEl);
   var active = null;
   // Over the knob's travel, not the whole track (Amount slider README): 13 = inset 5 + half the 16 knob.
@@ -87,8 +94,12 @@ export function attachSliderDrag(phoneEl, state) {
     var amount = Math.round((range.min + share * (range.max - range.min)) / step) * step;
     return Math.max(range.min, Math.min(range.max, amount));
   }
+  // Only a card on screen: the flow phone's edit card is hidden (display none) in view mode.
   function shown() {
-    return dragPhones.filter(function (p) { return p.querySelector(".pui-budget-setup-card"); });
+    return dragPhones.filter(function (p) {
+      var card = p.querySelector(".pui-budget-setup-card");
+      return card && card.getClientRects().length > 0 && !(p._dragOpts.busy && p._dragOpts.busy());
+    });
   }
   function move(x) {
     var UI = window.PersoneticsUI;
@@ -102,7 +113,7 @@ export function attachSliderDrag(phoneEl, state) {
       if (!changed) return;
       UI.motion.setButton(p.querySelector(".pui-button"), true, fill(state.data.manage.button, { amount: money(amount) }), true);
       var chart = p.querySelector(".pui-spending-chart");
-      chart.replaceWith(amountChart(state, amount));
+      chart.replaceWith(p._dragOpts.chart ? p._dragOpts.chart(amount) : amountChart(state, amount));
     });
   }
   phoneEl.addEventListener("pointerdown", function (e) {

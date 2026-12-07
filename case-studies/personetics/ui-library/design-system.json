@@ -100,9 +100,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-12-07T11:35:00Z",
+    "at": "2026-12-07T12:50:00Z",
     "by": "Hadar",
     "via": "Claude chat",
-    "note": "Amount slider tooltip: the bubble stays centred over the knob and shifts only at the track's ends (Hadar, 7 Dec). Before: slider drag and feedback motion (50d0)."
+    "note": "Fix: every Page keeps its own layers (isolation), so a page underneath can't paint its header or Nav over the page on top. Before: edit mode wins over floating page (bf18)."
   }
 }
