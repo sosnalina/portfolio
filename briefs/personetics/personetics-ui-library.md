@@ -562,6 +562,29 @@ In `update-2026-12-07c/`: `shasum -a 256 -c MANIFEST.sha256` → 12 OK, else STO
 ### Done
 On Manage (phone 4 and the flow phone), Dining (lowest $270, highest $342): the track runs $250 to $360 (each red end about 15% of it); Steady ground $290 to $320 (the band's middle half, $288–$324, on the $10 step), "A tight squeeze" $270 to $280, "Room to breathe" $330 to $340. Dragging past either line turns it red. Every phone looks as before otherwise.
 
+## Stage 3, gate B, fix round 2 — slider ends (Hadar, 7 Dec)
+
+Hadar in the browser (Transportation): at the low end ($500) the knob and the amount tooltip left the track and the card; the fill disappeared. Cause, in the library: the knob sat at value × width minus its size, so at 0 it was off the track (Claude's bug, now fixed in the library). The zones are right as built: $530 is below the blue line ($540), so red; $540 is "A tight squeeze".
+
+### Sources
+| Element | Source |
+|---|---|
+| Knob travel, fill, tooltip at the ends, drag mapping | Library `1796641360-c722`, Amount slider README ("Knob and tooltip at the ends"); `bundle.js` and `bundle.css`. Handoff `~/Developer/personetics-ui-handoff/update-2026-12-07d/` (4 files, `MANIFEST.sha256`, `library-manifest-c722.txt`) |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report.
+
+### 1. Library update (copy only)
+In `update-2026-12-07d/`: `shasum -a 256 -c MANIFEST.sha256` → 4 OK, else STOP. Copy the 4 files unchanged under `ui-library/`. From `ui-library/`: the same manifest → 4 OK, then `library-manifest-c722.txt` → 102 OK.
+
+### 2. Drag (`manage-your-spending.js`, `attachSliderDrag`)
+Map the pointer over the knob's travel, as the README says: share = (x − track left − 13) / (track width − 26), clamped 0..1; then amount = min + share × (max − min), snapped to $10 and clamped, as now. Nothing else changes.
+
+### Done
+On Manage (phone 4 and the flow phone), drag to both ends of each category: the knob stays inside the track, the fill always reaches it, the amount bubble stays over the track with its pointer on the knob, and the far left reaches the lowest amount, the far right the highest.
+
 ## Stage 3, gate B2 — transitions (Hadar, 6 Dec; library motion, 7 Dec)
 
 The approved transitions in the flow phone, plus hide on scroll everywhere. Gate B's pre-flight (7 Dec) found the library couldn't carry the reference, so the motion is now **built into the library** (`PersoneticsUI.motion`). This gate only wires the screens to it.
@@ -569,7 +592,7 @@ The approved transitions in the flow phone, plus hide on scroll everywhere. Gate
 ### Sources
 | Element | Source |
 |---|---|
-| Library | Version `1796640551-b118` (motion since `36f8`), copied in gate B, fix round 1 |
+| Library | Version `1796641360-c722` (motion since `36f8`), copied in gate B, fix rounds 1–2 |
 | Every motion: values, curves, order | Inside the library: `motion.push` / `pop`, `hideOnScroll`, `enterEdit` / `exitEdit` (they call `swapIn` / `swapOut`, `setButton`, `chartIn` / `chartOut`). Ported from the approved reference ("Spending watch transitions" 1796553862-7a01, proposal B). **Call them. Never write a motion in the screen layer** |
 | Editable page: `Page({editable, editing})`, `EditSwap`, SpendingChart `edit`, `page._pui` | `ui-library/components/index.d.ts`; Page README; library README, Screens and flows |
 | First save on a not-set category | Library README, Screens and flows (Claude, 7 Dec) |
@@ -581,7 +604,7 @@ The approved transitions in the flow phone, plus hide on scroll everywhere. Gate
 **Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not edit `ui-library/`; do not write your own motion.
 
 ### 1. Library (already copied)
-The library with the motion arrives with gate B, fix round 1 (handoff `update-2026-12-07c`, library `1796640551-b118`; it contains everything in `update-2026-12-07b`). Here: from `ui-library/`, `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-07c/library-manifest-b118.txt` → 102 OK, else STOP. No copy.
+The library with the motion arrives with gate B, fix rounds 1–2 (handoffs `update-2026-12-07c` and `-07d`, library `1796641360-c722`). Here: from `ui-library/`, `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-07d/library-manifest-c722.txt` → 102 OK, else STOP. No copy.
 
 ### 2. Board phones (1–4)
 - Unchanged, except: every page that scrolls (`bottom` "floating" or "nav") gets `PersoneticsUI.motion.hideOnScroll(page)` after each render.
