@@ -626,7 +626,7 @@ In `update-2026-12-07f/`: `shasum -a 256 -c MANIFEST.sha256` → 3 OK, else STOP
 ### Done
 Dragging on Manage: the bubble stays centred over the knob through the middle; only near either end it shifts to stay over the track, its pointer still on the knob.
 
-## Stage 3, gate B2 — transitions (Hadar, 6 Dec; library motion, 7 Dec)
+## Stage 3, gate B2 — transitions (Hadar, 6 Dec; library motion, 7 Dec) — DONE 3763f9d
 
 The approved transitions in the flow phone, plus hide on scroll everywhere. Gate B's pre-flight (7 Dec) found the library couldn't carry the reference, so the motion is now **built into the library** (`PersoneticsUI.motion`). This gate only wires the screens to it.
 
