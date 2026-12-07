@@ -633,7 +633,7 @@ The approved transitions in the flow phone, plus hide on scroll everywhere. Gate
 ### Sources
 | Element | Source |
 |---|---|
-| Library | Version `1796645312-bf18` (motion since `36f8`; bf18 fixes edit mode on a floating Page, 7 Dec), handoff `update-2026-12-07g` |
+| Library | Version `1796647704-701f` (motion since `36f8`; bf18 fixes edit mode on a floating Page, 7 Dec; 701f: a Page keeps its layers, so a page underneath can't paint over it, 7 Dec), handoff `update-2026-12-07h` |
 | Every motion: values, curves, order | Inside the library: `motion.push` / `pop`, `hideOnScroll`, `enterEdit` / `exitEdit` (they call `swapIn` / `swapOut`, `setButton`, `chartIn` / `chartOut`). Ported from the approved reference ("Spending watch transitions" 1796553862-7a01, proposal B). **Call them. Never write a motion in the screen layer** |
 | Editable page: `Page({editable, editing})`, `EditSwap`, SpendingChart `edit`, `page._pui` | `ui-library/components/index.d.ts`; Page README; library README, Screens and flows |
 | First save on a not-set category | Library README, Screens and flows (Claude, 7 Dec) |
@@ -645,7 +645,7 @@ The approved transitions in the flow phone, plus hide on scroll everywhere. Gate
 **Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not edit `ui-library/`; do not write your own motion.
 
 ### 1. Library update (copy only)
-Copy `components/bundle.css` and `design-system.json` from `~/Developer/personetics-ui-handoff/update-2026-12-07g/` (its MANIFEST.sha256 → 2 OK first). Then from `ui-library/`, `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-07g/library-manifest-bf18.txt` → 102 OK, else STOP. On Manage the slider drag already updates the card in place (fix round 3): keep it.
+Copy `components/bundle.css` and `design-system.json` from `~/Developer/personetics-ui-handoff/update-2026-12-07h/` (its MANIFEST.sha256 → 2 OK first). Then from `ui-library/`, `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-07h/library-manifest-701f.txt` → 102 OK, else STOP. On Manage the slider drag already updates the card in place (fix round 3): keep it.
 
 ### 2. Board phones (1–4)
 - Unchanged, except: every page that scrolls (`bottom` "floating" or "nav") gets `PersoneticsUI.motion.hideOnScroll(page)` after each render.
