@@ -535,6 +535,33 @@ The card's icon, title and body and the slider's zone follow the drag live. Rang
 ### Done
 Hadar walks the flow phone: a row slides its Category page in, Back slides it out; "Set up / Edit spending watch" swaps the list for the edit card with the header, button and chart changing together, and Cancel / "Set at…" reverse it; header and Nav hide on scroll down and return on scroll up. On Manage (flow phone and phone 4), dragging walks the feedback through all 5 zones, red only below the blue line and above the red line. Number: no transition over 300ms. Out of scope: slider drag motion, board jumps (instant), the real toast, real zone boundaries, gate C.
 
+## Stage 3, gate B, fix round 1 — slider proportions (Hadar, 7 Dec)
+
+Hadar in the browser: the red zones took almost half the slider each, so the sweet spot was hard to hit, and $280 on Dining read as "A tight squeeze". She picked new proportions on a playable comparison (7 Dec).
+
+### Sources
+| Element | Source |
+|---|---|
+| Range ends, zone boundaries | Library `1796640551-b118`: Amount slider README (Behaviour, Range ends) and Budget setup card README (Behaviour, Zone boundaries). Each red end = 15% of the track; Steady ground = the middle 50% of the band between the lines; zones 2 and 4 = the outer quarters; each zone includes its lower edge |
+| Library update | Handoff `~/Developer/personetics-ui-handoff/update-2026-12-07c/` (12 files, `MANIFEST.sha256`, `library-manifest-b118.txt`). The two READMEs above, plus the library motion for gate B2 (`bundle.js`, `bundle.css`, `index.d.ts` and READMEs: static look unchanged) |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report.
+
+### 1. Library update (copy only)
+In `update-2026-12-07c/`: `shasum -a 256 -c MANIFEST.sha256` → 12 OK, else STOP. Copy the 12 files unchanged to the same paths under `ui-library/`. From `ui-library/`: the same manifest → 12 OK, then `library-manifest-b118.txt` → 102 OK.
+
+### 2. Range and zones (`state.js`, `manage-your-spending.js`, `data.json`)
+- Slider range per category, from the README formula: track = (highest − lowest) / 0.7; min = lowest − 0.15 × track; max = highest + 0.15 × track. Replaces $0 to 2 × usual (`rangeTimesUsual`; remove it if nothing else uses it). The slider's position = (amount − min) / (max − min); the drag maps back the same way and snaps to the step ($10), clamped to min..max.
+- Zones: 1 below lowest; 2 from lowest; 3 from lowest + 0.25 × band; 4 from lowest + 0.75 × band; 5 above highest (band = highest − lowest). Replaces the thirds.
+- The start stays halfway (zone 3). Notes: remove "Zone boundaries between the lines (placeholder: thirds)"; remove "Slider range and step" too if nothing in it is a placeholder any more. The counter follows.
+- Nothing else changes. `PersoneticsUI.motion` arrives with the copy; nothing uses it yet.
+
+### Done
+On Manage (phone 4 and the flow phone), Dining (lowest $270, highest $342): the track runs about $255 to $357, each red end 15% of it; Steady ground $290 to $320 (the band's middle half, $288–$324, on the $10 step), "A tight squeeze" $270 to $280, "Room to breathe" $330 to $340. Dragging past either line turns it red. Every phone looks as before otherwise.
+
 ## Stage 3, gate B2 — transitions (Hadar, 6 Dec; library motion, 7 Dec)
 
 The approved transitions in the flow phone, plus hide on scroll everywhere. Gate B's pre-flight (7 Dec) found the library couldn't carry the reference, so the motion is now **built into the library** (`PersoneticsUI.motion`). This gate only wires the screens to it.
@@ -542,7 +569,7 @@ The approved transitions in the flow phone, plus hide on scroll everywhere. Gate
 ### Sources
 | Element | Source |
 |---|---|
-| Library update | Library artifact version `1796639864-36f8`. Handoff: `~/Developer/personetics-ui-handoff/update-2026-12-07b/` (10 files, `MANIFEST.sha256`, `library-manifest-36f8.txt`). Changed: `bundle.js`, `bundle.css`, `index.d.ts`, main README, Page, Page header, Button, Nav, SpendingChart READMEs, `design-system.json` |
+| Library | Version `1796640551-b118` (motion since `36f8`), copied in gate B, fix round 1 |
 | Every motion: values, curves, order | Inside the library: `motion.push` / `pop`, `hideOnScroll`, `enterEdit` / `exitEdit` (they call `swapIn` / `swapOut`, `setButton`, `chartIn` / `chartOut`). Ported from the approved reference ("Spending watch transitions" 1796553862-7a01, proposal B). **Call them. Never write a motion in the screen layer** |
 | Editable page: `Page({editable, editing})`, `EditSwap`, SpendingChart `edit`, `page._pui` | `ui-library/components/index.d.ts`; Page README; library README, Screens and flows |
 | First save on a not-set category | Library README, Screens and flows (Claude, 7 Dec) |
@@ -553,8 +580,8 @@ The approved transitions in the flow phone, plus hide on scroll everywhere. Gate
 
 **Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not edit `ui-library/`; do not write your own motion.
 
-### 1. Library update (copy only)
-In `update-2026-12-07b/`: `shasum -a 256 -c MANIFEST.sha256` → 10 OK, else STOP. Copy the 10 files unchanged to the same paths under `ui-library/`. From `ui-library/`: the same manifest → 10 OK, then `library-manifest-36f8.txt` → 102 OK.
+### 1. Library (already copied)
+The library with the motion arrives with gate B, fix round 1 (handoff `update-2026-12-07c`, library `1796640551-b118`; it contains everything in `update-2026-12-07b`). Here: from `ui-library/`, `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-07c/library-manifest-b118.txt` → 102 OK, else STOP. No copy.
 
 ### 2. Board phones (1–4)
 - Unchanged, except: every page that scrolls (`bottom` "floating" or "nav") gets `PersoneticsUI.motion.hideOnScroll(page)` after each render.
