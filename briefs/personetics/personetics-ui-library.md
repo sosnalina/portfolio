@@ -554,13 +554,13 @@ Hadar in the browser: the red zones took almost half the slider each, so the swe
 In `update-2026-12-07c/`: `shasum -a 256 -c MANIFEST.sha256` → 12 OK, else STOP. Copy the 12 files unchanged to the same paths under `ui-library/`. From `ui-library/`: the same manifest → 12 OK, then `library-manifest-b118.txt` → 102 OK.
 
 ### 2. Range and zones (`state.js`, `manage-your-spending.js`, `data.json`)
-- Slider range per category, from the README formula: track = (highest − lowest) / 0.7; min = lowest − 0.15 × track; max = highest + 0.15 × track. Replaces $0 to 2 × usual (`rangeTimesUsual`; remove it if nothing else uses it). The slider's position = (amount − min) / (max − min); the drag maps back the same way and snaps to the step ($10), clamped to min..max.
+- Slider range per category, from the README formula: track = (highest − lowest) / 0.7; min = lowest − 0.15 × track; max = highest + 0.15 × track. Replaces $0 to 2 × usual (`rangeTimesUsual`; remove it if nothing else uses it). Round the two ends outward to the step: min down, max up to the nearest $10 (Dining $250 to $360), so the knob reaches both ends and every amount is on the step. The slider's position = (amount − min) / (max − min); the drag maps back the same way and snaps to the step ($10), clamped to min..max. Replace `sliderMax` / `rangeTimesUsual` with a per-category min and max. Drop the "Slider range and step" note: the step isn't a placeholder, and the range follows the lines, which have their own note.
 - Zones: 1 below lowest; 2 from lowest; 3 from lowest + 0.25 × band; 4 from lowest + 0.75 × band; 5 above highest (band = highest − lowest). Replaces the thirds.
 - The start stays halfway (zone 3). Notes: remove "Zone boundaries between the lines (placeholder: thirds)"; remove "Slider range and step" too if nothing in it is a placeholder any more. The counter follows.
 - Nothing else changes. `PersoneticsUI.motion` arrives with the copy; nothing uses it yet.
 
 ### Done
-On Manage (phone 4 and the flow phone), Dining (lowest $270, highest $342): the track runs about $255 to $357, each red end 15% of it; Steady ground $290 to $320 (the band's middle half, $288–$324, on the $10 step), "A tight squeeze" $270 to $280, "Room to breathe" $330 to $340. Dragging past either line turns it red. Every phone looks as before otherwise.
+On Manage (phone 4 and the flow phone), Dining (lowest $270, highest $342): the track runs $250 to $360 (each red end about 15% of it); Steady ground $290 to $320 (the band's middle half, $288–$324, on the $10 step), "A tight squeeze" $270 to $280, "Room to breathe" $330 to $340. Dragging past either line turns it red. Every phone looks as before otherwise.
 
 ## Stage 3, gate B2 — transitions (Hadar, 6 Dec; library motion, 7 Dec)
 
