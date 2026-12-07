@@ -465,7 +465,7 @@ Nothing in the screens or `artboard.html` changes.
 ### Done
 Hadar looks at the hatch on phone 3: straight, even diagonal lines, nothing broken.
 
-## Stage 3, gate B — transitions and slider feedback (Hadar, 6 Dec)
+## Stage 3, gate B — transitions and slider feedback (Hadar, 6 Dec) (§1, §3, §4; §2 superseded by B2) — DONE caae178
 
 Two things, one gate: (1) the approved transitions, ported into the flow phone and the board; (2) the 5-zone feedback under the slider on Manage your spending.
 
@@ -535,7 +535,7 @@ The card's icon, title and body and the slider's zone follow the drag live. Rang
 ### Done
 Hadar walks the flow phone: a row slides its Category page in, Back slides it out; "Set up / Edit spending watch" swaps the list for the edit card with the header, button and chart changing together, and Cancel / "Set at…" reverse it; header and Nav hide on scroll down and return on scroll up. On Manage (flow phone and phone 4), dragging walks the feedback through all 5 zones, red only below the blue line and above the red line. Number: no transition over 300ms. Out of scope: slider drag motion, board jumps (instant), the real toast, real zone boundaries, gate C.
 
-## Stage 3, gate B, fix round 1 — slider proportions (Hadar, 7 Dec)
+## Stage 3, gate B, fix round 1 — slider proportions (Hadar, 7 Dec) — DONE caae178
 
 Hadar in the browser: the red zones took almost half the slider each, so the sweet spot was hard to hit, and $280 on Dining read as "A tight squeeze". She picked new proportions on a playable comparison (7 Dec).
 
@@ -562,7 +562,7 @@ In `update-2026-12-07c/`: `shasum -a 256 -c MANIFEST.sha256` → 12 OK, else STO
 ### Done
 On Manage (phone 4 and the flow phone), Dining (lowest $270, highest $342): the track runs $250 to $360 (each red end about 15% of it); Steady ground $290 to $320 (the band's middle half, $288–$324, on the $10 step), "A tight squeeze" $270 to $280, "Room to breathe" $330 to $340. Dragging past either line turns it red. Every phone looks as before otherwise.
 
-## Stage 3, gate B, fix round 2 — slider ends (Hadar, 7 Dec)
+## Stage 3, gate B, fix round 2 — slider ends (Hadar, 7 Dec) — DONE caae178
 
 Hadar in the browser (Transportation): at the low end ($500) the knob and the amount tooltip left the track and the card; the fill disappeared. Cause, in the library: the knob sat at value × width minus its size, so at 0 it was off the track (Claude's bug, now fixed in the library). The zones are right as built: $530 is below the blue line ($540), so red; $540 is "A tight squeeze".
 
@@ -585,7 +585,7 @@ Map the pointer over the knob's travel, as the README says: share = (x − track
 ### Done
 On Manage (phone 4 and the flow phone), drag to both ends of each category: the knob stays inside the track, the fill always reaches it, the amount bubble stays over the track with its pointer on the knob, and the far left reaches the lowest amount, the far right the highest.
 
-## Stage 3, gate B, fix round 3 — smooth drag, feedback motion (Hadar, 7 Dec)
+## Stage 3, gate B, fix round 3 — smooth drag, feedback motion (Hadar, 7 Dec) — DONE caae178
 
 Hadar in the browser: the knob jumps step by step ($10 ≈ 14px), and the feedback text just swaps. She approved the fix on a playable comparison (7 Dec): the knob follows the finger smoothly, the amount rounds to $10, the knob glides to it on release; the feedback crossfades on a zone change.
 
@@ -610,7 +610,7 @@ In `update-2026-12-07e/`: `shasum -a 256 -c MANIFEST.sha256` → 6 OK, else STOP
 ### Done
 On Manage (phone 4 and the flow phone): the knob slides smoothly under the finger, the bubble shows round $10 amounts, the knob settles onto the amount on release; crossing a zone, the feedback fades and rises into the new text and the fill fades between blue and red. Nothing else changes.
 
-## Stage 3, gate B, fix round 4 — tooltip stays centred (Hadar, 7 Dec)
+## Stage 3, gate B, fix round 4 — tooltip stays centred (Hadar, 7 Dec) — DONE caae178
 
 Hadar in the browser: the amount bubble shifted off the knob from the middle of the range, long before it needed to. Fixed in the library (`bundle.css` only): the bubble stays centred over the knob and shifts only at the track's ends.
 
