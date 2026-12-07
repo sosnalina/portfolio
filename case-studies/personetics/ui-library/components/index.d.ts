@@ -113,6 +113,10 @@ export interface PageHeaderProps {
   /** Default "cancel". */
   cancelLabel?: string;
   onCancel?: () => void;
+  /** View and edit mode on one page (7 Dec): back and cancel both in the DOM; class pui-page-header--editing shows cancel. Set by Page. */
+  editable?: boolean;
+  /** Start in edit mode (with editable). */
+  editing?: boolean;
 }
 /** Builds a Page header element (was Insight header). */
 export declare function PageHeader(props: PageHeaderProps): HTMLElement;
@@ -321,6 +325,8 @@ export interface SpendingChartProps {
   lines?: boolean;
   /** Px, labels included. Default 108; taller for Budget setup. */
   height?: number;
+  /** On an editable page with both planned and amount (7 Dec): false shows Freed up only, true the Amount line only. motion.chartIn / chartOut fade between them. */
+  edit?: boolean;
   ariaLabel?: string;
 }
 export declare function SpendingChart(props: SpendingChartProps): HTMLElement;
@@ -432,8 +438,17 @@ export interface PageProps {
   bottom?: "none" | "button" | "buttonKeyboard" | "floating" | "nav";
   /** For button, buttonKeyboard and floating. */
   button?: ButtonProps;
+  /** View and edit mode on one page (7 Dec): Category page ↔ Manage your spending. Use with bottom "floating" and an EditSwap as the content's last child. */
+  editable?: boolean;
+  /** Start in edit mode (with editable). */
+  editing?: boolean;
 }
+/** The returned element carries _pui: { status, header, body (the scroller), content, button, nav, dim, locked } for the motion helpers. */
 export declare function Page(props: PageProps): HTMLElement;
+
+/** The lower content of an editable Page (7 Dec): view (the transaction list) and edit (the Budget setup card) in one place. */
+export interface EditSwapProps { view: HTMLElement; edit: HTMLElement; editing?: boolean; }
+export declare function EditSwap(props: EditSwapProps): HTMLElement;
 
 /** Minimum-balance field with feedback, Pocket money setup step 1. Figma: Amount input 483:3270. */
 export interface AmountInputProps {
@@ -505,3 +520,27 @@ export interface SetupStepProps {
   onCancel?: () => void;
 }
 export declare function SetupStep(props: SetupStepProps): HTMLElement;
+
+/** Motion (7 Dec): the approved reference "Spending watch transitions" 1796553862-7a01, proposal B, ported. Every helper returns a promise that resolves when its motion ends. */
+export declare const motion: {
+  EO: string; EIO: string; reduced(): boolean;
+  anim(el: HTMLElement, keyframes: Keyframe[], duration: number, easing?: string, delay?: number): Promise<void>;
+  /** Button: Outline <-> Filled, label crossfade. instant: no motion (e.g. the label follows the slider). */
+  setButton(button: HTMLElement, filled: boolean, label: string, instant?: boolean): Promise<void>;
+  swapIn(swap: HTMLElement): Promise<void>; swapOut(swap: HTMLElement): Promise<void>;
+  chartIn(chart: HTMLElement): Promise<void>; chartOut(chart: HTMLElement): Promise<void>;
+  /** Page header + Nav hide on scroll down, return on scroll up. Call once per Page that scrolls. */
+  hideOnScroll(page: HTMLElement): void;
+  /** Drill-down. container: the phone box holding the pages (position relative, clips). Resolves false if a motion is running. */
+  push(container: HTMLElement, from: HTMLElement, to: HTMLElement): Promise<boolean>;
+  /** Back: removes top when done. */
+  pop(container: HTMLElement, top: HTMLElement, prev: HTMLElement): Promise<boolean>;
+  /** Slider drag (7 Dec): updates a Budget setup card in place; value 0..1 continuous, label already rounded. Crossfades the feedback when the title changes. */
+  updateBudgetCard(card: HTMLElement, p: { value: number; label?: string; zone: "normal" | "off"; title?: string; body?: string; dragging?: boolean }): Promise<void>;
+  /** On release: glides the knob to value `to` (0..1), 150ms ease-out. */
+  settleSlider(card: HTMLElement, to: number): Promise<void>;
+  /** View → edit on an editable Page. label: the button's label in edit mode. */
+  enterEdit(page: HTMLElement, swap: HTMLElement, chart: HTMLElement, label: string): Promise<void>;
+  /** Edit → view. filled: the button's style in view mode (not set: true; set: false). */
+  exitEdit(page: HTMLElement, swap: HTMLElement, chart: HTMLElement, label: string, filled: boolean): Promise<void>;
+};

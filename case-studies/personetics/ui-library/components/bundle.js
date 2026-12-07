@@ -134,12 +134,15 @@
   // Top of a page: back button and the page title (an insight's header, "Insights" on the inbox).
   function PageHeader(props) {
     var p = props || {};
-    var header = el("div", "pui-page-header");
+    // editable (7 Dec): a page with a view mode and an edit mode (Category page ↔ Manage your spending). Back and
+    // cancel are both in the DOM; the --editing class shows cancel instead of back (Behaviour, Back → Cancel).
+    var editable = !!p.editable;
+    var header = el("div", "pui-page-header" + (editable ? " pui-page-header--editable" : "") + (editable && p.editing ? " pui-page-header--editing" : ""));
     // Back button on by default (insight, inbox); off on a top-level page (the main dashboard).
-    if (p.back !== false) header.appendChild(BackButton({ onClick: p.onBack }));
+    if (editable || p.back !== false) header.appendChild(BackButton({ onClick: p.onBack }));
     header.appendChild(el("p", "pui-page-header__title text-heading-insight-header", p.title));
     // Cancel off by default; on in flows that can be left (Pocket money intro and setup). Figma: Cancel boolean.
-    if (p.cancel) {
+    if (editable || p.cancel) {
       var cancel = el("button", "pui-page-header__cancel text-button-label", p.cancelLabel != null ? p.cancelLabel : "cancel");
       cancel.type = "button";
       if (typeof p.onCancel === "function") cancel.addEventListener("click", p.onCancel);
@@ -407,6 +410,9 @@
     var p = props || {};
     var btn = el("button", "pui-button" + (p.style === "outline" ? " pui-button--outline" : ""));
     btn.type = "button";
+    // Two layers (7 Dec): the accent fill (opacity 1 filled, 0 outline) over the outline's border, and the label on
+    // top. Outline <-> Filled morphs by the fill's opacity and a label crossfade (motion.setButton).
+    btn.appendChild(el("span", "pui-button__fill"));
     btn.appendChild(el("span", "pui-button__label text-button-label", p.label != null ? p.label : "Set up a grocery budget"));
     if (typeof p.onClick === "function") btn.addEventListener("click", p.onClick);
     return btn;
@@ -559,7 +565,9 @@
       var h = ((v - base) / span) * slotH;
       return Math.round(Math.max(0, Math.min(slotH, h)) * 100) / 100;
     };
-    var chart = el("div", "pui-spending-chart");
+    // edit (7 Dec): on an editable page the chart carries both marks, Freed up (planned) and the Amount line (amount);
+    // edit false shows Freed up only, edit true the Amount line only. motion.chartIn / chartOut fade one for the other.
+    var chart = el("div", "pui-spending-chart" + (p.edit === true ? " pui-spending-chart--edit" : p.edit === false ? " pui-spending-chart--view" : ""));
     chart.style.height = height + "px";
     chart.setAttribute("role", "img");
     if (p.ariaLabel) chart.setAttribute("aria-label", p.ariaLabel);
@@ -669,9 +677,8 @@
     track.setAttribute("aria-valuemax", "100");
     track.setAttribute("aria-valuenow", String(Math.round(v * 100)));
     if (p.label) track.setAttribute("aria-valuetext", p.label);
-    var fill = el("span", "pui-amount-slider__fill");
-    fill.style.width = (v * 100) + "%";
-    track.appendChild(fill);
+    // The fill's width follows --amount-slider-value in the CSS (it always reaches the knob).
+    track.appendChild(el("span", "pui-amount-slider__fill"));
     track.appendChild(el("span", "pui-amount-slider__knob"));
     s.style.setProperty("--amount-slider-value", String(v));
     s.appendChild(tipRow);
@@ -681,6 +688,15 @@
 
   // Budget setup card (Figma: Budget setup card 447:2915): Amount slider and feedback at the top, settings pinned to the
   // bottom. zone "normal" (check icon) / "off" (info icon, slider Off). Fills the height its container gives it.
+  function budgetFeedback(off, title, body) {
+    var content = el("div", "pui-budget-setup-card__feedback-content");
+    var tr = el("div", "pui-budget-setup-card__title-row");
+    tr.innerHTML = iconSvg(off ? "info-hexagon" : "check-verified", 24, "pui-budget-setup-card__icon");
+    tr.appendChild(el("h3", "pui-budget-setup-card__title text-heading-h3", title));
+    content.appendChild(tr);
+    content.appendChild(el("p", "pui-budget-setup-card__body text-body", body));
+    return content;
+  }
   function BudgetSetupCard(props) {
     var p = props || {};
     var off = p.zone === "off";
@@ -688,12 +704,10 @@
     var top = el("div", "pui-budget-setup-card__top");
     var sp = p.slider || {};
     top.appendChild(AmountSlider({ zone: off ? "off" : "normal", value: sp.value, label: sp.label, dragging: sp.dragging }));
+    // Feedback: one content block (icon + title, body) in a grid cell, so an old and a new block can crossfade in
+    // place when the zone changes (motion.updateBudgetCard, 7 Dec). Same look as before.
     var fb = el("div", "pui-budget-setup-card__feedback");
-    var tr = el("div", "pui-budget-setup-card__title-row");
-    tr.innerHTML = iconSvg(off ? "info-hexagon" : "check-verified", 24, "pui-budget-setup-card__icon");
-    tr.appendChild(el("h3", "pui-budget-setup-card__title text-heading-h3", p.title));
-    fb.appendChild(tr);
-    fb.appendChild(el("p", "pui-budget-setup-card__body text-body", p.body));
+    fb.appendChild(budgetFeedback(off, p.title, p.body));
     top.appendChild(fb);
     card.appendChild(top);
     var settings = el("div", "pui-budget-setup-card__settings");
@@ -807,20 +821,54 @@
     return { page: page, body: body };
   }
   var PAGE_BOTTOMS = ["none", "button", "buttonKeyboard", "floating", "nav"];
+  // The Page header sits over the body, outside the scroll (7 Dec, for Behaviour: it hides on scroll and the content
+  // scrolls under it). The body's top padding keeps the static layout as before: padding + header row + gap.
+  // editable: one page with a view mode and an edit mode (Category page ↔ Manage your spending; library README,
+  // Screens and flows). Use bottom "floating": in edit mode the page stops scrolling and its button stays where it is,
+  // exactly where Page bottom "button" puts it. editing: start in edit mode. See motion.enterEdit / exitEdit.
+  // page._pui holds the parts the motion helpers use: header, body (the scroller), content, button, nav, dim.
   function Page(props) {
     var p = props || {};
     var bottom = PAGE_BOTTOMS.indexOf(p.bottom) >= 0 ? p.bottom : "none";
-    var shell = pageShell({ title: p.title, back: p.back, cancel: p.cancel, onBack: p.onBack, onCancel: p.onCancel },
-      "pui-page--" + bottom.replace("buttonKeyboard", "button-keyboard"));
+    var editable = !!p.editable;
+    var page = el("div", "pui-page pui-page--" + bottom.replace("buttonKeyboard", "button-keyboard") +
+      (editable && p.editing ? " pui-page--editing" : ""));
+    var status = StatusBar(); status.classList.add("pui-page__status");
+    page.appendChild(status);
+    var header = PageHeader({ title: p.title, back: p.back, cancel: p.cancel, onBack: p.onBack, onCancel: p.onCancel,
+      editable: editable, editing: p.editing });
+    header.classList.add("pui-page__header");
+    if (!editable && p.back === false) page.classList.add("pui-page--no-back");
+    var body = el("div", "pui-page__body");
     var content = el("div", "pui-page__content");
     if (p.content) content.appendChild(p.content);
-    shell.body.appendChild(content);
-    var btn = p.button || {};
-    if (bottom === "button" || bottom === "buttonKeyboard") shell.body.appendChild(Button(btn));
-    if (bottom === "buttonKeyboard") shell.page.appendChild(Keyboard());
-    if (bottom === "floating") { var f = ButtonFloating(btn); f.classList.add("pui-page__floating"); shell.page.appendChild(f); }
-    if (bottom === "nav") { var n = Nav(); n.classList.add("pui-page__nav"); shell.page.appendChild(n); }
-    return shell.page;
+    body.appendChild(content);
+    page.appendChild(body);
+    page.appendChild(header);
+    var btn = p.button || {}, button = null, nav = null;
+    if (bottom === "button" || bottom === "buttonKeyboard") { button = Button(btn); body.appendChild(button); }
+    if (bottom === "buttonKeyboard") page.appendChild(Keyboard());
+    if (bottom === "floating") { var f = ButtonFloating(btn); f.classList.add("pui-page__floating"); page.appendChild(f); button = f.querySelector(".pui-button"); }
+    if (bottom === "nav") { nav = Nav(); nav.classList.add("pui-page__nav"); page.appendChild(nav); }
+    var dim = el("div", "pui-page__dim"); // the drill-down's dim over the page underneath (motion.push / pop)
+    page.appendChild(dim);
+    page._pui = { status: status, header: header, body: body, content: content, button: button, nav: nav, dim: dim, locked: !!(editable && p.editing) };
+    return page;
+  }
+
+  // Edit swap (7 Dec): the lower content of an editable Page, the part that changes between view and edit mode
+  // (library README, Screens and flows). view: the transaction list; edit: the Budget setup card. Both sit in one
+  // grid cell; the one not in use is display none. In edit mode it fills the height the page leaves it.
+  function EditSwap(props) {
+    var p = props || {};
+    var swap = el("div", "pui-edit-swap");
+    var view = el("div", "pui-edit-swap__view"), edit = el("div", "pui-edit-swap__edit");
+    if (p.view) view.appendChild(p.view);
+    if (p.edit) edit.appendChild(p.edit);
+    if (p.editing) view.style.display = "none"; else edit.style.display = "none";
+    swap.appendChild(view); swap.appendChild(edit);
+    swap._pui = { view: view, edit: edit };
+    return swap;
   }
 
   // Intro slide (Figma: Intro slide 483:3349): one Pocket money intro screen, 428 × 926.
@@ -867,6 +915,183 @@
     return screen;
   }
 
+  // ---- Motion (7 Dec). The approved reference, artifact "Spending watch transitions" 1796553862-7a01, proposal B
+  // (Hadar, 6 Dec), ported to this library's elements. Values, curves and order are the reference's; only names change
+  // (port notes in the Page, Page header, Button READMEs and Screens and flows). UI motion, 300ms ceiling.
+  var EO = "cubic-bezier(0.23, 1, 0.32, 1)", EIO = "cubic-bezier(0.77, 0, 0.175, 1)";
+  var reducedQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function reduced() { return !!(reducedQuery && reducedQuery.matches); }
+
+  // Every motion runs through this: Web Animations, then the end state is written to style.
+  function anim(elm, kf, dur, ease, delay) {
+    ease = ease || EO; delay = delay || 0;
+    if (reduced()) kf = kf.map(function (f) { var o = Object.assign({}, f); delete o.transform; return o; });
+    var a = elm.animate(kf, { duration: dur, delay: delay, easing: ease, fill: "both" });
+    return a.finished.then(function () { var l = Object.assign({}, kf[kf.length - 1]); delete l.offset; Object.assign(elm.style, l); a.cancel(); });
+  }
+
+  // Button: outline <-> filled, label crossfades. 200ms, morph curve. Also updates the label alone (instant).
+  function setButton(btn, filled, text, instant) {
+    var fill = btn.querySelector(".pui-button__fill"), old = btn.querySelector(".pui-button__label:not(.pui-button__label--out)");
+    var color = filled ? "var(--color-surface-item)" : "var(--color-accent)";
+    btn.classList.toggle("pui-button--outline", !filled);
+    if (instant) { fill.style.opacity = filled ? 1 : 0; old.textContent = text; old.style.color = color; return Promise.resolve(); }
+    var from = +getComputedStyle(fill).opacity;
+    var nl = el("span", "pui-button__label text-button-label", text); nl.style.color = color; nl.style.opacity = 0; btn.appendChild(nl);
+    old.classList.add("pui-button__label--out");
+    return Promise.all([
+      anim(fill, [{ opacity: from }, { opacity: filled ? 1 : 0 }], 200, EIO),
+      anim(old, [{ opacity: 1 }, { opacity: 0 }], 120),
+      anim(nl, [{ opacity: 0 }, { opacity: 1 }], 160, EO, 80)
+    ]).then(function () { old.remove(); });
+  }
+
+  // The edit swap, proposal B (rises from the button). swap: an EditSwap.
+  function swapIn(swap) {
+    var list = swap._pui.view, card = swap._pui.edit;
+    card.style.display = "";
+    return Promise.all([
+      anim(list, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(40px)" }], 150),
+      anim(card, [{ opacity: 0, transform: "translateY(100%)" }, { opacity: 1, offset: .5 }, { opacity: 1, transform: "translateY(0)" }], 300)
+    ]).then(function () { list.style.display = "none"; });
+  }
+  function swapOut(swap) {
+    var list = swap._pui.view, card = swap._pui.edit;
+    list.style.display = "";
+    return Promise.all([
+      anim(card, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(100%)" }], 200),
+      anim(list, [{ opacity: 0, transform: "translateY(40px)" }, { opacity: 1, transform: "translateY(0)" }], 250, EO, 50)
+    ]).then(function () { card.style.display = "none"; });
+  }
+
+  // Chart in edit: hatching out fast, Amount line in, alongside the swap. Reverse on exit. The red and blue lines
+  // don't change. In the reference .hatch is Freed up and pline the Amount line.
+  function chartIn(chart) {
+    var pline = chart.querySelector(".pui-spending-chart__line--amount");
+    var jobs = [].slice.call(chart.querySelectorAll(".pui-chart-month__freed-up")).map(function (x) { return anim(x, [{ opacity: 1 }, { opacity: 0 }], 120); });
+    if (pline) jobs.push(anim(pline, [{ opacity: 0 }, { opacity: 1 }], 200, EO, 100));
+    return Promise.all(jobs);
+  }
+  function chartOut(chart) {
+    var pline = chart.querySelector(".pui-spending-chart__line--amount");
+    var jobs = [].slice.call(chart.querySelectorAll(".pui-chart-month__freed-up")).map(function (x) { return anim(x, [{ opacity: 0 }, { opacity: 1 }], 200, EO, 100); });
+    if (pline) jobs.push(anim(pline, [{ opacity: 1 }, { opacity: 0 }], 120));
+    return Promise.all(jobs);
+  }
+
+  // Facebook-style: hide on scroll down, show on scroll up. Header and nav move together (the CSS moves them).
+  function hideOnScroll(page) {
+    var parts = page._pui, s = parts.body, last = 0, acc = 0;
+    var show = function () { page.classList.remove("pui-page--chrome-hidden"); }, hide = function () { page.classList.add("pui-page--chrome-hidden"); };
+    s.addEventListener("scroll", function () {
+      var st = s.scrollTop, d = st - last; last = st;
+      if (parts.locked) return;
+      if (st <= 8) { acc = 0; show(); return; }
+      if (st + s.clientHeight >= s.scrollHeight - 1) return;
+      if (Math.sign(d) !== Math.sign(acc)) acc = 0;
+      acc += d;
+      if (acc > 12) hide(); else if (acc < -12) show();
+    }, { passive: true });
+  }
+
+  // iOS drill-down: new page in from the right, previous moves 30% left and dims. container: the phone box that holds
+  // the pages (position relative, clips). The status bar stays still, as in the reference, where it sits above the
+  // pages: the incoming page's is hidden while it moves, the outgoing page's is counter-moved.
+  function push(container, from, to) {
+    if (container._puiBusy) return Promise.resolve(false);
+    container._puiBusy = true;
+    to.classList.add("pui-page--pushed");
+    container.appendChild(to);
+    var inKf = reduced() ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: "translateX(100%)" }, { transform: "translateX(0)" }];
+    to._pui.status.style.visibility = "hidden";
+    return Promise.all([
+      anim(to, inKf, 300),
+      anim(from, [{ transform: "translateX(0)" }, { transform: "translateX(-30%)" }], 300),
+      anim(from._pui.status, [{ transform: "translateX(0)" }, { transform: "translateX(30%)" }], 300),
+      anim(from._pui.dim, [{ opacity: 0 }, { opacity: .1 }], 300)
+    ]).then(function () { to._pui.status.style.visibility = ""; container._puiBusy = false; return true; });
+  }
+  function pop(container, top, prev) {
+    if (container._puiBusy) return Promise.resolve(false);
+    container._puiBusy = true;
+    var outKf = reduced() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }];
+    top._pui.status.style.visibility = "hidden";
+    return Promise.all([
+      anim(top, outKf, 300),
+      anim(prev, [{ transform: "translateX(-30%)" }, { transform: "translateX(0)" }], 300),
+      anim(prev._pui.status, [{ transform: "translateX(30%)" }, { transform: "translateX(0)" }], 300),
+      anim(prev._pui.dim, [{ opacity: .1 }, { opacity: 0 }], 300)
+    ]).then(function () { top.remove(); container._puiBusy = false; return true; });
+  }
+
+  // The reference's enter() / exit(), without the prototype's app state (busy, the category, renderRow): the caller
+  // keeps those. page: an editable Page; swap: its EditSwap; chart: its Spending chart; label: the button's label in
+  // the mode it goes to; filled (exit): the button's style in view mode (not set: filled; set: outline).
+  function enterEdit(page, swap, chart, label) {
+    var p = page._pui;
+    p.locked = true;
+    page.classList.remove("pui-page--chrome-hidden"); p.header.classList.add("pui-page-header--editing");
+    var s = p.body.scrollTop; page.classList.add("pui-page--editing"); p.body.scrollTop = 0;
+    var jobs = [swapIn(swap), setButton(p.button, true, label), chartIn(chart)];
+    // Edit doesn't scroll: if scrolled, the content glides back to the top with the swap.
+    if (s > 0) jobs.push(anim(p.content, [{ transform: "translateY(" + (-s) + "px)" }, { transform: "translateY(0)" }], 300, EIO));
+    return Promise.all(jobs);
+  }
+  function exitEdit(page, swap, chart, label, filled) {
+    var p = page._pui;
+    p.header.classList.remove("pui-page-header--editing");
+    return Promise.all([swapOut(swap), setButton(p.button, filled, label), chartOut(chart)]).then(function () {
+      page.classList.remove("pui-page--editing"); p.locked = false;
+    });
+  }
+
+  // Slider drag and feedback (Hadar, 7 Dec, approved on a playable comparison). While dragging, the knob and the fill
+  // follow the finger smoothly (value is continuous); the amount shown is rounded to the step. When the zone changes, the
+  // feedback crossfades: the old block fades out and rises 4px, 120ms; the new one fades in and rises 6px into place,
+  // 200ms after 60ms; ease-out. The fill's colour changes over 200ms (CSS). Updates the card in place, no re-render.
+  // p: { value (0..1, continuous), label, zone "normal" | "off", title, body, dragging }.
+  function updateBudgetCard(card, p) {
+    var slider = card.querySelector(".pui-amount-slider");
+    var v = Math.max(0, Math.min(1, p.value));
+    slider.style.setProperty("--amount-slider-value", String(v));
+    slider.classList.toggle("pui-amount-slider--off", p.zone === "off");
+    slider.classList.toggle("pui-amount-slider--dragging", !!p.dragging);
+    var track = slider.querySelector(".pui-amount-slider__track");
+    track.setAttribute("aria-valuenow", String(Math.round(v * 100)));
+    if (p.label != null) { slider.querySelector(".pui-amount-slider__value").textContent = p.label; track.setAttribute("aria-valuetext", p.label); }
+    var fb = card.querySelector(".pui-budget-setup-card__feedback");
+    var cur = fb.querySelector(".pui-budget-setup-card__feedback-content:not(.pui-budget-setup-card__feedback-content--out)");
+    var curTitle = cur && cur.querySelector(".pui-budget-setup-card__title").textContent;
+    if (p.title == null || p.title === curTitle) return Promise.resolve();
+    var next = budgetFeedback(p.zone === "off", p.title, p.body);
+    fb.appendChild(next);
+    var jobs = [anim(next, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)" }], 200, EO, 60)];
+    if (cur) {
+      cur.classList.add("pui-budget-setup-card__feedback-content--out");
+      jobs.push(anim(cur, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-4px)" }], 120).then(function () { cur.remove(); }));
+    }
+    return Promise.all(jobs);
+  }
+  // On release, the knob glides to the value of the rounded amount: 150ms, ease-out (cubic). to: 0..1.
+  function settleSlider(card, to) {
+    var slider = card.querySelector(".pui-amount-slider");
+    var from = parseFloat(slider.style.getPropertyValue("--amount-slider-value") || getComputedStyle(slider).getPropertyValue("--amount-slider-value")) || 0;
+    slider.classList.remove("pui-amount-slider--dragging");
+    if (reduced() || from === to) { slider.style.setProperty("--amount-slider-value", String(to)); return Promise.resolve(); }
+    return new Promise(function (resolve) {
+      var t0 = performance.now();
+      function frame(now) {
+        var q = Math.min(1, (now - t0) / 150), e = 1 - Math.pow(1 - q, 3);
+        slider.style.setProperty("--amount-slider-value", String(from + (to - from) * e));
+        if (q < 1) requestAnimationFrame(frame); else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  var motion = { EO: EO, EIO: EIO, updateBudgetCard: updateBudgetCard, settleSlider: settleSlider, reduced: reduced, anim: anim, setButton: setButton, swapIn: swapIn, swapOut: swapOut,
+    chartIn: chartIn, chartOut: chartOut, hideOnScroll: hideOnScroll, push: push, pop: pop, enterEdit: enterEdit, exitEdit: exitEdit };
+
   window.PersoneticsUI = {
     StatusBar: StatusBar,
     Nav: Nav,
@@ -908,12 +1133,14 @@
     AmountSlider: AmountSlider,
     BudgetSetupCard: BudgetSetupCard,
     Page: Page,
+    EditSwap: EditSwap,
     AmountInput: AmountInput,
     SettingRow: SettingRow,
     SettingList: SettingList,
     Keyboard: Keyboard,
     IntroSlide: IntroSlide,
     SetupStep: SetupStep,
+    motion: motion,
     categories: CATEGORIES.slice()
   };
 })();

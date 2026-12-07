@@ -100,9 +100,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-12-06T10:35:00Z",
+    "at": "2026-12-07T11:35:00Z",
     "by": "Hadar",
     "via": "Claude chat",
-    "note": "Freed up hatch drawn as an SVG pattern mask over color-text-semi-black: the CSS repeating gradient rendered the thin diagonal lines jagged (Hadar, 6 Dec)."
+    "note": "Amount slider tooltip: the bubble stays centred over the knob and shifts only at the track's ends (Hadar, 7 Dec). Before: slider drag and feedback motion (50d0)."
   }
 }

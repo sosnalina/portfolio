@@ -104,6 +104,14 @@ img.pui-data-block__icon{background:none}
 /* Page header */
 .pui-page-header{display:flex; align-items:center; gap:var(--space-group-small); font-family:var(--font-sans)}
 .pui-page-header__title{color:var(--color-text-primary-black); margin:0}
+/* Editable (7 Dec): back and cancel both present; Back → Cancel motion from the approved reference (Page header README,
+   Behaviour). The title slides by the back button's width + the header gap (the reference's 42 = its 26 + 16). */
+.pui-page-header--editable .pui-back-button{transition:opacity 150ms cubic-bezier(0.23, 1, 0.32, 1)}
+.pui-page-header--editable .pui-page-header__title{white-space:nowrap; transition:transform 250ms cubic-bezier(0.77, 0, 0.175, 1)}
+.pui-page-header--editable .pui-page-header__cancel{opacity:0; pointer-events:none; transition:opacity 150ms cubic-bezier(0.23, 1, 0.32, 1)}
+.pui-page-header--editing .pui-back-button{opacity:0; pointer-events:none}
+.pui-page-header--editing .pui-page-header__title{transform:translateX(calc(-1 * (var(--back-button-size, 27px) + var(--space-group-small))))}
+.pui-page-header--editing .pui-page-header__cancel{opacity:1; pointer-events:auto; transition-delay:100ms}
 
 /* Month tab */
 .pui-month-tab{
@@ -311,8 +319,17 @@ img.pui-data-block__icon{background:none}
   font-family:var(--font-sans); cursor:pointer;
 }
 .pui-button__label{white-space:nowrap; text-align:center} /* one line, never cut: the content guide caps the copy (29) */
+/* Two layers (7 Dec), so Outline ↔ Filled can morph (Button README, Behaviour): the box is the outline (white, 2px
+   accent border inside); the fill layer covers it in accent for Filled and is at 0 for Outline; the label sits on
+   top, centred, so an old and a new label can crossfade in the same place. Same look as before. */
+.pui-button{position:relative; overflow:hidden; background:var(--color-surface-item); box-shadow:inset 0 0 0 2px var(--color-accent)}
+.pui-button__fill{position:absolute; inset:0; background:var(--color-accent); opacity:1; pointer-events:none}
+.pui-button__label{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  padding:0 var(--space-group-large); color:var(--color-surface-item); pointer-events:none}
 /* Outline: a second action (Figma Style=Outline 442:2752); 2px accent border inside the box */
 .pui-button--outline{background:var(--color-surface-item); color:var(--color-accent); box-shadow:inset 0 0 0 2px var(--color-accent)}
+.pui-button--outline .pui-button__fill{opacity:0}
+.pui-button--outline .pui-button__label{color:var(--color-accent)}
 
 /* Button / Floating (System): the Button on a white fade; the content scrolls behind it */
 .pui-button-floating{
@@ -431,6 +448,9 @@ img.pui-data-block__icon{background:none}
 .pui-spending-chart__line--amount{--spending-chart-amount-line: 2px}
 .pui-spending-chart__line--amount::before{content:none}
 .pui-spending-chart__line--amount::after{height:var(--spending-chart-amount-line); background:var(--color-text-primary-black)}
+/* Editable page (7 Dec): both marks drawn; view shows Freed up, edit the Amount line (motion.chartIn / chartOut fade them) */
+.pui-spending-chart--view .pui-spending-chart__line--amount{opacity:0}
+.pui-spending-chart--edit .pui-chart-month__freed-up{opacity:0}
 
 /* Tracker insight box (Dashboard) */
 .pui-tracker-insight-box{
@@ -500,28 +520,44 @@ img.pui-data-block__icon{background:none}
   --amount-slider-drag-shadow: 0 3.25px 6.5px rgba(0,0,0,0.1); /* raw, copied as drawn */
   --amount-slider-fill: var(--color-accent);
   --amount-slider-ring-colour: var(--color-accent);
-  /* knob centre, in px from the track's left: fill end − inset − half the knob */
-  --amount-slider-knob-x: calc(var(--amount-slider-value) * 100% - var(--amount-slider-knob-inset) - var(--amount-slider-knob) / 2);
+  /* knob centre, from the track's left (7 Dec, fixed): the knob travels inside the track, from one inset + half a knob at
+     value 0 to the same distance from the right end at 1; the fill always reaches the knob plus the inset. (Was: fill end =
+     value × width, which pushed the knob and the tooltip out of the track at the low end.) */
+  --amount-slider-knob-x: calc(var(--amount-slider-knob-inset) + var(--amount-slider-knob) / 2 + var(--amount-slider-value) * (100% - 2 * var(--amount-slider-knob-inset) - var(--amount-slider-knob)));
   display:flex; flex-direction:column; gap:var(--space-item-large); font-family:var(--font-sans);
 }
 .pui-amount-slider--off{--amount-slider-fill: var(--color-light-red); --amount-slider-ring-colour: var(--red)}
 .pui-amount-slider__tooltip-row{position:relative; height:var(--amount-slider-tooltip-row)}
+/* Tooltip (7 Dec, fixed; refined 7 Dec after Hadar: it shifted off-centre too early): the pointer always sits over the
+   knob; the bubble stays centred over it and only shifts once it would pass the track's end (at most 4px past it), its
+   corners kept clear of the pointer. The row is a size container, so 100cqw is the track's width. */
+.pui-amount-slider__tooltip-row{container-type:inline-size}
 .pui-amount-slider__tooltip{
-  position:absolute; top:var(--amount-slider-tooltip-top); left:var(--amount-slider-knob-x); transform:translateX(-50%);
-  display:flex; flex-direction:column; align-items:center;
+  --amount-slider-pointer-pad: calc(var(--radius-item-large) + 6.5px);
+  --amount-slider-knob-xc: calc(var(--amount-slider-knob-inset) + var(--amount-slider-knob) / 2 + var(--amount-slider-value) * (100cqw - 2 * var(--amount-slider-knob-inset) - var(--amount-slider-knob)));
+  /* the bubble's left, from the knob; percentages are the bubble's own width */
+  --amount-slider-bubble-shift: clamp(
+    max(calc(-1 * var(--amount-slider-knob-xc) - 4px), calc(-100% + var(--amount-slider-pointer-pad))),
+    -50%,
+    min(calc(100cqw + 4px - var(--amount-slider-knob-xc) - 100%), calc(-1 * var(--amount-slider-pointer-pad))));
+  position:absolute; top:var(--amount-slider-tooltip-top); left:var(--amount-slider-knob-xc);
+  transform:translateX(var(--amount-slider-bubble-shift));
+  display:flex; flex-direction:column; align-items:flex-start;
 }
 .pui-amount-slider__value{
   margin:0; padding:var(--space-item-large); border-radius:var(--radius-item-large); white-space:nowrap;
   background:var(--color-text-primary-black); color:var(--color-surface-item);
 }
 .pui-amount-slider__pointer{ /* 13 × 6 triangle, pointing down; overlaps the bubble by 2 as in Figma */
-  width:0; height:0; margin-top:-2px;
+  width:0; height:0; margin-top:-2px; margin-left:calc(-1 * var(--amount-slider-bubble-shift) - 6.5px); /* over the knob */
   border-left:6.5px solid transparent; border-right:6.5px solid transparent; border-top:8px solid var(--color-text-primary-black);
 }
 .pui-amount-slider__track{
   position:relative; height:var(--amount-slider-track); border-radius:var(--radius-pill); background:var(--color-surface-Rusted);
 }
-.pui-amount-slider__fill{position:absolute; left:0; top:0; bottom:0; border-radius:var(--radius-pill); background:var(--amount-slider-fill)}
+.pui-amount-slider__fill{position:absolute; left:0; top:0; bottom:0; border-radius:var(--radius-pill); background:var(--amount-slider-fill);
+  transition:background-color 200ms cubic-bezier(0.23, 1, 0.32, 1); /* blue ↔ red with the zone (Hadar, 7 Dec) */
+  width:calc(var(--amount-slider-knob-x) + var(--amount-slider-knob) / 2 + var(--amount-slider-knob-inset))}
 .pui-amount-slider__knob{
   position:absolute; top:calc((var(--amount-slider-track) - var(--amount-slider-knob)) / 2);
   left:calc(var(--amount-slider-knob-x) - var(--amount-slider-knob) / 2);
@@ -538,7 +574,8 @@ img.pui-data-block__icon{background:none}
   box-shadow:var(--shadow-item); font-family:var(--font-sans);
 }
 .pui-budget-setup-card__top{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; gap:var(--space-group-xlarge)}
-.pui-budget-setup-card__feedback{display:flex; flex-direction:column; gap:var(--space-group-small); padding:var(--space-item-xlarge) 0}
+.pui-budget-setup-card__feedback{display:grid; padding:var(--space-item-xlarge) 0}
+.pui-budget-setup-card__feedback-content{grid-area:1 / 1; display:flex; flex-direction:column; gap:var(--space-group-small)}
 .pui-budget-setup-card__title-row{display:flex; align-items:center; gap:var(--space-item-large); color:var(--color-text-primary-black)}
 .pui-budget-setup-card__title{margin:0; color:var(--color-text-primary-black)}
 .pui-budget-setup-card__body{margin:0; color:var(--color-text-semi-black)}
@@ -612,7 +649,46 @@ img.pui-data-block__icon{background:none}
 .pui-page__body{
   flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:var(--space-group-large);
   padding:var(--space-group-large);
+  /* The header sits over the body (7 Dec): the top padding keeps the static layout: padding + header row + gap */
+  padding-top:calc(var(--space-group-large) + var(--page-header-row) + var(--space-group-large));
 }
+/* Page header row: the back button's size; with no back button, the title's line (text-heading-insight-header) */
+.pui-page{--page-header-row: 27px}
+.pui-page--no-back{--page-header-row: 26px}
+/* Status bar over everything on the page (the header slides behind it; the dim stays under it) */
+.pui-page__status{position:relative; flex:none; background:var(--color-surface-item)}
+/* Page header over the body, outside the scroll (Page README, Behaviour: it hides on scroll, the content scrolls under) */
+.pui-page__header{
+  position:absolute; top:48px; left:0; right:0; z-index:2; box-sizing:border-box;
+  padding:var(--space-group-large) var(--space-group-large) 0; background:var(--color-surface-item);
+  transition:transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.pui-page--chrome-hidden .pui-page__header{transform:translateY(-100%)}
+.pui-page__floating, .pui-page__nav{z-index:2}
+.pui-page__nav{transition:transform 250ms cubic-bezier(0.23, 1, 0.32, 1)}
+/* The Nav leaves the screen fully, its shadow included (Nav README: the shadow paints 47px past its box) */
+.pui-page--chrome-hidden .pui-page__nav{transform:translateY(calc(100% + var(--page-nav-shadow)))}
+.pui-page{--page-nav-shadow: 47px}
+/* Drill-down (Page README, Behaviour): the page that comes in casts a soft shadow to its left; the page underneath dims */
+.pui-page--pushed{position:absolute; top:0; left:0; box-shadow:-12px 0 32px rgba(0,0,0,.08)} /* component constant, from the approved reference */
+.pui-page__dim{position:absolute; inset:0; z-index:2; background:#000; opacity:0; pointer-events:none} /* black at 0–10%, from the reference */
+.pui-page__status{z-index:4} /* over the header (2) and the dim (2) */
+@media (prefers-reduced-motion: reduce){
+  .pui-page__header, .pui-page__nav{transition:opacity 200ms linear}
+  .pui-page--chrome-hidden .pui-page__header, .pui-page--chrome-hidden .pui-page__nav{transform:none; opacity:0}
+  .pui-page-header--editable .pui-page-header__title{transition:none}
+}
+/* Edit mode (7 Dec; library README, Screens and flows): the page stops scrolling, its content fills the height down to
+   the button, which stays where a Page bottom "button" puts it (70 tall + the page's bottom padding + the gap). */
+.pui-page--editing .pui-page__body{overflow-y:hidden; padding-bottom:calc(var(--page-button-height) + 2 * var(--space-group-large))}
+.pui-page{--page-button-height: 70px} /* the Button's height */
+.pui-page--editing .pui-page__content{flex:1 1 auto; min-height:0}
+.pui-page--editing .pui-page__content > *{flex:1 1 auto; min-height:0}
+/* Edit swap: view (list) and edit (card) in one grid cell; in edit mode it fills the height left */
+.pui-edit-swap{display:grid; grid-template:minmax(0, 1fr) / minmax(0, 1fr); flex:1 1 auto; min-height:0}
+.pui-edit-swap__view, .pui-edit-swap__edit{grid-area:1 / 1; min-height:0}
+.pui-edit-swap__edit{display:flex; flex-direction:column}
+.pui-edit-swap__edit > *{flex:1 1 auto}
 .pui-page__content{flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
 .pui-page__body > .pui-button{flex:none}
 /* Pages that scroll: the body scrolls, the floating button or nav stays on top at the bottom */

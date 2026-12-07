@@ -61,14 +61,14 @@
     "chartHeight": 220,
     "blocksNew": ["Avg. highest spend", "Avg. lowest spend"],
     "blocksEdit": ["Avg. highest spend", "Avg. lowest spend", "Freed since watching"],
-    "rangeTimesUsual": 2,
     "step": 10,
-    "offBelowShareOfUsual": 0.25,
-    "feedback": {
-      "normal": { "title": "Fits your normal", "body": "Mid-month may be tight. Hold big buys till after the 26th" },
-      "above": { "title": "Fits your normal", "body": "Placeholder feedback for an amount above your usual" },
-      "off": { "title": "Too tight to hold", "body": "Placeholder feedback for an amount below a quarter of your usual" }
-    },
+    "feedback": [
+      { "title": "Hard to hold", "body": "Leaves almost no room compared to usual spend" },
+      { "title": "A tight squeeze", "body": "Could free up cash for other expenses, yet leaves little margin" },
+      { "title": "Steady ground", "body": "Matches what you usually spend, keeping the month in balance" },
+      { "title": "Room to breathe", "body": "Above what you usually spend, trading margin for less cash" },
+      { "title": "Too wide to guide", "body": "Higher than you usually spend, letting spending drift with no cap" }
+    ],
     "notifyLabel": "Notify when something is off track",
     "button": "Set at {amount}/month"
   },
@@ -107,11 +107,7 @@
         "name": "Manage your spending",
         "notes": [
           "All amounts",
-          "Avg. lowest spend values (placeholder: the category's lowest month)",
-          "Slider range, step and Off threshold",
-          "Off feedback copy",
-          "\"Fits your normal\" body",
-          "Copy for amounts above usual not written"
+          "Avg. lowest spend values (placeholder: the category's lowest month)"
         ]
       }
     ]

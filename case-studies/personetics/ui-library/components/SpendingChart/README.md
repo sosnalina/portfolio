@@ -37,3 +37,4 @@ Each Data block's colour is the legend for one mark in the chart (Hadar, 6 Dec).
 - **Not interactive** (Hadar, 4 Dec): no month can be selected.
 - **On Manage your spending a black line follows the slider** (Hadar, 5 Dec): `amount`, the same length as the dotted lines. The red and blue lines are averages of past months and stay put; no Freed up. The scale ignores `amount`: past the chart's edge the line stops at the edge.
 - Redraws when its inputs change (another category, a new amount).
+- **Edit swap** (7 Dec): on the editable Category page the chart carries both `planned` and `amount`, with `edit: false` (Freed up shows, Amount line at 0) or `edit: true` (the reverse). `motion.chartIn` / `chartOut` fade one for the other; the red and blue lines don't change (library README, Screens and flows).

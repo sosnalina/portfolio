@@ -80,7 +80,17 @@ export function usual(category) {
   return Math.round(((c.highest + c.lowest) / 2) / step) * step;
 }
 
-export function sliderMax(category) { return usual(category) * state.data.manage.rangeTimesUsual; }
+// Slider range (Amount slider README, Range ends): each red end is 15% of the track, the band between the lines the other 70%.
+// The two ends round outward to the step, so the knob reaches both and every amount is on the step.
+export function sliderRange(category) {
+  var c = state.cats[category];
+  var step = state.data.manage.step;
+  var track = (c.highest - c.lowest) / 0.7;
+  return {
+    min: Math.floor((c.lowest - 0.15 * track) / step) * step,
+    max: Math.ceil((c.highest + 0.15 * track) / step) * step,
+  };
+}
 
 function resetManage(category, origin) {
   var c = state.cats[category];
@@ -111,10 +121,11 @@ export var actions = {
     host.render([4]);
     host.focus(m.origin);
   },
+  // While dragging the screens update in place (Fix round 3); the page re-renders only on release.
   drag: function (amount, dragging) {
     state.manage.amount = amount;
     state.manage.dragging = dragging;
-    host.render([4]);
+    if (!dragging) host.render([4]);
   },
   setNotify: function (on) { state.manage.notify = on; },
   // "Set at…": save, mark watched, phone 3 on that category, toast there.

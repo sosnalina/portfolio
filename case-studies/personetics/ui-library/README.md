@@ -144,7 +144,9 @@ Grouped by where they live, one word each: **System** (the app frame on every sc
 | Category tag | Category tag | `PersoneticsUI.CategoryTag({category, budget, selected})` |
 | Amount slider | Amount slider | `PersoneticsUI.AmountSlider({value, label, zone, dragging})` (static; behaviour not decided) |
 | Budget setup card | Budget setup card | `PersoneticsUI.BudgetSetupCard({zone, slider, title, body, notify})` |
-| Page | Page | `PersoneticsUI.Page({title, back, cancel, content, bottom, button})` (the phone screen: 428 × 926, radius-screen; bottom none / button / buttonKeyboard / floating / nav) |
+| Page | Page | `PersoneticsUI.Page({title, back, cancel, content, bottom, button, editable, editing})` (the phone screen: 428 × 926, radius-screen; bottom none / button / buttonKeyboard / floating / nav; editable = view and edit mode on one page) |
+| Edit swap | – | `PersoneticsUI.EditSwap({view, edit, editing})` (the lower content of an editable Page: list ↔ Budget setup card) |
+| Motion | – | `PersoneticsUI.motion` (the approved transitions: drill-down, hide on scroll, the edit swap, the button morph; Page README, Behaviour) |
 | Amount input | Amount input | `PersoneticsUI.AmountInput({state, amount, label, onReset})` (fits / above / below; Pocket money setup) |
 | Setting row | Setting row | `PersoneticsUI.SettingRow({title, meta, icon, on, onChange})` |
 | Setting list | Setting list | `PersoneticsUI.SettingList({rows})` |
@@ -169,10 +171,63 @@ Generic screens built from the components: which components each screen uses, in
 | **Pocket money intro** (3 slides) | Intro slide | Skip, Cancel, Pager. Advancing: open |
 | **Pocket money setup** (2 steps) | Setup step with Amount input (1) / Setting list (2) | Next, Cancel. Typing in step 1: open |
 
+**Category page ↔ Manage your spending: the edit swap** (Hadar, 6 Dec; proposal B, "rises from the button"). **Built into the library (7 Dec):** one `Page({editable: true, bottom: "floating"})` whose content ends with `EditSwap({view: the transaction list, edit: the Budget setup card})`, a Spending chart with both `planned` and `amount` and `edit`, and `motion.enterEdit(page, swap, chart, label)` / `motion.exitEdit(page, swap, chart, label, filled)`. The caller keeps the app state the reference keeps around them (busy, the category, renderRow). **First save on a not-set category** (not in the reference; Claude, 7 Dec, for Hadar to judge): before `exitEdit`, the hidden list becomes the transactions and the chart gets `planned` (Freed up at 0, so it fades in with `chartOut`); the Data blocks go from 2 to 3 at once, with no motion. The code below stays as the approved reference. Approved reference: artifact "Spending watch transitions", https://claude.ai/artifact/6dFLBkFjPtssasoAvhSaWg, version `1796553862-7a01`, proposal B (Hadar, 6 Dec; A rejected). The code below is pasted verbatim from it. **Port it, don't re-derive it; where prose and code disagree, the code wins.**
+
+- Only the lower content swaps; the chart and the Data blocks stay. The header, the button and the scroll follow their READMEs (Page header, Button, Page).
+- **In:** the transaction list `translateY` 0 → 40px and fades out, 150ms; the edit card `translateY` 100% → 0, 300ms ease-out, fully opaque by 50%.
+- **Cancel / Set:** the card 0 → 100% and fades, 200ms; the list 40px → 0 and fades in, 250ms after 50ms.
+- **The chart, at the same time:** the red and blue dotted lines do **not** change (no fade, no move, no redraw). The Freed up hatch fades out, 120ms ease-out; the Amount line fades in, 200ms ease-out after 100ms. The reverse on exit. A not-set category has no hatch: only the Amount line fades.
+- UI motion (user-triggered), 300ms ceiling. Curves: ease-out `cubic-bezier(0.23, 1, 0.32, 1)` for entering and leaving; ease-in-out `cubic-bezier(0.77, 0, 0.175, 1)` for moving on screen. Reduced motion: transforms dropped, fades kept (`anim()` does this).
+- Port notes: `slow` / `--slow` is the prototype's slow-motion switch: port at 1. In `swapIn` / `swapOut` port the B branch only (A rejected). In the prototype `pline` is the Amount line and `.hatch` the Freed up hatch.
+
+```js
+function swapIn(mode,list,card){
+  card.style.display='flex';
+  const jobs= mode==='A'
+    ? [anim(list,[{opacity:1},{opacity:0}],120),
+       anim(card,[{opacity:0,transform:'scale(0.95)'},{opacity:1,transform:'scale(1)'}],200,EO,100)]
+    : [anim(list,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(40px)'}],150),
+       anim(card,[{opacity:0,transform:'translateY(100%)'},{opacity:1,offset:.5},{opacity:1,transform:'translateY(0)'}],300)];
+  return Promise.all(jobs).then(()=>{list.style.display='none';});
+}
+function swapOut(mode,list,card){
+  list.style.display='';
+  const jobs= mode==='A'
+    ? [anim(card,[{opacity:1},{opacity:0}],120),
+       anim(list,[{opacity:0,transform:'scale(0.95)'},{opacity:1,transform:'scale(1)'}],200,EO,100)]
+    : [anim(card,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(100%)'}],200),
+       anim(list,[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'translateY(0)'}],250,EO,50)];
+  return Promise.all(jobs).then(()=>{card.style.display='none';});
+}
+```
+
+```js
+    // Chart in edit: hatching out fast, planned line in, alongside the swap. Reverse on exit.
+    const chartIn=()=>Promise.all([...chart.querySelectorAll('.hatch')].map(x=>anim(x,[{opacity:1},{opacity:0}],120)).concat(anim(pline,[{opacity:0},{opacity:1}],200,EO,100)));
+    const chartOut=()=>Promise.all([...chart.querySelectorAll('.hatch')].map(x=>anim(x,[{opacity:0},{opacity:1}],200,EO,100)).concat(anim(pline,[{opacity:1},{opacity:0}],120)));
+```
+
+```js
+    async function enter(){
+      if(busy)return;busy=true;editing=true;p.locked=true;
+      p.el.classList.remove('chrome-hidden');p.header.classList.add('editing');
+      const s=p.scroller.scrollTop;p.scroller.classList.add('locked');p.scroller.scrollTop=0;
+      const jobs=[swapIn(mode,list,card),setBtn(btn,true,`Set at $${c.normal}/month`),chartIn()];
+      // Edit doesn't scroll: if scrolled, the content glides back to the top with the swap.
+      if(s>0)jobs.push(anim(p.content,[{transform:`translateY(${-s}px)`},{transform:'translateY(0)'}],300,EIO));
+      await Promise.all(jobs);busy=false;
+    }
+    async function exit(saved){
+      if(busy)return;busy=true;editing=false;
+      if(saved&&!c.watched){c.watched=true;renderRow(c);}
+      p.header.classList.remove('editing');
+      await Promise.all([swapOut(mode,list,card),setBtn(btn,!c.watched,restLabel()),chartOut()]);
+      p.scroller.classList.remove('locked');p.locked=false;busy=false;
+    }
+```
+
 **Toast** (Hadar, 4 Dec): confirms a saved watch. Not in the library yet. First build: a placeholder that follows a standard mobile pattern (taken from an established mobile spec, written in vanilla code, no package), so Hadar can judge it in the browser; she designs the real one later (Notion task "Personetics UI: design a Toast").
 
 ### Open (screens)
-- The transition when entering and leaving edit mode: motion, not specced; decide against the animation planning standard.
-- How the Spending watch page scrolls (what disappears where).
 - Where the Tracker insight box arrow leads.
 - Hover and tap feedback on desktop: proposed, not decided (story content doc).
