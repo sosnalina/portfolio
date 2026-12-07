@@ -676,7 +676,7 @@ The library with the motion arrives with gate B, fix rounds 1–4 (handoffs `upd
 2. Saving a category that is already set (3 → 4 → 3): same as the first save — rebuild the chart (new planned, Freed back to $0) and the Data blocks before exitEdit, so the hatch comes in with the motion.
 3. Cancel: reset the slider amount after exitEdit has finished, not before.
 4. The dashboard page under the editable page (after push): when state changes it, rebuild it in place while it is hidden, so it is current before pop. The "no whole-page re-render" rule is for the visible editable page only.
-5. Hidden header/Nav after a re-render (board or flow phone): keep their hidden/shown state across the re-render, using the library's hideOnScroll API. If the library offers no way to do that, STOP and report; do not write it yourself.
+5. Hidden header/Nav after a re-render: not kept. A re-render builds a new page and calls hideOnScroll(page) on it again; the header and Nav show until the next scroll down. Do not copy pui-page--chrome-hidden or any scroll state from the old page (Claude, 7 Dec: the library's hideOnScroll takes no start state).
 Code fixes (no design choice): stack(..., true) for the editable page only, so the library's edit-mode rule (.pui-page--editing .pui-page__content > *) is not overridden by an inline flex:none. attachSliderDrag acts only on phones where the Budget setup card is visible (not the flow phone's hidden card in view mode).
 
 ### Done
