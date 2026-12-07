@@ -585,6 +585,31 @@ Map the pointer over the knob's travel, as the README says: share = (x − track
 ### Done
 On Manage (phone 4 and the flow phone), drag to both ends of each category: the knob stays inside the track, the fill always reaches it, the amount bubble stays over the track with its pointer on the knob, and the far left reaches the lowest amount, the far right the highest.
 
+## Stage 3, gate B, fix round 3 — smooth drag, feedback motion (Hadar, 7 Dec)
+
+Hadar in the browser: the knob jumps step by step ($10 ≈ 14px), and the feedback text just swaps. She approved the fix on a playable comparison (7 Dec): the knob follows the finger smoothly, the amount rounds to $10, the knob glides to it on release; the feedback crossfades on a zone change.
+
+### Sources
+| Element | Source |
+|---|---|
+| Drag motion, feedback crossfade, fill colour change | Library `1796641982-50d0`: Amount slider README (Behaviour, Drag motion), Budget setup card README (Feedback change); `motion.updateBudgetCard`, `motion.settleSlider` in `bundle.js`. Handoff `~/Developer/personetics-ui-handoff/update-2026-12-07e/` (6 files, `MANIFEST.sha256`, `library-manifest-50d0.txt`). Static look unchanged (Claude checked against `c722`, 7 Dec) |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Write no motion of your own.
+
+### 1. Library update (copy only)
+In `update-2026-12-07e/`: `shasum -a 256 -c MANIFEST.sha256` → 6 OK, else STOP. Copy the 6 files unchanged under `ui-library/`. From `ui-library/`: the same manifest → 6 OK, then `library-manifest-50d0.txt` → 102 OK.
+
+### 2. Drag (`attachSliderDrag`, `state.js` actions)
+- While dragging, nothing re-renders the page. On each move, on every phone that shows Manage your spending (phone 4, and the flow phone when it does): `motion.updateBudgetCard(card, {value, label, zone, title, body, dragging: true})` with `value` the continuous share (the knob follows the finger, no snapping), `label` and the zone, title and body from the amount rounded to $10 (as now). When the rounded amount changes: update the state's amount, the button label with `motion.setButton(button, true, "Set at $[amount]/month", true)`, and the chart's Amount line (replace the chart element in place; nothing else).
+- On release: `motion.settleSlider(card, the rounded amount's share)`, then the state as now (dragging off). A re-render after the glide has ended is fine.
+- The drag mapping over the knob's travel (fix round 2) stays.
+
+### Done
+On Manage (phone 4 and the flow phone): the knob slides smoothly under the finger, the bubble shows round $10 amounts, the knob settles onto the amount on release; crossing a zone, the feedback fades and rises into the new text and the fill fades between blue and red. Nothing else changes.
+
 ## Stage 3, gate B2 — transitions (Hadar, 6 Dec; library motion, 7 Dec)
 
 The approved transitions in the flow phone, plus hide on scroll everywhere. Gate B's pre-flight (7 Dec) found the library couldn't carry the reference, so the motion is now **built into the library** (`PersoneticsUI.motion`). This gate only wires the screens to it.
@@ -592,7 +617,7 @@ The approved transitions in the flow phone, plus hide on scroll everywhere. Gate
 ### Sources
 | Element | Source |
 |---|---|
-| Library | Version `1796641360-c722` (motion since `36f8`), copied in gate B, fix rounds 1–2 |
+| Library | Version `1796641982-50d0` (motion since `36f8`), copied in gate B, fix rounds 1–3 |
 | Every motion: values, curves, order | Inside the library: `motion.push` / `pop`, `hideOnScroll`, `enterEdit` / `exitEdit` (they call `swapIn` / `swapOut`, `setButton`, `chartIn` / `chartOut`). Ported from the approved reference ("Spending watch transitions" 1796553862-7a01, proposal B). **Call them. Never write a motion in the screen layer** |
 | Editable page: `Page({editable, editing})`, `EditSwap`, SpendingChart `edit`, `page._pui` | `ui-library/components/index.d.ts`; Page README; library README, Screens and flows |
 | First save on a not-set category | Library README, Screens and flows (Claude, 7 Dec) |
@@ -604,7 +629,7 @@ The approved transitions in the flow phone, plus hide on scroll everywhere. Gate
 **Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not edit `ui-library/`; do not write your own motion.
 
 ### 1. Library (already copied)
-The library with the motion arrives with gate B, fix rounds 1–2 (handoffs `update-2026-12-07c` and `-07d`, library `1796641360-c722`). Here: from `ui-library/`, `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-07d/library-manifest-c722.txt` → 102 OK, else STOP. No copy.
+The library with the motion arrives with gate B, fix rounds 1–3 (handoffs `update-2026-12-07c`, `-07d`, `-07e`, library `1796641982-50d0`). Here: from `ui-library/`, `shasum -a 256 -c ~/Developer/personetics-ui-handoff/update-2026-12-07e/library-manifest-50d0.txt` → 102 OK, else STOP. No copy. On Manage the slider drag already updates the card in place (fix round 3): keep it.
 
 ### 2. Board phones (1–4)
 - Unchanged, except: every page that scrolls (`bottom` "floating" or "nav") gets `PersoneticsUI.motion.hideOnScroll(page)` after each render.
