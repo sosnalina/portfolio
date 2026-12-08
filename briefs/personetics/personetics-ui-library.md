@@ -879,7 +879,7 @@ In `update-2026-12-08d/`: `shasum -a 256 -c MANIFEST.sha256` → 3 OK, else STOP
 ### Done
 Hadar walks the Pocket money flow phone: no dead moment around the keyboard; it moves quicker (220ms) and overlaps the screen move; screens move in 280ms with the old one fading out, on a swipe too. Everything else as gate B.
 
-## Library update — Dashboard top and the push screen, static (Hadar, 8 Dec)
+## Library update — Dashboard top and the push screen, static (Hadar, 8 Dec) — DONE 9050cea
 
 Four new components in the library, static. **Copy only: no artboard or flow-phone wiring this round.**
 
