@@ -235,34 +235,88 @@
         toastTimer = setTimeout(function () { shown.forEach(function (t) { t.remove(); }); }, state.data.toast.ms);
       }
 
-      // ---- Pocket money row (Stage 4, gate A, fix round 2) ----
+      // ---- Pocket money row (Stage 4, gate A, fix round 2; motion: gate B) ----
       // The Spending watch row's mechanism: one board phone per screen, a flow phone, one state (pocket-money.js).
-      // No motion: the flow phone swaps its screen instantly. pmFlow.screen: the screen the flow phone shows.
+      // Board phones change instantly. The flow phone moves with motion.slide / attachSwipe; while it is busy nothing
+      // replaces or changes its screen: the latest target and changes wait for motion.whenIdle (pmWait).
+      // pmFlow.screen: the screen the flow phone shows; want: where it goes; instant: want without motion (Cancel);
+      // renders: screens to rebuild; amount: its step 1 takes the amount.
       var pmPhones = {};
-      var pmFlow = { phone: null, screen: "slide1" };
+      var pmFlow = { phone: null, screen: "slide1", want: "slide1", instant: false, renders: [], amount: false, waiting: false };
+
+      // A flow-phone screen; its slides get the library swipe instead of the gate A one.
+      function pmFlowScreen(id) {
+        var screen = pocket.screen(id, { flow: true });
+        if (id.indexOf("slide") === 0) {
+          var i = pocket.ORDER.indexOf(id);
+          UI.motion.attachSwipe(screen, {
+            container: pmFlow.phone,
+            get: function (dir) { var next = pocket.ORDER[i + dir]; return next ? pmFlowScreen(next) : null; },
+            // The swiped-in screen has replaced this one: state and board focus only.
+            commit: function (dir) {
+              pmFlow.screen = pmFlow.want = pocket.ORDER[i + dir];
+              pmFlow.instant = false;
+              pmBoardFocus(pmFlow.screen);
+            },
+          });
+        }
+        return screen;
+      }
+
+      // What waited, applied when the flow phone is idle: the latest target, else a rebuild or the amount.
+      function pmApply() {
+        var p = pmFlow;
+        if (UI.motion.busy(p.phone)) return pmWait();
+        if (p.want !== p.screen) {
+          var dir = pocket.ORDER.indexOf(p.want) > pocket.ORDER.indexOf(p.screen) ? 1 : -1;
+          var to = pmFlowScreen(p.want); // built from the current state: nothing else to apply
+          var instant = p.instant;
+          p.screen = p.want; p.instant = false; p.renders = []; p.amount = false;
+          if (instant) p.phone.replaceChildren(to);
+          else UI.motion.slide(p.phone, p.phone.firstChild, to, dir);
+          return;
+        }
+        p.instant = false;
+        if (p.renders.indexOf(p.screen) !== -1) p.phone.replaceChildren(pmFlowScreen(p.screen));
+        else if (p.amount && p.screen === "step1") pocket.updateAmount(p.phone.firstChild);
+        p.renders = []; p.amount = false;
+      }
+
+      // One pending apply at a time.
+      function pmWait() {
+        if (pmFlow.waiting) return;
+        pmFlow.waiting = true;
+        UI.motion.whenIdle(pmFlow.phone).then(function () { pmFlow.waiting = false; pmApply(); });
+      }
 
       // except: the screen a change came from, which already shows it (a Toggle flips itself).
       function pmRender(ids, except) {
         ids.forEach(function (id) {
           if (pmPhones[id].firstChild !== except) pmPhones[id].replaceChildren(pocket.screen(id));
         });
-        if (pmFlow.phone && ids.indexOf(pmFlow.screen) !== -1 && pmFlow.phone.firstChild !== except) {
-          pmFlow.phone.replaceChildren(pocket.screen(pmFlow.screen));
-        }
+        if (!pmFlow.phone || pmFlow.phone.firstChild === except) return;
+        pmFlow.renders = pmFlow.renders.concat(ids);
+        pmApply();
       }
 
       // Typing: every step 1 shown, changed in place (not rebuilt).
       function pmAmount() {
         pocket.updateAmount(pmPhones.step1.firstChild);
-        if (pmFlow.screen === "step1") pocket.updateAmount(pmFlow.phone.firstChild);
+        pmFlow.amount = true;
+        pmApply();
       }
 
-      function pmFocus(id) {
+      function pmBoardFocus(id) {
         Object.keys(pmPhones).forEach(function (k) { pmPhones[k].classList.toggle("board__phone--focus", k === id); });
         pmPhones[id].scrollIntoView({ block: "nearest", inline: "nearest" });
-        if (pmFlow.screen === id) return;
-        pmFlow.screen = id;
-        pmFlow.phone.replaceChildren(pocket.screen(id));
+      }
+
+      // Every screen change, in one place (as Spending watch gate B2). opts.instant: no motion (Cancel).
+      function pmFocus(id, opts) {
+        pmBoardFocus(id);
+        pmFlow.want = id;
+        pmFlow.instant = !!(opts && opts.instant);
+        pmApply();
       }
 
       load().then(function () {

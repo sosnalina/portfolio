@@ -399,7 +399,12 @@ img.pui-data-block__icon{background:none}
   position:absolute; top:var(--toggle-inset); left:var(--toggle-inset); width:var(--toggle-knob); height:var(--toggle-knob);
   border-radius:var(--radius-pill); background:var(--color-surface-item); box-shadow:var(--toggle-knob-shadow);
 }
-.pui-toggle--on .pui-toggle__knob{left:calc(var(--toggle-width) - var(--toggle-knob) - var(--toggle-inset))}
+/* On: the knob slides right by transform (8 Dec, gate B); same place as before */
+.pui-toggle--on .pui-toggle__knob{transform:translateX(calc(var(--toggle-width) - var(--toggle-knob) - 2 * var(--toggle-inset)))}
+/* On/off (Hadar, 8 Dec, approved on a playable comparison): the knob slides and the colour changes together, 250ms,
+   ease-in-out */
+.pui-toggle{transition:background-color 250ms cubic-bezier(0.77, 0, 0.175, 1)}
+.pui-toggle__knob{transition:transform 250ms cubic-bezier(0.77, 0, 0.175, 1)}
 
 /* Chart / Month (Shared) */
 .pui-chart-month{
@@ -740,3 +745,8 @@ img.pui-data-block__icon{background:none}
 .pui-setup-step__title-block{display:flex; flex-direction:column; gap:var(--space-group-small)}
 .pui-setup-step__headline{margin:0; color:var(--color-text-primary-black)}
 .pui-setup-step__copy{margin:0; color:var(--color-text-semi-black)}
+
+/* Pocket money motion (8 Dec, gate B; motion.slide / attachSwipe): while two screens move, a still status bar and,
+   between intro slides, a still pager sit over them in the phone box */
+.pui-slide__status{position:absolute; top:0; left:0; width:var(--page-width, 428px); z-index:5; pointer-events:none; background:var(--color-surface-item)}
+.pui-slide__pager{position:absolute; z-index:5; margin:0; pointer-events:none}

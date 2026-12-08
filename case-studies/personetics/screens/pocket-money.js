@@ -1,6 +1,6 @@
 // Pocket money flow (Stage 4, gate A): intro slides 1-3, setup step 1 (amount + keyboard), setup step 2 (setting rows).
 // One state for the flow phone and the board row (fix round 2), separate from the Spending watch state. Screens read it
-// and call the actions below; the host (the artboard) shows the result. No motion: every change is instant (gate B).
+// and call the actions below; the host (the artboard) shows the result. Motion (gate B) is the host's, from the library.
 // Where each tap leads and the typing rule: library README, Screens and flows, Pocket money intro and setup.
 
 export var ORDER = ["slide1", "slide2", "slide3", "step1", "step2"];
@@ -34,7 +34,7 @@ function step(from, by) {
 function cancel() {
   reset();
   host.render(["step1", "step2"]);
-  host.focus("slide1");
+  host.focus("slide1", { instant: true }); // no motion: Cancel returns to where the flow opened (gate B)
 }
 function key(k) {
   var a = pm.data.pocketMoney.amount;
@@ -82,7 +82,8 @@ export function updateAmount(screen) {
 
 // ---- Screens ----
 
-export function screen(id) {
+// opts.flow: a flow-phone screen. Its slides skip the gate A swipe; the host gives them motion.attachSwipe (gate B).
+export function screen(id, opts) {
   var UI = window.PersoneticsUI;
   var d = pm.data.pocketMoney;
   var back = function () { step(id, -1); };
@@ -106,7 +107,7 @@ export function screen(id) {
   var sl = d.slides[i];
   var slide = UI.IntroSlide({ title: d.title, headline: sl.headline, body: sl.body, active: i, count: d.slides.length,
     onSkip: function () { host.focus("step1"); }, onBack: back, onCancel: cancel });
-  swipe(slide, id);
+  if (!(opts && opts.flow)) swipe(slide, id);
   return slide;
 }
 

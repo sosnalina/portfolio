@@ -844,7 +844,7 @@
     page.appendChild(body);
     var head = PageHeader(header || {}); head.classList.add("pui-page__header");
     page.appendChild(head);
-    return { page: page, body: body };
+    return { page: page, body: body, status: status };
   }
   var PAGE_BOTTOMS = ["none", "button", "buttonKeyboard", "floating", "nav"];
   // The Page header sits over the body, outside the scroll (7 Dec, for Behaviour: it hides on scroll and the content
@@ -913,12 +913,15 @@
     content.appendChild(text);
     body.appendChild(content);
     var foot = el("div", "pui-intro-slide__footer");
-    foot.appendChild(Pager({ count: p.count || 3, active: p.active || 0 }));
+    var pager = Pager({ count: p.count || 3, active: p.active || 0 });
+    foot.appendChild(pager);
     var skip = el("button", "pui-intro-slide__skip text-button-label", p.skipLabel != null ? p.skipLabel : "Skip");
     skip.type = "button";
     if (typeof p.onSkip === "function") skip.addEventListener("click", p.onSkip);
     foot.appendChild(skip);
     body.appendChild(foot);
+    // The parts the motion helpers use (8 Dec, gate B): the status bar and the pager.
+    screen._pui = { status: shell.status, pager: pager, active: p.active || 0 };
     return screen;
   }
 
@@ -941,7 +944,7 @@
     var keyboard = p.keyboard ? Keyboard({ onKey: p.onKey }) : null;
     if (keyboard) screen.appendChild(keyboard);
     // The parts a caller changes in place (8 Dec): the step content's slot, the button, the keyboard.
-    screen._pui = { slot: screen.querySelector(".pui-setup-step__slot"), button: button, keyboard: keyboard };
+    screen._pui = { slot: screen.querySelector(".pui-setup-step__slot"), button: button, keyboard: keyboard, status: shell.status };
     return screen;
   }
 
@@ -1024,12 +1027,25 @@
     }, { passive: true });
   }
 
+  // Busy (8 Dec, gate B pre-flight): a phone box runs one motion at a time. motion.busy(container) tells a host whether
+  // one is running; motion.whenIdle(container) resolves when it has ended (at once if none). Every helper that moves
+  // screens in a box sets and clears it through setBusy.
+  function setBusy(c, v) {
+    c._puiBusy = v;
+    if (!v && c._puiIdle) { var fs = c._puiIdle; c._puiIdle = null; fs.forEach(function (f) { f(); }); }
+  }
+  function busy(c) { return !!c._puiBusy; }
+  function whenIdle(c) {
+    if (!c._puiBusy) return Promise.resolve();
+    return new Promise(function (resolve) { (c._puiIdle = c._puiIdle || []).push(resolve); });
+  }
+
   // iOS drill-down: new page in from the right, previous moves 30% left and dims. container: the phone box that holds
   // the pages (position relative, clips). The status bar stays still, as in the reference, where it sits above the
   // pages: the incoming page's is hidden while it moves, the outgoing page's is counter-moved.
   function push(container, from, to) {
     if (container._puiBusy) return Promise.resolve(false);
-    container._puiBusy = true;
+    setBusy(container, true);
     to.classList.add("pui-page--pushed");
     container.appendChild(to);
     var inKf = reduced() ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: "translateX(100%)" }, { transform: "translateX(0)" }];
@@ -1039,11 +1055,11 @@
       anim(from, [{ transform: "translateX(0)" }, { transform: "translateX(-30%)" }], 300),
       anim(from._pui.status, [{ transform: "translateX(0)" }, { transform: "translateX(30%)" }], 300),
       anim(from._pui.dim, [{ opacity: 0 }, { opacity: .1 }], 300)
-    ]).then(function () { to._pui.status.style.visibility = ""; container._puiBusy = false; return true; });
+    ]).then(function () { to._pui.status.style.visibility = ""; setBusy(container, false); return true; });
   }
   function pop(container, top, prev) {
     if (container._puiBusy) return Promise.resolve(false);
-    container._puiBusy = true;
+    setBusy(container, true);
     var outKf = reduced() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }];
     top._pui.status.style.visibility = "hidden";
     return Promise.all([
@@ -1051,7 +1067,7 @@
       anim(prev, [{ transform: "translateX(-30%)" }, { transform: "translateX(0)" }], 300),
       anim(prev._pui.status, [{ transform: "translateX(30%)" }, { transform: "translateX(0)" }], 300),
       anim(prev._pui.dim, [{ opacity: .1 }, { opacity: 0 }], 300)
-    ]).then(function () { top.remove(); container._puiBusy = false; return true; });
+    ]).then(function () { top.remove(); setBusy(container, false); return true; });
   }
 
   // The reference's enter() / exit(), without the prototype's app state (busy, the category, renderRow): the caller
@@ -1119,8 +1135,231 @@
     });
   }
 
+
+  // ---- Pocket money motion (8 Dec, gate B). Approved by Hadar on a playable comparison in chat, 8 Dec: values by eye.
+  // Round 2 (Hadar, 8 Dec, second comparison: the keyboard felt lazy and left a dead moment).
+  // Screen to screen in the flow: both screens move together, the whole width, 280ms ease-in-out; the old screen fades
+  // out as it leaves. A swipe follows the finger (the old screen fading with it); on release it glides the rest, 300ms
+  // ease-out; under 50px it glides back. Past either end the drag stops at 15% of the width. The pager follows the
+  // finger: the pill shrinks to a dot and the next dot grows into the pill. Keyboard: 220ms, standard ease-out
+  // cubic-bezier(0.2, 0, 0, 1), rising and dropping; it overlaps the screen move by 30%: arriving at step 1, it starts
+  // rising when the move is 70% done; leaving step 1, the screen starts moving when the drop is 70% done.
+  // The status bar stays still while the screens move.
+  // No reduced-motion variant in new motion work (Hadar, Oct 2026): these helpers run through play, which keeps transforms.
+  function play(elm, kf, dur, ease, delay) {
+    var a = elm.animate(kf, { duration: dur, delay: delay || 0, easing: ease || EO, fill: "both" });
+    return a.finished.then(function () { var l = Object.assign({}, kf[kf.length - 1]); delete l.offset; Object.assign(elm.style, l); a.cancel(); });
+  }
+  var SLIDE_MS = 280, SETTLE_MS = 300, KB_MS = 220, KB_OVERLAP = 0.3, SWIPE_PX = 50, SWIPE_END = 0.15;
+  var KB_EASE = "cubic-bezier(0.2, 0, 0, 1)";
+
+  // Pager at a position between pages: x = 0..count-1, fractional while a swipe runs. Each page grows from the dot to
+  // the pill and from muted 25% to accent as x reaches it.
+  function setPager(pager, x) {
+    var pages = pager.children, cs = getComputedStyle(pages[0]);
+    var dot = parseFloat(cs.getPropertyValue("--pager-dot")) || 8, pill = parseFloat(cs.getPropertyValue("--pager-active-length")) || 20;
+    for (var i = 0; i < pages.length; i++) {
+      var a = Math.max(0, 1 - Math.abs(x - i));
+      pages[i].style.width = (dot + (pill - dot) * a) + "px";
+      pages[i].style.background = "color-mix(in srgb, var(--color-accent) " + (a * 100) + "%, var(--color-text-muted))";
+      pages[i].style.opacity = String(0.25 + 0.75 * a);
+    }
+  }
+
+  // Keyboard on a Setup step: shown (in place) or down (off the screen, the button down by the keyboard's height).
+  function keyboardSet(screen, shown) {
+    var kb = screen._pui && screen._pui.keyboard; if (!kb) return;
+    var h = kb.offsetHeight || 290;
+    kb.style.transform = shown ? "" : "translateY(100%)";
+    screen._pui.button.style.transform = shown ? "" : "translateY(" + h + "px)";
+  }
+  function keyboardIn(screen, delay) {
+    var kb = screen._pui && screen._pui.keyboard; if (!kb) return Promise.resolve();
+    var h = kb.offsetHeight || 290;
+    return Promise.all([
+      play(kb, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], KB_MS, KB_EASE, delay || 0),
+      play(screen._pui.button, [{ transform: "translateY(" + h + "px)" }, { transform: "translateY(0)" }], KB_MS, KB_EASE, delay || 0)
+    ]);
+  }
+  function keyboardOut(screen) {
+    var kb = screen._pui && screen._pui.keyboard; if (!kb) return Promise.resolve();
+    var h = kb.offsetHeight || 290;
+    return Promise.all([
+      play(kb, [{ transform: "translateY(0)" }, { transform: "translateY(100%)" }], KB_MS, KB_EASE),
+      play(screen._pui.button, [{ transform: "translateY(0)" }, { transform: "translateY(" + h + "px)" }], KB_MS, KB_EASE)
+    ]);
+  }
+
+  // A still status bar over the moving screens (each screen's own is hidden meanwhile), and a still pager when both
+  // screens are intro slides. Returns the pieces and a cleanup.
+  function holdChrome(container, from, to) {
+    var bar = StatusBar(); bar.classList.add("pui-slide__status");
+    container.appendChild(bar);
+    var hidden = [from._pui && from._pui.status, to && to._pui && to._pui.status].filter(Boolean);
+    hidden.forEach(function (s) { s.style.visibility = "hidden"; });
+    var pager = null, pagers = [];
+    if (to && from._pui && from._pui.pager && to._pui && to._pui.pager) {
+      var r = from._pui.pager.getBoundingClientRect(), c = container.getBoundingClientRect();
+      var scale = c.width / container.offsetWidth || 1; // the box may be zoomed (board previews at half size)
+      pager = Pager({ count: from._pui.pager.children.length, active: from._pui.active });
+      pager.classList.add("pui-slide__pager");
+      pager.style.left = ((r.left - c.left) / scale) + "px"; pager.style.top = ((r.top - c.top) / scale) + "px";
+      container.appendChild(pager);
+      pagers = [from._pui.pager, to._pui.pager];
+      pagers.forEach(function (p) { p.style.visibility = "hidden"; });
+    }
+    return { pager: pager, done: function () {
+      bar.remove(); if (pager) pager.remove();
+      hidden.forEach(function (s) { s.style.visibility = ""; });
+      pagers.forEach(function (p) { p.style.visibility = ""; });
+    } };
+  }
+
+  // Place two screens side by side in container for a move: from in place, to beside it (dir 1: to on the right).
+  function stage(container, from, to, dir) {
+    from.style.zIndex = "1";
+    // Square corners while two screens sit side by side: the phone box rounds the outer corners, so no gap shows at the seam.
+    from.style.borderRadius = "0"; to.style.borderRadius = "0";
+    Object.assign(to.style, { position: "absolute", top: "0", left: "0", transform: "translateX(" + (dir * 100) + "%)" });
+    if (to._pui && to._pui.keyboard) keyboardSet(to, false);
+    container.appendChild(to);
+  }
+  function unstage(from, to) {
+    from.remove(); from.style.zIndex = ""; from.style.borderRadius = "";
+    ["position", "top", "left", "transform", "borderRadius"].forEach(function (k) { to.style[k] = ""; });
+  }
+
+  // Screen to screen inside a flow (Pocket money). container: the phone box (position relative, clips); from: the
+  // screen shown; to: the next screen, not yet in the DOM; dir 1 = forward (to comes from the right), -1 = back.
+  // Replaces from with to. Busy while running: a second call returns false.
+  function slide(container, from, to, dir) {
+    if (container._puiBusy) return Promise.resolve(false);
+    setBusy(container, true);
+    var hasKbOut = !!(from._pui && from._pui.keyboard);
+    var kOut = keyboardOut(from);
+    // Leaving step 1: the screen starts when the keyboard's drop is 70% done.
+    var wait = hasKbOut ? new Promise(function (res) { setTimeout(res, KB_MS * (1 - KB_OVERLAP)); }) : Promise.resolve();
+    return wait.then(function () {
+      stage(container, from, to, dir);
+      var hold = holdChrome(container, from, to);
+      var fromX = from._pui ? from._pui.active : 0, toX = to._pui ? to._pui.active : 0;
+      var moved = Promise.all([
+        play(to, [{ transform: "translateX(" + (dir * 100) + "%)" }, { transform: "translateX(0)" }], SLIDE_MS, EIO),
+        play(from, [{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(" + (-dir * 100) + "%)", opacity: 0 }], SLIDE_MS, EIO),
+        hold.pager ? tween(SLIDE_MS, EIO_FN, function (e) { setPager(hold.pager, fromX + (toX - fromX) * e); }) : null
+      ]).then(function () { hold.done(); unstage(from, to); from.style.opacity = ""; });
+      // Arriving at step 1: the keyboard starts rising when the move is 70% done.
+      var kIn = keyboardIn(to, SLIDE_MS * (1 - KB_OVERLAP));
+      return Promise.all([kOut, moved, kIn]).then(function () { setBusy(container, false); return true; });
+    });
+  }
+
+  // A per-frame tween for what Web Animations can't drive (the pager's widths). ease: a function of 0..1.
+  function tween(dur, ease, f) {
+    return new Promise(function (resolve) {
+      var t0 = null;
+      function frame(now) {
+        if (t0 === null) t0 = now;
+        var q = Math.min(1, (now - t0) / dur);
+        f(ease(q));
+        if (q < 1) requestAnimationFrame(frame); else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  function bezier(x1, y1, x2, y2) {
+    return function (x) {
+      var t = x;
+      for (var i = 0; i < 8; i++) {
+        var cx = 3 * x1 * t * (1 - t) * (1 - t) + 3 * x2 * t * t * (1 - t) + t * t * t - x;
+        var dx = 3 * x1 * (1 - t) * (1 - t) + 6 * (x2 - x1) * t * (1 - t) + 3 * (1 - x2) * t * t;
+        if (Math.abs(dx) < 1e-6) break;
+        t = Math.min(1, Math.max(0, t - cx / dx));
+      }
+      return 3 * y1 * t * (1 - t) * (1 - t) + 3 * y2 * t * t * (1 - t) + t * t * t;
+    };
+  }
+  var EO_FN = bezier(0.23, 1, 0.32, 1), EIO_FN = bezier(0.77, 0, 0.175, 1);
+
+  // Swipe on a screen shown in container: the screen follows the finger, the next or previous screen beside it.
+  // opts: { container, get(dir) → the screen dir away (1 next, -1 previous) or null at an end, commit(dir, to) → called
+  // once to has replaced the screen (the caller updates its state; it must not rebuild the container's screen) }.
+  // Vertical drags do nothing; taps (no move) reach the buttons as before.
+  function attachSwipe(screen, opts) {
+    var c = opts.container, g = null;
+    screen.style.touchAction = "none";
+    function place(dx) {
+      var W = c.offsetWidth || 428;
+      if (!g.to) dx = Math.max(-SWIPE_END * W, Math.min(SWIPE_END * W, dx));
+      g.dx = dx;
+      screen.style.transform = "translateX(" + dx + "px)";
+      screen.style.opacity = g.to ? String(1 - Math.min(1, Math.abs(dx) / W)) : "";
+      if (g.to) g.to.style.transform = "translateX(" + (dx + g.dir * W) + "px)";
+      if (g.hold.pager) setPager(g.hold.pager, g.x0 + (g.to ? (g.to._pui.active - g.x0) * Math.min(1, Math.abs(dx) / W) : 0));
+    }
+    function side(dir) {
+      if (g.dir === dir) return;
+      if (g.hold) g.hold.done();
+      if (g.to) { g.to.remove(); screen.style.zIndex = ""; screen.style.borderRadius = ""; screen.style.opacity = ""; }
+      g.dir = dir;
+      g.to = opts.get(dir) || null;
+      if (g.to) stage(c, screen, g.to, dir);
+      g.hold = holdChrome(c, screen, g.to);
+    }
+    screen.addEventListener("pointerdown", function (e) {
+      if (c._puiBusy || g) return;
+      g = { x: e.clientX, y: e.clientY, id: e.pointerId, live: false, dir: 0, to: null, dx: 0, hold: null, x0: screen._pui ? screen._pui.active : 0 };
+    });
+    screen.addEventListener("pointermove", function (e) {
+      if (!g || e.pointerId !== g.id) return;
+      var scale = c.getBoundingClientRect().width / (c.offsetWidth || 1) || 1;
+      var dx = (e.clientX - g.x) / scale, dy = (e.clientY - g.y) / scale;
+      if (!g.live) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dx) <= Math.abs(dy)) { g = null; return; }
+        g.live = true; setBusy(c, true);
+        try { screen.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      side(dx < 0 ? 1 : -1);
+      place(dx);
+    });
+    function end() {
+      if (!g) return;
+      var s = g; g = null;
+      if (!s.live) return;
+      var kIn = null;
+      var W = c.offsetWidth || 428, go = !!s.to && Math.abs(s.dx) >= SWIPE_PX;
+      var from = s.dx, target = go ? -s.dir * W : 0;
+      var x0 = s.x0, x1 = s.to && s.to._pui ? s.to._pui.active : x0;
+      var p0 = Math.min(1, Math.abs(from) / W), p1 = go ? 1 : 0;
+      // Landing on step 1: the keyboard starts rising when the glide is 70% done.
+      if (go) kIn = keyboardIn(s.to, SETTLE_MS * (1 - KB_OVERLAP));
+      tween(SETTLE_MS, EO_FN, function (e) {
+        var dx = from + (target - from) * e;
+        screen.style.transform = "translateX(" + dx + "px)";
+        if (s.to) { screen.style.opacity = String(1 - Math.min(1, Math.abs(dx) / W)); s.to.style.transform = "translateX(" + (dx + s.dir * W) + "px)"; }
+        if (s.hold.pager) setPager(s.hold.pager, x0 + (x1 - x0) * (p0 + (p1 - p0) * e));
+      }).then(function () {
+        s.hold.done();
+        if (go) {
+          screen.style.transform = ""; screen.style.opacity = "";
+          unstage(screen, s.to);
+          if (typeof opts.commit === "function") opts.commit(s.dir, s.to);
+          kIn.then(function () { setBusy(c, false); });
+        } else {
+          screen.style.transform = ""; screen.style.zIndex = ""; screen.style.borderRadius = ""; screen.style.opacity = "";
+          if (s.to) s.to.remove();
+          setBusy(c, false);
+        }
+      });
+    }
+    screen.addEventListener("pointerup", end);
+    screen.addEventListener("pointercancel", end);
+  }
+
   var motion = { EO: EO, EIO: EIO, updateBudgetCard: updateBudgetCard, settleSlider: settleSlider, reduced: reduced, anim: anim, setButton: setButton, swapIn: swapIn, swapOut: swapOut,
-    chartIn: chartIn, chartOut: chartOut, hideOnScroll: hideOnScroll, push: push, pop: pop, enterEdit: enterEdit, exitEdit: exitEdit };
+    chartIn: chartIn, chartOut: chartOut, hideOnScroll: hideOnScroll, push: push, pop: pop, enterEdit: enterEdit, exitEdit: exitEdit,
+    slide: slide, attachSwipe: attachSwipe, busy: busy, whenIdle: whenIdle, keyboardIn: keyboardIn, keyboardOut: keyboardOut, keyboardSet: keyboardSet, setPager: setPager };
 
   window.PersoneticsUI = {
     StatusBar: StatusBar,

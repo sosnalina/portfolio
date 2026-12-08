@@ -18,5 +18,6 @@ One screen of Pocket money setup, built on Page (428 × 926, `radius-screen`): h
 - Figma: `Setup step` 483:3397 (Keyboard, Headline, Body; Step content = instance swap: Amount input / Setting list; Hadar may make it a Slot).
 
 ## Behaviour
-- `onKey` gets the keyboard's taps; `buttonDisabled` turns the button to Disabled (Button README). The screen keeps its parts on `screen._pui` (`slot`, `button`, `keyboard`) so the page can change the amount and the button in place without rebuilding the screen.
+- `onKey` gets the keyboard's taps; `buttonDisabled` turns the button to Disabled (Button README). The screen keeps its parts on `screen._pui` (`slot`, `button`, `keyboard`, `status`) so the page can change the amount and the button in place without rebuilding the screen.
+- **Keyboard motion (Hadar, 8 Dec):** the keyboard rises after the screen lands and pushes the button up with it; it drops before the screen leaves. `motion.slide` and `motion.attachSwipe` do this on their own; values in the library README, Screens and flows, "Pocket money: motion". `motion.keyboardIn` / `keyboardOut` / `keyboardSet` exist for other callers.
 - Where Next, Back and Cancel lead, and the typing rule: library README, Screens and flows, Pocket money.

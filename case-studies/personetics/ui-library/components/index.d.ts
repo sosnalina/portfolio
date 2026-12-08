@@ -506,6 +506,7 @@ export interface IntroSlideProps {
   onBack?: () => void;
   onCancel?: () => void;
 }
+/** Returns the screen; screen._pui = {status, pager, active} for the motion helpers (8 Dec). */
 export declare function IntroSlide(props: IntroSlideProps): HTMLElement;
 
 /** Pocket money setup screen, 428 × 926; headline fixed at 163 from the top, keyboard on or off. Figma: Setup step 483:3397. */
@@ -528,7 +529,7 @@ export interface SetupStepProps {
   onBack?: () => void;
   onCancel?: () => void;
 }
-/** Returns the screen; screen._pui = {slot, button, keyboard} for changes in place. */
+/** Returns the screen; screen._pui = {slot, button, keyboard, status} for changes in place and the motion helpers. */
 export declare function SetupStep(props: SetupStepProps): HTMLElement;
 
 /** Motion (7 Dec): the approved reference "Spending watch transitions" 1796553862-7a01, proposal B, ported. Every helper returns a promise that resolves when its motion ends. */
@@ -553,4 +554,18 @@ export declare const motion: {
   enterEdit(page: HTMLElement, swap: HTMLElement, chart: HTMLElement, label: string): Promise<void>;
   /** Edit → view. filled: the button's style in view mode (not set: true; set: false). */
   exitEdit(page: HTMLElement, swap: HTMLElement, chart: HTMLElement, label: string, filled: boolean): Promise<void>;
+  /** Pocket money (8 Dec): screen to screen inside a flow. container: the phone box (position relative, clips); from: the screen shown; to: the next screen, not in the DOM yet; dir 1 forward (to from the right), -1 back. Drops from's keyboard first, raises to's after. Replaces from with to. Resolves false if a motion is running. */
+  slide(container: HTMLElement, from: HTMLElement, to: HTMLElement, dir: 1 | -1): Promise<boolean>;
+  /** Pocket money (8 Dec): the screen follows a horizontal drag, the next or previous screen beside it; past 50px it lands there. get(dir): the screen dir away, or null at an end. commit(dir, to): to has replaced the screen; update state, don't rebuild the container's screen. The box stays busy until to's keyboard has risen; a swipe that glides back ends without commit. Either way motion.whenIdle(container) resolves at the end. */
+  attachSwipe(screen: HTMLElement, opts: { container: HTMLElement; get(dir: 1 | -1): HTMLElement | null; commit?(dir: 1 | -1, to: HTMLElement): void }): void;
+  /** True while a motion runs in this phone box (push, pop, slide, a swipe from drag start until it has landed or glided back, the keyboard rise included). */
+  busy(container: HTMLElement): boolean;
+  /** Resolves when the running motion in this phone box has ended (at once if none). For a host that must wait before replacing the screen. */
+  whenIdle(container: HTMLElement): Promise<void>;
+  /** Setup step keyboard: rise (with the button), drop, or set without motion. */
+  keyboardIn(screen: HTMLElement, delay?: number): Promise<void>;
+  keyboardOut(screen: HTMLElement): Promise<void>;
+  keyboardSet(screen: HTMLElement, shown: boolean): void;
+  /** Pager drawn at position x (0..count-1, fractional between pages). */
+  setPager(pager: HTMLElement, x: number): void;
 };

@@ -18,3 +18,4 @@ One screen of the Pocket money intro (3 slides), built on Page (428 × 926, `rad
 
 ## Behaviour
 - How the slides advance, and where Skip, Back and Cancel lead: library README, Screens and flows, Pocket money.
+- Motion (8 Dec): `motion.attachSwipe` (swipe) and `motion.slide` (Skip, Back); values in the library README, Screens and flows, "Pocket money: motion". The screen keeps `screen._pui` = `status`, `pager`, `active` for them.

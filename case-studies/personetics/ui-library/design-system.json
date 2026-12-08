@@ -100,9 +100,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-12-08T06:15:00Z",
+    "at": "2026-12-08T12:20:00Z",
     "by": "Hadar",
     "via": "Claude chat",
-    "note": "Fix: Intro slide and Setup step had the Page header inside the body as well as the body's room for it (since 7 Dec), so they sat 51px low and the slide's Skip and Pager fell off the screen. They now share Page's structure."
+    "note": "Pocket money motion round 2 (Hadar, second comparison): screens move 280ms with the old one fading; keyboard 220ms standard ease-out, overlapping the screen move by 30%. Round 1 (8 Dec): motion.slide, motion.attachSwipe, pager follows the finger, Toggle 250ms, motion.busy / whenIdle."
   }
 }
