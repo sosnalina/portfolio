@@ -126,3 +126,14 @@ None of the three live duplicates (`scenes.html`, `scenes-accordion.html`, `scen
 1. Confirm the component's real Figma name (exact, including any typos — preserve them)
 2. Confirm which CSS file it belongs to — reuse an existing file if the component is a variant of something already mapped; only create a new file if it's genuinely new
 3. Add the row here before any code is written against it
+## Home page (home-page-spec: `briefs/home/home-page-spec.md`)
+
+Figma `3XG9JnADI2psNR3B7TwQdx`, Hadar's artboard `2591:26647` (8 Dec). Built on branch `feature/home-page`.
+
+| Figma name | Files |
+|---|---|
+| `Template / Landing` (2591:30681) and the page shell: backdrop colour layer, horizontal track, sections, landing grid, joints placeholder picture, locked text block (2591:30810) | `index.njk` + `css/components/home-page.css` + `js/home/home-page.js` (scroll-driven colour, ported from the approved 8 Dec reference in spec §6; grid fade; nav state; keyboard). Horizontal smooth scroll: `js/shared/smooth-scroll.js` turns Lenis sideways only when `<html data-scroll-axis="horizontal">` (set from the page's `scrollAxis` front matter in `base.njk`). |
+| `Top bar` (component 2590:3008) | `css/components/top-bar.css` + `js/home/top-bar.js` (Herzliya time/date via `Intl`, Open-Meteo weather; row hidden on failure). Weather icon states: `briefs/home/weather-icon-states.md`. |
+| `Nav (fixed)` (2591:30804; group 2572:13041) | `css/components/home-nav.css`. Wavy underline is inline SVG (stroke = `--home-nav-accent`, set per frame by `home-page.js`). |
+| `Template / Work` (2591:28215), unit `Unit / Bill Pay (image + text)` (2591:28223) | `_includes/home/dossier.njk` (macro `dossier()`) + `css/components/home-dossier.css`. Bill Pay visual = `_includes/bill-pay/ap-manager-orbit.njk` (variant `dossier`, scaled 0.70393) + the article hero's `hero-mock.html` iframe (scaled 0.42785). Personetics / CP visual = white placeholder. Previously (no Figma yet) also lives in `home-dossier.css`. |
+| `section` (node 478:8539) — AP Manager orbit markup | Now a partial, `_includes/bill-pay/ap-manager-orbit.njk`, called by the Bill Pay article (no variant — rendered markup identical apart from absolute asset paths) and by the home page (variant `dossier`: no AP manager figure, no quote). |

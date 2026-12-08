@@ -1,0 +1,65 @@
+/* Top bar — Figma component "Top bar" (2590:3008). Fixed; never scrolls
+   (home-page-spec §3.1). Row 1: HERZLIYA / local time / date. Row 2:
+   temperature + weather icon, shown only once Open-Meteo answers
+   (js/home/top-bar.js); hidden otherwise, never empty or "Loading".
+   Position: 100px from the top, 140px from the left (Hadar, 8 Dec — the
+   component description in Figma still says 60px; the 100px is current). */
+
+.top-bar {
+  position: fixed;
+  top: var(--home-edge-block);
+  left: var(--home-edge-inline);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-8);
+  color: var(--primitive-black);
+}
+
+.top-bar__place-time {
+  display: flex;
+  gap: var(--spacing-8);
+  font: var(--text-top-bar);
+  letter-spacing: var(--tracking-top-bar);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.top-bar__separator {
+  font: var(--text-top-bar-separator);
+  color: var(--primitive-grey-dark);
+}
+
+.top-bar__weather {
+  --top-bar-weather-gap: 6px;
+  --top-bar-weather-icon-size: 12px;
+
+  display: flex;
+  align-items: center;
+  gap: var(--top-bar-weather-gap);
+  font: var(--text-top-bar-weather);
+  white-space: nowrap;
+}
+
+.top-bar__weather[hidden] {
+  display: none;
+}
+
+/* Placeholder icon (Figma "Weather icon (placeholder)", 2590:3017) until
+   Hadar's icon set exists. */
+.top-bar__weather-icon {
+  width: var(--top-bar-weather-icon-size);
+  height: var(--top-bar-weather-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+@media (max-width: 600px) {
+  .top-bar {
+    position: absolute;
+    top: var(--spacing-32);
+    left: var(--spacing-32);
+  }
+}

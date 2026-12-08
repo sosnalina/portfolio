@@ -1,11 +1,108 @@
 ---
-title: Hadar — Portfolio
+title: Hadar Sosna — Notes on problem framing, product decisions, and building things that scale
+scrollAxis: horizontal
+bodyClass: home-page
+stylesheets:
+  - /css/tokens.css
+  - /css/reset.css
+  - /css/components/ap-manager-orbit.css
+  - /css/components/home-page.css
+  - /css/components/top-bar.css
+  - /css/components/home-nav.css
+  - /css/components/home-dossier.css
+scripts:
+  - /js/home/top-bar.js
+  - /js/home/home-page.js
+  - /js/bill-pay/ap-manager-orbit.js
 ---
 {% extends "shared/base.njk" %}
+{% from "home/dossier.njk" import dossier %}
+{% from "bill-pay/ap-manager-orbit.njk" import apManagerOrbit %}
+
+{#
+  Home page — home-page-spec.md. One page that scrolls horizontally:
+  Landing → one dossier per case study → Previously. The top bar and nav
+  are a fixed layer above the scrolling track; the whole-screen colour
+  behind everything is driven by scroll position (spec §6, js/home/home-page.js).
+
+  Placeholder copy (Hadar, 8 Dec): dossier panel text is Unresolved in the
+  spec, so titles read "Headline" and bodies are lorem ipsum.
+#}
+{% set loremBody = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo." %}
 
 {% block body %}
-<main>
-  <a href="/case-studies/bill-pay/">Bill Pay</a>
-  <a href="/case-studies/personetics/">Personetics</a>
+<div class="home-backdrop" aria-hidden="true"></div>
+
+<header class="top-bar">
+  <p class="top-bar__place-time">
+    <span>Herzliya</span>
+    <span class="top-bar__separator" aria-hidden="true">/</span>
+    <time class="top-bar__time" data-top-bar="time"></time>
+    <span class="top-bar__separator" aria-hidden="true">/</span>
+    <time class="top-bar__date" data-top-bar="date"></time>
+  </p>
+  <p class="top-bar__weather" data-top-bar="weather" hidden>
+    <span data-top-bar="temperature"></span>
+    {# Placeholder icon until Hadar's weather icon set exists (spec Unresolved). #}
+    <svg class="top-bar__weather-icon" data-top-bar="weather-icon" viewBox="0 0 12 12" aria-hidden="true">
+      <circle cx="6" cy="6" r="4.5" />
+    </svg>
+  </p>
+</header>
+
+<nav class="home-nav" aria-label="Home">
+  <a class="home-nav__item home-nav__item--dossiers" href="#dossiers" data-home-nav="dossiers">Dossiers</a>
+  <a class="home-nav__item home-nav__item--previously" href="#previously" data-home-nav="previously">Previously</a>
+  <svg class="home-nav__underline" viewBox="0 0 93.477 4.064" aria-hidden="true">
+    <path d="M0 2.032 Q2.921 -2.032 5.842 2.032 Q8.763 6.096 11.685 2.032 Q14.606 -2.032 17.527 2.032 Q20.448 6.096 23.369 2.032 Q26.290 -2.032 29.212 2.032 Q32.133 6.096 35.054 2.032 Q37.975 -2.032 40.896 2.032 Q43.817 6.096 46.739 2.032 Q49.660 -2.032 52.581 2.032 Q55.502 6.096 58.423 2.032 Q61.344 -2.032 64.265 2.032 Q67.187 6.096 70.108 2.032 Q73.029 -2.032 75.950 2.032 Q78.871 6.096 81.792 2.032 Q84.714 -2.032 87.635 2.032 Q90.556 6.096 93.477 2.032" />
+  </svg>
+</nav>
+
+<main class="home-track">
+  {# Landing — Figma Template / Landing (2591:30681) #}
+  <section class="home-section home-section--landing" data-home-section="landing">
+    <div class="home-landing__grid" aria-hidden="true"></div>
+    {# Placeholder joints picture (Figma "image 16", 2591:31427); the Matter.js scene replaces it later. #}
+    <img class="home-landing__joints" src="/assets/home/joints-placeholder.png" alt="" />
+    <div class="home-landing__text-block">
+      <h1 class="home-landing__headline">Notes on problem framing, product decisions, and building things that scale</h1>
+      <p class="home-landing__byline">Hadar Sosna · Product &amp; UX Specialist</p>
+    </div>
+  </section>
+
+  {% call dossier("bill-pay", "/case-studies/bill-pay/", "QuickBooks Bill Pay · Intuit", "Headline", loremBody, "Role: Principal product designer") %}
+    <div class="dossier-visual--bill-pay">
+      {{ apManagerOrbit("dossier") }}
+      <div class="dossier-visual__mock">
+        <iframe class="dossier-visual__mock-iframe" src="/assets/bill-pay/scene-gallery/hero-mock.html" title="Bill Pay mock" tabindex="-1"></iframe>
+      </div>
+    </div>
+  {% endcall %}
+
+  {% call dossier("personetics", "/case-studies/personetics/", "Lorem ipsum", "Headline", loremBody, "Role: Lorem ipsum") %}
+    <div class="dossier-visual__placeholder"></div>
+  {% endcall %}
+
+  {# CP colours are temporary and deliberately not tokens (Hadar, 8 Dec). #}
+  {% call dossier("cp", "", "Lorem ipsum", "Headline", loremBody, "Role: Lorem ipsum", "--home-section-bg: #f9f3dc; --home-section-accent: #907613;") %}
+    <div class="dossier-visual__placeholder"></div>
+  {% endcall %}
+
+  {# Previously — no Figma template yet; spec §9. Roles as on the CV. #}
+  <section id="previously" class="home-section home-section--previously" data-home-section="previously">
+    <div class="home-previously">
+      <ul class="home-previously__list">
+        <li class="home-previously__role"><span class="home-previously__title">Principal Product Designer</span> <span class="home-previously__meta">Intuit · 2022–2024</span></li>
+        <li class="home-previously__role"><span class="home-previously__title">Senior Product &amp; HRI Designer</span> <span class="home-previously__meta">Intuition Robotics · 2021–2022</span></li>
+        <li class="home-previously__role"><span class="home-previously__title">Senior Product Designer</span> <span class="home-previously__meta">Syte · 2020–2021</span></li>
+        <li class="home-previously__role"><span class="home-previously__title">Product Design Team Lead</span> <span class="home-previously__meta">Personetics · 2016–2020</span></li>
+        <li class="home-previously__role"><span class="home-previously__title">Lead UI/UX Designer</span> <span class="home-previously__meta">UXpert · 2014–2016</span></li>
+        <li class="home-previously__role"><span class="home-previously__title">Design Lecturer &amp; Consultant</span> <span class="home-previously__meta">Mentor · 2011–2014</span></li>
+        <li class="home-previously__role"><span class="home-previously__title">Editorial Designer</span> <span class="home-previously__meta">Haaretz · 2008–2012</span></li>
+      </ul>
+      {# Per-password CV download isn't wired yet: there is no password gate. #}
+      <a class="home-previously__cv" href="#" aria-disabled="true">Full CV</a>
+    </div>
+  </section>
 </main>
 {% endblock %}

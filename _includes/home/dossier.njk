@@ -1,0 +1,33 @@
+{#
+  Home page dossier — one section per case study (home-page-spec §8).
+  Figma: Template / Work (2591:28215), unit "Unit / Bill Pay (image + text)"
+  (2591:28223), 880.24 × 393.34, centred in the section on both axes.
+
+  The visual half (left) comes in through caller(): Bill Pay passes the
+  orbit + mock composition, the others pass a white placeholder.
+  href is optional: a dossier without a case study page yet isn't a link.
+
+  modifier: the section's colour modifier, e.g. "bill-pay". Section and
+  accent colours live in home-page.css under .home-section--{modifier}.
+  style: optional inline custom properties, used only for colours that
+  deliberately have no token yet (CP, Hadar 8 Dec).
+#}
+{% macro dossier(modifier, href, label, title, body, role, style) %}
+<section class="home-section home-section--dossier home-section--{{ modifier }}" data-home-section="dossier"{% if style %} style="{{ style }}"{% endif %}>
+  {% if href %}<a class="dossier-unit" href="{{ href }}">{% else %}<div class="dossier-unit">{% endif %}
+    <div class="dossier-unit__visual">
+      {{ caller() }}
+    </div>
+    <div class="dossier-unit__text-column">
+      <div class="dossier-unit__title-block">
+        <p class="dossier-unit__label">{{ label }}</p>
+        <p class="dossier-unit__title">{{ title }}</p>
+      </div>
+      <div class="dossier-unit__body-block">
+        <p class="dossier-unit__body">{{ body }}</p>
+        <p class="dossier-unit__role">{{ role }}</p>
+      </div>
+    </div>
+  {% if href %}</a>{% else %}</div>{% endif %}
+</section>
+{% endmacro %}

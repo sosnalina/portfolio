@@ -1,5 +1,13 @@
 document.addEventListener("DOMContentLoaded", function () {
-  var lenis = new Lenis({ lerp: 0.08, autoRaf: true });
+  // The home page scrolls sideways (home-page-spec §2): it opts in with
+  // <html data-scroll-axis="horizontal">, and the vertical wheel then moves
+  // the page right. Below 600px the home page stacks vertically, so it
+  // keeps the default. Every other page is unchanged.
+  var horizontal = document.documentElement.dataset.scrollAxis === "horizontal" &&
+    window.matchMedia("(min-width: 601px)").matches;
+  var lenis = new Lenis(horizontal
+    ? { lerp: 0.08, autoRaf: true, orientation: "horizontal", gestureOrientation: "both" }
+    : { lerp: 0.08, autoRaf: true });
   window.siteLenis = lenis;
 
   // Galleries are same-origin iframes, and an iframe swallows wheel events,

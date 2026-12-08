@@ -1,0 +1,188 @@
+/* Home page — page shell, scroll track, sections, landing.
+   Spec: home-page-spec.md (rolling, Hadar). Figma 3XG9JnADI2psNR3B7TwQdx,
+   page Main: Template / Landing 2591:30681, Template / Work 2591:28215.
+
+   Layering, back to front:
+   1. .home-backdrop — fixed, whole-screen colour, set every frame by
+      js/home/home-page.js from scroll position (spec §5–§6).
+   2. .home-track — the horizontally scrolling sections. Transparent, so
+      the backdrop colour shows through.
+   3. .top-bar and .home-nav — the fixed layer (top-bar.css, home-nav.css). */
+
+html[data-scroll-axis="horizontal"] {
+  /* The page scrolls sideways through Lenis; a visible scrollbar would add
+     height and invite a vertical scroll that the page doesn't have. */
+  scrollbar-width: none;
+}
+
+html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
+  display: none;
+}
+
+.home-page {
+  overflow-y: hidden;
+  color: var(--primitive-black);
+}
+
+.home-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  /* First paint before the script runs: the landing colour. */
+  background: var(--home-backdrop-color, var(--primitive-beige));
+}
+
+.home-track {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: max-content;
+}
+
+/* ---------- Sections ---------- */
+
+/* One viewport per section (spec §2). Each section carries its own colours
+   as custom properties; the script reads them to build the colour path.
+   --home-section-bg     whole-screen colour while this section is at rest
+   --home-section-accent the nav's wavy underline colour
+   --home-section-label  the dossier label colour */
+.home-section {
+  position: relative;
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100vh;
+}
+
+.home-section--landing {
+  --home-section-bg: var(--primitive-beige);
+  --home-section-accent: var(--primitive-red);
+}
+
+.home-section--bill-pay {
+  --home-section-bg: var(--primitive-accent-green);
+  --home-section-accent: var(--primitive-green);
+  --home-section-label: var(--primitive-green-deep);
+}
+
+.home-section--personetics {
+  --home-section-bg: var(--primitive-beige);
+  --home-section-accent: var(--primitive-blue);
+  --home-section-label: var(--primitive-blue);
+}
+
+/* CP sets --home-section-bg / --home-section-accent inline (temporary,
+   no token — Hadar, 8 Dec); its label follows its accent. */
+.home-section--cp {
+  --home-section-label: var(--home-section-accent);
+}
+
+/* Previously has no Figma template yet: landing colours as placeholders
+   (spec Unresolved: final section colours). */
+.home-section--previously {
+  --home-section-bg: var(--primitive-beige);
+  --home-section-accent: var(--primitive-red);
+}
+
+/* ---------- Landing (Figma 2591:30681) ---------- */
+
+/* Background grid. Figma "grid-20px 1": 1px lines every 22.5px, offset
+   10px / -12px from the frame. Fades out as the landing scrolls away;
+   the script sets --home-grid-opacity (spec §6: 1 - progress × 1.6). */
+.home-landing__grid {
+  --home-grid-offset-x: 10px;
+  --home-grid-offset-y: -12px;
+  --home-grid-line: 1px;
+
+  position: absolute;
+  inset: 0;
+  opacity: var(--home-grid-opacity, 1);
+  background-image:
+    linear-gradient(to right, var(--primitive-grey-medium) var(--home-grid-line), transparent var(--home-grid-line)),
+    linear-gradient(to bottom, var(--primitive-grey-medium) var(--home-grid-line), transparent var(--home-grid-line));
+  background-size: var(--home-grid-step) var(--home-grid-step);
+  background-position: var(--home-grid-offset-x) var(--home-grid-offset-y);
+  pointer-events: none;
+}
+
+/* Placeholder joints picture (Figma "image 16", 2591:31427, 784 × 701 at
+   x 744, y 99 in the 1440 × 900 frame). It runs from 100px below the top to
+   100px above the bottom at any window height (Hadar, 8 Dec), keeps its
+   proportions, and spills 88px into the next section (spec §4, §7). */
+.home-landing__joints {
+  --home-joints-overhang: 88px;
+
+  position: absolute;
+  top: var(--home-edge-block);
+  right: calc(-1 * var(--home-joints-overhang));
+  height: calc(100vh - 2 * var(--home-edge-block));
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* Text block (Figma 2591:30810, locked). Anchored to the nav: its bottom
+   sits 70px above the nav's top edge (Hadar, 8 Dec). */
+.home-landing__text-block {
+  --home-text-block-width: 416px;
+
+  position: absolute;
+  left: var(--home-edge-inline);
+  bottom: calc(var(--home-edge-block) + var(--home-nav-height) + var(--home-landing-text-gap));
+  width: var(--home-text-block-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-32);
+}
+
+.home-landing__headline {
+  font: var(--text-home-headline);
+  color: var(--primitive-black);
+}
+
+.home-landing__byline {
+  font: var(--text-home-byline);
+  letter-spacing: var(--tracking-home-byline);
+  color: var(--primitive-black);
+}
+
+/* ---------- Mobile: vertical stack (spec §2) ---------- */
+
+@media (max-width: 600px) {
+  .home-page {
+    overflow-y: auto;
+  }
+
+  .home-track {
+    display: block;
+    width: auto;
+  }
+
+  .home-section {
+    width: auto;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .home-section--landing {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--spacing-128) var(--spacing-32) var(--spacing-128);
+    overflow: hidden;
+  }
+
+  .home-landing__joints {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .home-landing__text-block {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+  }
+}

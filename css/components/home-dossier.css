@@ -1,0 +1,223 @@
+/* Home page dossier unit + Previously (home-page-spec §8, §9).
+   Figma: Template / Work (2591:28215), unit 2591:28223 — 880.24 × 393.34,
+   centred in its section on both axes (Hadar, 8 Dec). All positions below
+   are literal px in the unit's own coordinates, read from the Figma node,
+   same convention as ap-manager-orbit.css. */
+
+.home-section--dossier {
+  display: grid;
+  place-items: center;
+}
+
+.dossier-unit {
+  --dossier-unit-width: 880.24px;
+  --dossier-unit-height: 393.34px;
+
+  position: relative;
+  display: block;
+  width: var(--dossier-unit-width);
+  height: var(--dossier-unit-height);
+  color: inherit;
+  text-decoration: none;
+}
+
+.dossier-unit__visual {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Text column (Figma 2591:28329) ---------- */
+
+.dossier-unit__text-column {
+  --dossier-text-left: 475.24px;
+  --dossier-text-top: 71.19px;
+  --dossier-text-width: 405px;
+  --dossier-title-block-width: 364px;
+
+  position: absolute;
+  left: var(--dossier-text-left);
+  top: var(--dossier-text-top);
+  width: var(--dossier-text-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-32);
+}
+
+.dossier-unit__title-block {
+  width: var(--dossier-title-block-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+.dossier-unit__body-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+.dossier-unit__label {
+  font: var(--text-dossier-label);
+  color: var(--home-section-label);
+}
+
+.dossier-unit__title {
+  font: var(--text-dossier-title);
+  color: var(--primitive-black);
+}
+
+.dossier-unit__body {
+  font: var(--text-dossier-body);
+  color: var(--primitive-grey-dark);
+}
+
+.dossier-unit__role {
+  font: var(--text-dossier-role);
+  color: var(--primitive-black);
+}
+
+/* ---------- Bill Pay visual ---------- */
+
+/* The article's AP Manager orbit (ap-manager-orbit.njk, variant "dossier"),
+   scaled to the dossier's rings: Figma 2591:28268 outer ring is 211.18px
+   across vs the article's 300px → scale 0.70393. Placed so the shared ring
+   centre lands on Figma's (306.28, 124.75) in unit coordinates:
+   left = 306.28 − 190 × 0.70393, top = 124.75 − 212.23 × 0.70393. */
+.ap-manager-orbit--dossier {
+  --dossier-orbit-left: 172.53px;
+  --dossier-orbit-top: -24.65px;
+  --dossier-orbit-scale: 0.70393;
+
+  position: absolute;
+  left: var(--dossier-orbit-left);
+  top: var(--dossier-orbit-top);
+  transform: scale(var(--dossier-orbit-scale));
+  transform-origin: 0 0;
+  background: none;
+  overflow: visible;
+}
+
+/* The blob keeps its article motion but takes the dossier's own size and
+   place (Figma "blub" 2591:28224: 259.56 × 181.17 at 253.70, 212.17 in the
+   unit — Hadar, 8 Dec: same size and place as in Figma, a little different
+   from the article). Values are in the orbit's unscaled coordinates:
+   (figma − orbit offset) / 0.70393. */
+.ap-manager-orbit--dossier .ap-manager-orbit__quote-blob-wrap {
+  left: 115.31px;
+  top: 336.43px;
+  width: 368.73px;
+  height: 257.37px;
+}
+
+/* The Bill Pay opening mock (hero-mock.html, the article hero's iframe),
+   scaled down to Figma "Pay bills - post signup" (2591:28315):
+   342.28 × 237.69 at (0, 105) → scale 342.28 / 800 = 0.42785. */
+.dossier-visual__mock {
+  --dossier-mock-top: 105px;
+  --dossier-mock-width: 342.28px;
+  --dossier-mock-height: 237.69px;
+  --dossier-mock-scale: 0.42785;
+  /* The article mock frame's corner (mock-frame.css), at this scale. */
+  --dossier-mock-radius: calc(35.4461538462px * 800 / 1440 * 0.42785);
+
+  position: absolute;
+  left: 0;
+  top: var(--dossier-mock-top);
+  width: var(--dossier-mock-width);
+  height: var(--dossier-mock-height);
+  border-radius: var(--dossier-mock-radius);
+  overflow: hidden;
+  background: var(--primitive-white);
+  box-shadow: var(--shadow-soft);
+}
+
+.dossier-visual__mock-iframe {
+  --dossier-mock-native-width: 800px;
+  --dossier-mock-native-height: 555.56px;
+
+  display: block;
+  width: var(--dossier-mock-native-width);
+  height: var(--dossier-mock-native-height);
+  border: none;
+  transform: scale(var(--dossier-mock-scale));
+  transform-origin: 0 0;
+  /* The whole unit is a link to the case study; the mock is a picture here. */
+  pointer-events: none;
+}
+
+/* ---------- Placeholder visual (Personetics, CP) ---------- */
+
+/* White until the real images exist (Hadar, 8 Dec). Covers the visual
+   half of the unit: from its left edge to 30px before the text column. */
+.dossier-visual__placeholder {
+  --dossier-placeholder-width: 445.24px;
+
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--dossier-placeholder-width);
+  height: 100%;
+  border-radius: var(--dossier-mock-radius, var(--spacing-8));
+  background: var(--primitive-white);
+}
+
+/* ---------- Previously (spec §9; no Figma template yet) ---------- */
+
+.home-section--previously {
+  display: grid;
+  place-items: center;
+}
+
+.home-previously {
+  --home-previously-width: 405px;
+
+  width: var(--home-previously-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-32);
+}
+
+.home-previously__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+.home-previously__role {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-previously__title {
+  font: var(--text-dossier-title);
+  color: var(--primitive-black);
+}
+
+.home-previously__meta {
+  font: var(--text-dossier-body);
+  color: var(--primitive-grey-dark);
+}
+
+.home-previously__cv {
+  font: var(--text-home-nav);
+  color: var(--primitive-black);
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 600px) {
+  .home-section--dossier,
+  .home-section--previously {
+    padding: var(--spacing-64) var(--spacing-32);
+  }
+
+  /* Rough first pass: the desktop unit, shrunk to the phone's width.
+     A real mobile layout is still to be designed. */
+  .dossier-unit {
+    zoom: 0.38;
+  }
+
+  .home-previously {
+    width: auto;
+  }
+}

@@ -1,0 +1,82 @@
+/* Home nav — Figma group 2572:13041, instance in Template / Landing
+   2591:30804. Fixed, 100px from the bottom, 140px from the left (Hadar,
+   8 Dec). 188 × 32 box; each label is centred on a fixed x, as in Figma.
+
+   The wavy underline marks the active item (spec §3.2): Dossiers on the
+   landing and dossiers, Previously on Previously. Its colour follows the
+   same scroll-driven interpolation as the background (spec §6), set by
+   js/home/home-page.js as --home-nav-accent. */
+
+.home-nav {
+  --home-nav-width: 188px;
+  --home-nav-dossiers-center: 45.24px;
+  --home-nav-previously-center: 151.5px;
+  --home-nav-underline-top: 27.94px;
+  --home-nav-underline-width: 93.477px;
+  --home-nav-underline-height: 4.064px;
+  /* Figma's export bleeds 16.67% of the vector's height above and below:
+     the stroke is 2 × 16.67% × 4.064px wide. */
+  --home-nav-underline-stroke: 1.355px;
+  --home-nav-underline-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --home-nav-underline-duration: 450ms;
+
+  position: fixed;
+  left: var(--home-edge-inline);
+  bottom: var(--home-edge-block);
+  z-index: 2;
+  width: var(--home-nav-width);
+  height: var(--home-nav-height);
+}
+
+.home-nav__item {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font: var(--text-home-nav);
+  color: var(--primitive-black);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home-nav__item--dossiers {
+  left: var(--home-nav-dossiers-center);
+}
+
+.home-nav__item--previously {
+  left: var(--home-nav-previously-center);
+}
+
+.home-nav__underline {
+  position: absolute;
+  top: var(--home-nav-underline-top);
+  left: 0;
+  width: var(--home-nav-underline-width);
+  height: var(--home-nav-underline-height);
+  overflow: visible;
+  fill: none;
+  stroke: var(--home-nav-accent, var(--primitive-red));
+  stroke-width: var(--home-nav-underline-stroke);
+  stroke-linecap: round;
+  transition: left var(--home-nav-underline-duration) var(--home-nav-underline-ease);
+  pointer-events: none;
+}
+
+/* Figma draws the Dossiers underline from x 0, so it sits slightly off
+   the label's centre. Under Previously it keeps the same offset from its
+   label (no Figma state for it yet). */
+.home-nav--previously-active .home-nav__underline {
+  left: calc(var(--home-nav-previously-center) - var(--home-nav-dossiers-center));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-nav__underline {
+    transition: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-nav {
+    left: var(--spacing-32);
+    bottom: var(--spacing-32);
+  }
+}

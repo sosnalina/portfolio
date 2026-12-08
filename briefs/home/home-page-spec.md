@@ -1,0 +1,120 @@
+# Home page — spec
+
+Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 8 Dec are marked as such; the rest of the template design is not locked yet.
+
+## Sources
+| Element | Source |
+|---|---|
+| Landing concept, joints, byline, Dossiers, Previously panel | Hadar, chat "מפרקים אינטראקטיביים בפורטפוליו", 7 Dec |
+| Horizontal scroll, fixed layer, weather, colour change, progress | Hadar, chat 8 Dec |
+| Behaviour reference | patrickheng.com (behaviour only, not look) |
+| Templates | Figma `3XG9JnADI2psNR3B7TwQdx`, page Main: Top bar `2590:3008`. Hadar's working artboard `2591:26647` (8 Dec) is current: Template / Landing `2591:30681`, Template / Work `2591:28215` (Bill Pay), `2591:28981` (Personetics), `2591:29758` (CP). The older templates `2590:3018` / `2590:3162` are superseded. |
+| Joints placeholder picture | Figma `2591:31427` ("image 16") |
+| Section and accent colours | Hadar, 8 Dec, and the artboard `2591:26647` |
+| Landing text block | Figma `2585:25990` |
+| Bill Pay panel parts | Figma Frame 23 `2572:13048`: orbit `2581:23483`, blob `2581:23678`, mock `2577:19024`, text `2581:19581` |
+| Background colour behaviour | Approved demo, 8 Dec — code in §6 |
+
+## Unresolved — do not build
+- Dossier panel text: what it says (direction last discussed: the business stakes, in a VP's words; needs `bill-pay-brief.md`). No question format, nothing that competes with the article title or subtitle.
+- Final section colours. Known: landing `#F2F2F2`; Bill Pay = the Bill Pay green token (`--primitive-accent-green`); Personetics `#F2F2F2` on the artboard; CP `#F9F3DC` is temporary and gets no token (Hadar, 8 Dec). Previously: no colour yet.
+- Chat button in the top bar: undecided.
+- Weather icon set: Hadar designs the icons. The list of states by WMO code is in `weather-icon-states.md`.
+- Background grid spacing: 22.5px in Figma vs the 20px source file.
+- Previously titles: Syte and Uxpert titles in Figma differ from the CV.
+- Previously bio text in Figma frame 18 is placeholder copied from someone else's portfolio.
+- Minimum viewport height (work unit collides with nav below ~700px at current sizes).
+
+---
+
+## 1. Who it's for
+VP Product / VP Product Design hiring for a PM–designer hybrid role, arriving from a CV link. Judges in seconds. Genre: editorial (NYT-style), not a studio.
+
+## 2. Structure and scroll
+- One page that scrolls **horizontally only**: the mouse wheel (vertical delta) moves the page right. Keyboard arrows also scroll. Smooth.
+- Order: **Landing → Dossiers (one section per case study) → Previously**. Case studies: Bill Pay, Personetics, CP (count not final).
+- Clicking a dossier opens its case study, which is the existing article page.
+- **Previously** in the nav auto-scrolls right to the Previously section from anywhere.
+- Each section is one viewport wide; content unit centred horizontally, so at rest nothing from the next section is in frame. No side peeks.
+- Mobile: everything becomes vertical scroll.
+
+## 3. Fixed layer (never scrolls)
+### 3.1 Top bar — component `Top bar` (`2590:3008`)
+- Row 1: `HERZLIYA / [local time] / [date]`, Literata, uppercase, letter-spaced.
+- Row 2: temperature + weather icon.
+- Time and date: Hadar's local time, computed in the browser for `Asia/Jerusalem` (`Intl.DateTimeFormat`), no external service.
+- Weather: Open-Meteo, current temperature and WMO weather code for Herzliya's coordinates; no API key. Code → icon mapping (icons by Hadar).
+- If the weather request fails, is blocked or is slow: the weather row is not shown. The row never shows an empty value or "Loading".
+- Position: **100px from the top**, 140px from the left (Hadar, 8 Dec; locked).
+- It's fine for the landing joints to pass under the weather line (Hadar, 8 Dec).
+
+### 3.2 Nav
+- Two items: **Dossiers**, **Previously**. Literata Medium Italic 15px, `#393A3D`. Existing Figma group `2572:13041`.
+- The red wavy underline marks the active item: Dossiers while on landing and dossiers, Previously while on the Previously section. The wavy underline is deliberate.
+- Fixed, so it's reachable from every point of the scroll.
+- Position: 100px from the bottom; text left edge at 140px, on one line with the top bar and the landing text (Hadar, 8 Dec; locked).
+- The wavy underline's colour changes with scroll in exactly the same way as the background (§6): each section has its own underline colour (Hadar, 8 Dec).
+
+### 3.3 Progress indicator
+- Purpose: hint that the page scrolls, without an arrow or scroll icon.
+- Must **not** count works ("1 of 3" would show there are few).
+- **Removed for now** (Hadar, 8 Dec: she didn't like the thin line). It will be designed and added later.
+
+## 4. Content band
+- All scrolling content lives in the band between the top bar and the nav; both stay pinned to their edges at any window height.
+- Landing joints may spill right into the next section.
+
+## 5. Background
+- Each section has its own colour. Hard colour cuts (rejected: crude) and gradients (rejected) are not used.
+- **Scroll-driven colour change**: at any moment the whole screen is one colour, interpolating between section colours by scroll position. See §6.
+- Landing has the 20px grid; it fades out as the landing scrolls away.
+
+## 6. Approved reference — background colour (8 Dec)
+Port this function. Do not re-derive the behaviour from the prose. Where prose and code disagree, the code wins.
+- Locked: colour change takes **70% of a section** (`spanF = 0.7`): the colour holds for the first and last 15% of the way between sections and changes over the middle 70%, ease-in-out.
+- Grid opacity = `max(0, 1 - progress * 1.6)`.
+- `cols` below are placeholders except `#F2F2F2`.
+
+```js
+const cols=['#F2F2F2','#D6E8D3','#F4EEDC','#DFE6EF','#F2F2F2']; // landing, Bill Pay, Personetics, CP, Previously — placeholders
+function hex(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+const rgb=cols.map(hex);
+let spanF=0.7; // locked
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+// x = horizontal scroll offset in px, W = section width (viewport width)
+function bgAt(x,W,count){
+  const p=x/W,i=Math.min(Math.floor(p),count-2),f=p-i;
+  const a=(1-spanF)/2;let t=(f-a)/spanF;t=Math.max(0,Math.min(1,t));t=ease(t);
+  return 'rgb('+rgb[i].map((v,k)=>Math.round(v+(rgb[i+1][k]-v)*t)).join(',')+')';
+}
+// grid: opacity = Math.max(0, 1 - (x/W)*1.6)
+```
+
+## 7. Landing
+- **Text block (locked):** headline "Notes on problem framing, product decisions, and building things that scale" — Literata Regular 26px, line height 146%. Byline "Hadar Sosna · Product & UX Specialist" — Literata Light 18px, 152%. Spacing between them as in `2585:25990`. Name appears as an author byline, not a logo.
+- Position: left, on the 140px line, anchored to the nav: the block's bottom sits **70px above the nav's top** (Hadar, 8 Dec).
+- Text styles exactly as in Figma `2591:30810` (Hadar, 8 Dec). Figma now has the byline at Literata Light **16px**, 152%, letter-spacing 0.5px (this spec said 18px before).
+- **Joints area:** 100px from the top and 100px from the bottom, like the other parts (Hadar, 8 Dec).
+- **For now:** Hadar's joints picture (`2591:31427`) is placed as a static image, in the same place as on the artboard; it gets replaced later (Hadar, 8 Dec).
+- **Joints:** coloured sticks and circle joints on the right. Hadar draws them. Built on Matter.js. The user drags a free stick end to a point and a new joint forms there. The scene carries a cue that invites touch, as in Bill Pay and Personetics. Joints may spill into the next section.
+- Background grid locked (see Unresolved for its spacing).
+
+## 8. Dossier sections
+- One unit per case study: image and text read as one piece (the illustration overflows behind the mock). Unit **centred in the section, horizontally and vertically** (Hadar, 8 Dec).
+- Two templates in total: Landing (once) and Work (repeated per case study, only content and colour change) (Hadar, 8 Dec).
+- Text column: label, headline, body, role. Text styles exactly as in Figma `2591:28329`.
+- Texts that don't exist yet are placeholders: "Headline" and lorem ipsum, including the role on Personetics and CP (Hadar, 8 Dec).
+- **Bill Pay:** reuses the article's orbit as is, with its motion, and the article's opening mock, unchanged. Label "QuickBooks Bill Pay · Intuit"; "Role: Principal product designer".
+- Bill Pay placement (Hadar, 8 Dec): the orbit and the blob (with its motion) sit exactly where and at the size they are in Figma `2591:28223`, which differs a little from the article; the opening mock is shrunk and placed where the Figma screen is.
+- Personetics and CP: no images yet, the visual is plain white (Hadar, 8 Dec).
+- Personetics will likely follow the same image-and-text unit.
+- Panel text: see Unresolved.
+
+## 9. Previously
+- Nav label "Previously" replaces "About". No heading on the section itself.
+- List of roles, including Mentor and Haaretz (seven roles).
+- "Full CV" link downloads the CV version that matches the password the visitor entered (PM, design or hybrid).
+
+## 10. Responsive
+- Figma templates use constraints: top bar pinned top-left, nav pinned bottom-left, landing text pinned to the nav, work unit centred. Resizing the frame height shows the behaviour.
+- Below the minimum height (see Unresolved) the layout needs a rule.
