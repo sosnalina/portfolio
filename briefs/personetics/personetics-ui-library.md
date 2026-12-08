@@ -904,3 +904,29 @@ In `update-2026-12-08e/`: `shasum -a 256 -c MANIFEST.sha256` → 15 OK, else STO
 
 ### Done
 Hadar opens the preview host: Dashboard teaser (date blue, illustration right, on grey), Dashboard insights box (status bar on the grey, Money Mind, teaser, pager, bottom corners 35), Push notification (frosted card, Inter, 3 lines), Lock screen (photo at 20%, clock in Inter, notification at the bottom), each as in the library. Out of scope: Dashboard and Push notification screens on the artboard, any motion, Setup 3.
+
+---
+### Artboard — main Dashboard and Push notification cases (static)
+Hadar, 8 Dec. Static cases only: no flow, no taps that lead anywhere, no motion. Flow phones unchanged.
+
+**Done means (agreed with Hadar, 8 Dec)**
+- She looks at: two new cases on the artboard, each with its note below. **Main Dashboard** = the first case of the Spending watch row, before the Spending watch case. **Push notification** = the first case of the Pocket money row, before slide 1.
+- The number: 5 Tracker cards, in this order: Look ahead, Balance monitor, Spending watch, Pocket money, Goals (Hadar, 8 Dec).
+- Out of scope: where any tap leads; teaser swipe; tracker row scroll; push entrance; any motion; flow-phone changes; library changes.
+
+**Sources**
+| Element | Source |
+|---|---|
+| Both screens' composition | Library README (repo copy), "Screens and flows": rows "Dashboard (main, 8 Dec)" and "Push notification (8 Dec)" |
+| Dashboard insights box (status bar on grey, title, teaser gallery, Pager) | `DashboardInsightsBox`, README + preview.html in the repo copy. Duplicate the preview's call, including its teaser visual SVG and its two teasers |
+| "Trackers" section title | `text-heading-h3`, primary black, 24 from the sides, 24 below the insights box (README Dashboard row; Figma Dashboard 259:9292: title at y 404, box ends at 380) |
+| Tracker row | `TrackerCard` × 5, 16 apart, 24 from the left, 24 below the title; the row is wider than the screen and is clipped at the right edge (static, no scroll) |
+| Look ahead card / Balance monitor card | Duplicate the `TrackerCard` + `LookAheadVisual` / `BalanceMonitorVisual` calls from their preview.html files in the repo copy |
+| Spending watch card | If a Spending watch Tracker card already exists anywhere in the artboard code, duplicate it. Otherwise build it the same way as Pocket money and Goals, and list it in the note |
+| Pocket money / Goals cards | `TrackerCard` with name and headline as placeholders, no visual (the card's grey placeholder block shows) — README Dashboard row |
+| Nav | `Nav()` at the bottom, as on the Spending watch case |
+| Push notification screen | `LockScreen({wallpaperSrc, notification})`; duplicate the call in LockScreen/preview.html, with `wallpaperSrc` pointing to the repo copy's `assets/Wallpapers/lock-screen-wallpaper.jpg` |
+| Copy | From the repo's content copy if it has these screens. Otherwise the copy in the preview files named above. Every copy or data point that isn't from the content copy is a placeholder, listed in the case's note and counted by the counter at the top |
+
+**Rules carried from the artboard (4–5 Dec):** notes sit below the phones, so every phone starts on the same top line; placeholders are listed in the note, never marked on the screen; screens come from the library repo copy, no edits inside `ui-library/`; existing jumps between cases keep working after the new cases shift positions.
+---
