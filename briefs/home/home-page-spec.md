@@ -154,7 +154,7 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
 - **Joints layout on any screen size** (Hadar, 8 Dec). The problem: the text pinned left and the joints pinned right left a wide empty gap in the middle on wide screens.
   - The scene is a list of structures, not one fixed picture. A structure (sticks with their joints, or a small cluster of circles) is placed whole or not at all; its own geometry never changes.
   - The scene stays cut by the right screen edge, to hint that the page continues. This matters to Hadar (8 Dec QA).
-  - **Width (Hadar, 8 Dec QA):** the drawing keeps the width of the first QA fix (about 525px on a 1288 × 627 window): the 8 Dec drawing narrowed by about a fifth. It stays anchored right and cut by the edge, so the gap from the text block grows. Landing section stays one viewport wide.
+  - **Width (Hadar, 8 Dec, second QA; replaces the first QA's narrower width):** the right edge stays where it is, cut by the screen edge. The drawing fills leftwards, towards the headline, up to 100px after the landing text block: more drawing, not the same drawing moved. Landing section stays one viewport wide.
   - Wider screens fit more structures and smaller ones fit fewer, so the free space is filled without stretching anything.
   - Resizing the window rebuilds the scene from scratch; joints the user made are reset. Hadar is fine with that.
   - A static simulation of this rule is on `feature/home-page` (`js/home/joints-layout.js`), traced from `2591:31427`; its numbers (scale range, columns) are not decided.
