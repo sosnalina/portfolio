@@ -27,6 +27,7 @@ Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 
 - Previously titles: Syte and Uxpert titles in Figma differ from the CV.
 - Previously bio text in Figma frame 18 is placeholder copied from someone else's portfolio.
 - Minimum viewport height (work unit collides with nav below ~700px at current sizes).
+- Creatures' stick thickness: the sweet spot between the sketch (thinner) and the landing drawing (thick) (Hadar, 8 Dec).
 
 ---
 
@@ -122,7 +123,19 @@ function bgAt(x,W,count){
 - Text styles exactly as in Figma `2591:30810` (Hadar, 8 Dec). Figma now has the byline at Literata Light **16px**, 152%, letter-spacing 0.5px (this spec said 18px before).
 - **Joints area:** 100px from the top and 100px from the bottom, like the other parts (Hadar, 8 Dec). 8 Dec QA: the top of the band is the top bar's bottom edge, not 100px. Holds at every viewport height: the drawing shrinks to fit the band (Hadar: smaller is fine), it never spills past it.
 - **For now:** Hadar's joints picture (`2591:31427`) is placed as a static image, in the same place as on the artboard; it gets replaced later (Hadar, 8 Dec).
-- **Joints:** coloured sticks and circle joints on the right. Hadar draws them. Built on Matter.js. The user drags a free stick end to a point and a new joint forms there. The scene carries a cue that invites touch, as in Bill Pay and Personetics. Joints may spill into the next section.
+- **Joints:** coloured sticks and circle joints on the right. Hadar draws them. The user drags a free stick end to a point and a new joint forms there. The scene carries a cue that invites touch, as in Bill Pay and Personetics. Joints may spill into the next section. Physics: see §7.1 (the approved reference uses a small custom solver, not Matter.js).
+
+### 7.1 Joints creatures (Hadar, 8 Dec; behaviour approved)
+Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over this prose). Next step: the creatures' visual character (not started).
+- **One motif across the whole scroll** (reference: the balls on patrickheng.com). Without it the horizontal scroll reads like a slide deck.
+- **Arc:** the scroll tells the headline. The landing drawing breaks apart when the scroll starts and its pieces fall to the floor (problem framing); the pieces become creatures that walk along with the scroll (building); by Previously they join into a bigger structure (that scale). The ending is not built yet.
+- **Creatures:** 2–3 sticks each, read as a creature the way a cloud reads as an elephant. Not complex machines or vehicles (Fantastic Contraption: behaviour reference only). Motion half machine, half animal: walks, stops, twitches a joint, not repetitive.
+- **Scroll:** they walk with the scroll. A creature left behind runs in, stops for a moment, then goes back to its normal pace; latecomers arrive one after another.
+- **Balls:** loose balls fall from the landing composition when the scroll starts, then roll on the floor with the scroll. Dragging a ball onto a creature's joint attaches it as a new joint and limb.
+- **Throwing:** the user can throw creatures; they can land on the mock. A hard landing breaks one part off; dragging it back to its own creature puts it back.
+- **Meeting, not tangling:** creatures may meet but must not get stuck in each other.
+- **Falling:** a fallen creature is helped up by another creature; if nobody helps within 10 seconds, it gets up on its own.
+- **Dossier panels are teasers** (Hadar, 8 Dec): the creatures moving across them is fine; the reading happens in the article.
 - **Joints layout on any screen size** (Hadar, 8 Dec). The problem: the text pinned left and the joints pinned right left a wide empty gap in the middle on wide screens.
   - The scene is a list of structures, not one fixed picture. A structure (sticks with their joints, or a small cluster of circles) is placed whole or not at all; its own geometry never changes.
   - The scene stays cut by the right screen edge, to hint that the page continues. This matters to Hadar (8 Dec QA).
