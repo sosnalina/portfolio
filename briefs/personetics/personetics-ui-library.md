@@ -825,3 +825,38 @@ Hadar in the browser: she expected the Pocket money flow phone to come with its 
 
 ### Done
 Two rows. The first is the Spending watch row exactly as before. The second: Pocket money flow phone, divider, the 5 screens open side by side with their notes. Any tap, swipe or key in one place moves the other. Counter: 14 + 8 = 22.
+
+## Stage 4, gate B — Pocket money motion (Hadar, 8 Dec)
+
+Motion in the Pocket money flow phone. Approved by Hadar on a playable comparison in chat (8 Dec) and **built into the library** (`PersoneticsUI.motion.slide`, `motion.attachSwipe`; the keyboard and pager follow inside them; Toggle by CSS). This gate copies the library and wires the flow phone to it.
+
+### Sources
+| Element | Source |
+|---|---|
+| Library | Version `1796726608-8ab8`, handoff `~/Developer/personetics-ui-handoff/update-2026-12-08c/` (9 files, `MANIFEST.sha256`, `library-manifest-8ab8.txt`) |
+| Every motion: values, curves, order | Inside the library. Library README, Screens and flows, "Pocket money: motion"; Toggle, Pager, Intro slide, Setup step READMEs; `index.d.ts` (`motion.slide`, `motion.attachSwipe`, `_pui`). **Call them. Never write a motion in the screen layer** |
+| Toggle on/off | Library CSS only: every Toggle gets it from the copy. Nothing to wire |
+| Flow phone box | Existing `board__phone board__phone--flow` (position relative, corners `radius-screen`, overflow hidden): already the container the library needs |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or its READMEs, the library wins. STOP and report. Do not edit `ui-library/`; do not write your own motion.
+
+### 1. Library update (copy only)
+In `update-2026-12-08c/`: `shasum -a 256 -c MANIFEST.sha256` → 9 OK, else STOP. Copy the 9 files unchanged to the same paths under `case-studies/personetics/ui-library/`. From `ui-library/`: the same manifest → 9 OK, then `library-manifest-8ab8.txt` → 102 OK. Spending watch board and flow phone must work exactly as before (the update only adds helpers and the Toggle transition).
+
+### 2. Flow phone (Pocket money only)
+- **Screen changes go through one place, the host's `pmFocus(id)`** (as Spending watch gate B2): if the flow phone shows another screen, call `motion.slide(pmFlow.phone, pmFlow.phone.firstChild, <new flow screen for id>, dir)`; `dir` = 1 if `id` is later in `ORDER` than the current screen, else −1. Covers Next, Skip (slide → step 1, one width), Back, slide 3 → step 1, and taps on the board phones.
+- **Cancel: no motion** (instant, as now): it returns to where the flow opened, which isn't built.
+- **Swipe in the flow phone:** the flow phone's slides use `motion.attachSwipe(slide, {container: pmFlow.phone, get, commit})` instead of the gate A swipe. `get(dir)`: a new flow-phone screen for the neighbour in `ORDER` (slide 3 → step 1 included), `null` past slide 1. `commit(dir, to)`: set `pmFlow.screen` to that screen's id and move the board focus (outline + scroll) **without replacing the flow phone's screen**. Every flow-phone slide built for `get` gets the same `attachSwipe`, so the next swipe works.
+- **While a motion runs** (`slide` returned false, or the phone is busy): nothing replaces the flow phone's screen. Remember the latest target; when the motion ends, if it differs from what is shown, replace it instantly.
+- `pmRender` must not rebuild the flow phone's screen while a motion runs (apply after, as above).
+- **Board phones: unchanged.** They keep the gate A swipe and instant jumps with the focus outline.
+- Typing and "Reset to normal" stay in place (`pmAmount`), no motion.
+
+### 3. Pre-flight answers (Claude, 8 Dec)
+- Back slides back (reverse direction); Skip slides forward like Next. The status bar stays still while screens move (library). Board jumps stay instant, as in Spending watch.
+
+### Done
+Hadar walks the Pocket money flow phone: a swipe follows her finger, past 50px the slide glides in (300ms), under it glides back; the pager pill follows the finger; Skip, Back, Next and slide 3 → step 1 move both screens together (400ms); step 1 lands without the keyboard, then the keyboard rises and pushes Next up; Next on step 1 drops the keyboard first, then step 2 slides in; every Toggle slides on/off (250ms). Out of scope: board phone motion (instant), Cancel motion, the push screen, Setup 3.
