@@ -38,7 +38,8 @@ VP Product / VP Product Design hiring for a PM–designer hybrid role, arriving 
 - Order: **Landing → Dossiers (one section per case study) → Previously**. Case studies: Bill Pay, Personetics, CP (count not final).
 - Clicking a dossier opens its case study, which is the existing article page.
 - **Previously** in the nav auto-scrolls right to the Previously section from anywhere.
-- Each section is one viewport wide; content unit centred horizontally, so at rest nothing from the next section is in frame. No side peeks.
+- Each section is one viewport wide; content unit centred horizontally.
+- **Between projects (Hadar, 8 Dec QA):** the distance between consecutive dossier units (Bill Pay → Personetics, Personetics → CP) is **50px less** than in the 8 Dec build, so while scrolling the next project enters sooner. A project's edge may show at rest; Hadar is fine with that. CP → Previously is unchanged.
 - Mobile: everything becomes vertical scroll.
 
 ## 3. Fixed layer (never scrolls)
@@ -49,7 +50,7 @@ VP Product / VP Product Design hiring for a PM–designer hybrid role, arriving 
 - Weather: Open-Meteo, current temperature and WMO weather code for Herzliya's coordinates; no API key. Code → icon mapping (icons by Hadar).
 - If the weather request fails, is blocked or is slow: the weather row is not shown. The row never shows an empty value or "Loading".
 - Position: **100px from the top**, 140px from the left (Hadar, 8 Dec; locked).
-- It's fine for the landing joints to pass under the weather line (Hadar, 8 Dec).
+- The landing joints never rise above the 100px line: they don't pass under or over the top bar (Hadar, 8 Dec QA; replaces "fine to pass under the weather line").
 
 #### Weather icon states
 Open-Meteo returns one WMO code for "now". Each code maps to one state; `js/home/top-bar.js` (`WMO_STATES`) sets it on the icon as `data-weather-state`. Icon size: 12 × 12px (Figma `2590:3017`). Any other code shows the placeholder circle.
@@ -119,12 +120,12 @@ function bgAt(x,W,count){
 - **Text block (locked):** headline "Notes on problem framing, product decisions, and building things that scale" — Literata Regular 26px, line height 146%. Byline "Hadar Sosna · Product & UX Specialist" — Literata Light 18px, 152%. Spacing between them as in `2585:25990`. Name appears as an author byline, not a logo.
 - Position: left, on the 140px line, anchored to the nav: the block's bottom sits **70px above the nav's top** (Hadar, 8 Dec).
 - Text styles exactly as in Figma `2591:30810` (Hadar, 8 Dec). Figma now has the byline at Literata Light **16px**, 152%, letter-spacing 0.5px (this spec said 18px before).
-- **Joints area:** 100px from the top and 100px from the bottom, like the other parts (Hadar, 8 Dec).
+- **Joints area:** 100px from the top and 100px from the bottom, like the other parts (Hadar, 8 Dec). Holds at every viewport height: the drawing shrinks to fit the band, it never spills past it (Hadar, 8 Dec QA).
 - **For now:** Hadar's joints picture (`2591:31427`) is placed as a static image, in the same place as on the artboard; it gets replaced later (Hadar, 8 Dec).
 - **Joints:** coloured sticks and circle joints on the right. Hadar draws them. Built on Matter.js. The user drags a free stick end to a point and a new joint forms there. The scene carries a cue that invites touch, as in Bill Pay and Personetics. Joints may spill into the next section.
 - **Joints layout on any screen size** (Hadar, 8 Dec). The problem: the text pinned left and the joints pinned right left a wide empty gap in the middle on wide screens.
   - The scene is a list of structures, not one fixed picture. A structure (sticks with their joints, or a small cluster of circles) is placed whole or not at all; its own geometry never changes.
-  - The scene stays cut by the right screen edge, to hint that the page continues.
+  - **Width (Hadar, 8 Dec QA, by eye):** the drawing is about **one fifth narrower** than in the 8 Dec build, trimmed from its right side. The gap between the text block and the drawing is unchanged. The gap between the drawing's right end and the Bill Pay unit is unchanged, so the landing section gets shorter by the same amount. The drawing no longer has to be cut by the right screen edge; what continues past the edge is the way into Bill Pay.
   - Wider screens fit more structures and smaller ones fit fewer, so the free space is filled without stretching anything.
   - Resizing the window rebuilds the scene from scratch; joints the user made are reset. Hadar is fine with that.
   - A static simulation of this rule is on `feature/home-page` (`js/home/joints-layout.js`), traced from `2591:31427`; its numbers (scale range, columns) are not decided.
