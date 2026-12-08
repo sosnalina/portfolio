@@ -682,3 +682,92 @@ Code fixes (no design choice): stack(..., true) for the editable page only, so t
 ### Done
 Hadar walks the flow phone: a row slides its Category page in, Back slides it out; "Set up / Edit spending watch" swaps the list for the edit card with the header (Back → cancel), the button and the chart (hatch out, black line in) changing together; Cancel and "Set at…" reverse it; header and Nav hide on scroll down and return on scroll up, on the board too. No transition over 300ms. Out of scope: slider drag motion, board jumps (instant), the real toast, gate C.
 
+
+## Stage 4, gate A — Pocket money flow phone, no motion (Hadar, 8 Dec)
+
+A second flow phone on the artboard that plays the Pocket money intro and setup end to end: 3 intro slides, setup step 1 (amount + keyboard), setup step 2 (setting rows). No motion in this gate: every change is instant. Motion is gate B.
+
+### Sources
+| Element | Source |
+|---|---|
+| Library | Version `1796705671-2b3a`, handoff `~/Developer/personetics-ui-handoff/update-2026-12-08a/` (12 files, `MANIFEST.sha256`, `library-manifest-2b3a.txt`). New: Button `disabled`; Keyboard `onKey` (tappable keys); SetupStep `onKey`, `buttonDisabled`, `screen._pui` |
+| Screens, where each tap leads, the typing rule | Library README, Screens and flows: "Pocket money intro" and "Pocket money setup" (Hadar, 8 Dec). Components: IntroSlide, SetupStep, AmountInput, SettingList, Keyboard, Button READMEs |
+| Copy (final) | Content guide, "Pocket money — intro and setup" (Hadar, 2 Dec), written out under "Data" below |
+| Amounts, thresholds, labels for above / below / over the ceiling | Placeholders (Hadar, 8 Dec: copy later; thresholds come from Dana's data), under "Data" below |
+| Phone box, name below, notes, counter | Existing `artboard.html`: same `board__phone` box, same note list and counter as the board columns |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library, its READMEs or the existing screen files, they win. STOP and report. Do not edit `ui-library/`; do not redesign.
+
+### 1. Library update (copy only; never edit library files by hand)
+In `update-2026-12-08a/`: `shasum -a 256 -c MANIFEST.sha256` → 12 OK, else STOP. Copy the 12 files unchanged to the same paths under `case-studies/personetics/ui-library/`. From `ui-library/`: the same manifest → 12 OK, then `library-manifest-2b3a.txt` → 102 OK. The Spending watch board and flow phone must look and work exactly as before (the changes only add options).
+
+### 2. Files
+| File | What |
+|---|---|
+| `screens/pocket-money.js` | Build new. The Pocket money screens and their own small state (current screen, amount, toggles). Exports a function that mounts the flow into a phone box. Built only from `window.PersoneticsUI` builders; no text or number written in it |
+| `screens/data.json` | Add a `pocketMoney` key (below). Nothing else in the file changes |
+| `artboard.html` | Mount the second flow phone. The Spending watch flow and board are not changed |
+
+`state.js`, the Spending watch screen files and `ui-library/` are not edited. Pocket money state is separate from the Spending watch state.
+
+### 3. Layout
+- Order left to right: Spending watch flow phone, **Pocket money flow phone**, the divider, the row. Same gap between the two flow phones as the row's phones (`space-group-xlarge`); same top line.
+- Same `board__phone board__phone--flow` box. Below it, like a board column: the name "Pocket money flow" and a note list (`pocketMoney.notes`). These notes add to the counter.
+
+### 4. Behaviour (library README, Screens and flows, is the rule; this is how to wire it)
+- **Screens:** `slide1`–`slide3` = `IntroSlide({headline, body, active, count: 3, onSkip, onBack, onCancel})`, image empty (placeholder outline). `step1` = `SetupStep({keyboard: true, content: AmountInput(...), onKey, buttonDisabled, onNext, onBack, onCancel})`. `step2` = `SetupStep({content: SettingList({rows}), onNext, onBack, onCancel})`. Opens on `slide1`.
+- **Swipe (slides only):** a horizontal pointer drag on the slide (mouse or touch, pointer events) of at least 50px: leftward → next, rightward → previous. Leftward on `slide3` → `step1`. Rightward on `slide1` does nothing. Vertical drags do nothing; the slides never scroll.
+- **Skip** (any slide) → `step1`. **Next** on `step1` → `step2`. **Next** on `step2`: nothing (Setup 3 is not designed).
+- **Back:** one step back (`step2` → `step1` → `slide3` → `slide2` → `slide1`); on `slide1` nothing.
+- **Cancel** (any screen): back to `slide1` and reset the state (amount and toggles to their starting values). Placeholder until the insight that opens the flow is built; listed in the notes.
+- **Typing on `step1`** (keys from `onKey`):
+  - A digit adds to the end of the amount. No leading 0: a "0" on an empty amount is ignored. Stop accepting digits at 7 (a layout guard only; the ceiling is reached long before).
+  - `"del"` removes the last digit. Empty shows the currency sign alone.
+  - The amount is shown as `$` + the number with thousands commas (e.g. `$1,250`).
+  - State from the amount (placeholders, `pocketMoney.amount`): **empty** → `fits` look, label unchanged, Next disabled. Below `fitsFrom` → `below`. `fitsFrom` to `fitsTo` → `fits`. Above `fitsTo` up to `ceiling` → `above`. Above `ceiling` → `above` look with the `over` label, Next disabled. Next is enabled in every other case.
+  - "Reset to normal" → the amount back to `recommended`, state `fits`.
+  - Change in place: replace the Amount input inside `screen._pui.slot`, set `screen._pui.button.disabled`. Do not rebuild the screen on each key.
+- **`step2`:** the three Setting rows, real Toggles, all on at start. A toggle changes in place.
+- The keyboard shows from the start in this gate (it rises in gate B).
+
+### 5. Data (`data.json`, key `pocketMoney`)
+```json
+"pocketMoney": {
+  "title": "Pocket money",
+  "slides": [
+    { "headline": "A little put aside, yours for when you need it", "body": "Small amounts you won't miss build you a quiet cushion for a tight week or a surprise expense" },
+    { "headline": "Moves only what's genuinely free to spare", "body": "Reads what came in, went out, and what's ahead first. Always leaves a margin and never overdraws your account" },
+    { "headline": "Cent by cent, it adds up. Always on your terms", "body": "You can pause, stop or withdraw whenever you want. It runs on its own and lets you know when it skips a month" }
+  ],
+  "step1": {
+    "headline": "Your balance stays safe. You draw the line",
+    "body": "Upcoming expenses always come first, and your account never dips below this",
+    "labels": { "fits": "Fits your normal", "above": "Above your normal", "below": "Below your normal", "over": "More than you have" }
+  },
+  "amount": { "recommended": 25, "fitsFrom": 20, "fitsTo": 40, "ceiling": 800, "maxDigits": 7 },
+  "step2": {
+    "headline": "Ways to build your cushion",
+    "body": "Every bit counts, however you choose to grow it, we'll keep an eye on the rest",
+    "rows": [
+      { "title": "Autopilot", "meta": "Learns your pattern and tucks away what you won't feel", "on": true },
+      { "title": "Loose cents", "meta": "Card payments round up to the next dollar. The extra goes in", "on": true },
+      { "title": "Spending watch bonus", "meta": "Under your watched amount? The difference is saved for you", "on": true }
+    ]
+  },
+  "notes": [
+    "Intro images: empty placeholders",
+    "Amounts: recommended $25, fits $20–$40, ceiling $800 (placeholders until Dana's data)",
+    "Labels for above, below and over the ceiling: placeholder copy",
+    "Setting row icons: placeholder (Groceries)",
+    "Cancel returns to slide 1 (placeholder until the insight that opens the flow is built)",
+    "Next on step 2 does nothing: Setup 3 (confirm) not designed"
+  ]
+}
+```
+Slide bodies: the content guide ends them with a period; UI copy takes no final period (Hadar, 1 Dec), so they are written without it.
+
+### Done
+Hadar walks the Pocket money flow phone: swipes through the 3 slides (and back), Skip from any slide, step 1 opens at $25 "Fits your normal" with the keyboard; typing walks the states below / fits / above / over the ceiling, Next is at 50% and dead when empty or over $800, "Reset to normal" brings back $25; Next to step 2, toggles switch; Back and Cancel land as above. The Spending watch flow and board are unchanged. Out of scope: motion (gate B), Setup 3, the push screen, real images and copy for the placeholders.
