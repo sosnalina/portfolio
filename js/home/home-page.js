@@ -17,15 +17,29 @@
   function hex(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
   let spanF=0.7; // locked
   function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
-  // x = horizontal scroll offset in px, W = section width (viewport width)
-  function mixAt(x,W,count,rgb){
-    const p=x/W,i=Math.min(Math.floor(p),count-2),f=p-i;
+  // x = horizontal scroll offset in px. Sections are no longer all one
+  // viewport wide (spec §2, §7, 8 Dec QA), so p — "how many sections in" —
+  // is read from the sections' real start positions (progress()). This is
+  // the only change to the reference; with equal widths it gives x/W.
+  function mixAt(x,count,rgb){
+    const p=progress(x),i=Math.min(Math.floor(p),count-2),f=p-i;
     const a=(1-spanF)/2;let t=(f-a)/spanF;t=Math.max(0,Math.min(1,t));t=ease(t);
     return 'rgb('+rgb[i].map((v,k)=>Math.round(v+(rgb[i+1][k]-v)*t)).join(',')+')';
   }
   // ---- end of reference ----
 
   var KEY_STEP_PX = 120;
+
+  // Section start positions along the scroll axis, plus the track's end.
+  // Refreshed on load, resize and when the landing changes width.
+  var starts = [];
+
+  function progress(x) {
+    var n = starts.length - 1;
+    if (n < 1) return 0;
+    for (var i = 0; i < n - 1 && x >= starts[i + 1]; i++);
+    return i + Math.max(0, Math.min(1, (x - starts[i]) / (starts[i + 1] - starts[i])));
+  }
 
   function readColour(el, prop) {
     var v = getComputedStyle(el).getPropertyValue(prop).trim();
@@ -52,24 +66,28 @@
       return horizontal ? window.scrollX : window.scrollY;
     }
 
-    function sectionSize() {
-      return horizontal ? window.innerWidth : window.innerHeight;
+    function measure() {
+      starts = sections.map(function (s) { return horizontal ? s.offsetLeft : s.offsetTop; });
+      var last = sections[count - 1];
+      starts.push(horizontal ? last.offsetLeft + last.offsetWidth : last.offsetTop + last.offsetHeight);
     }
 
     function render() {
       var x = Math.max(0, scrollPos());
-      var W = sectionSize();
-      backdrop.style.setProperty("--home-backdrop-color", mixAt(x, W, count, bgTable));
-      nav.style.setProperty("--home-nav-accent", mixAt(x, W, count, accentTable));
-      if (grid) grid.style.setProperty("--home-grid-opacity", Math.max(0, 1 - (x / W) * 1.6));
+      var p = progress(x);
+      backdrop.style.setProperty("--home-backdrop-color", mixAt(x, count, bgTable));
+      nav.style.setProperty("--home-nav-accent", mixAt(x, count, accentTable));
+      if (grid) grid.style.setProperty("--home-grid-opacity", Math.max(0, 1 - p * 1.6));
       // Previously becomes active once it is more than half in view.
-      var onPreviously = x / W > count - 1.5;
+      var onPreviously = p > count - 1.5;
       nav.classList.toggle("home-nav--previously-active", onPreviously);
     }
 
+    function refresh() { measure(); render(); }
     window.addEventListener("scroll", render, { passive: true });
-    window.addEventListener("resize", render);
-    render();
+    window.addEventListener("resize", refresh);
+    document.addEventListener("home:layout", refresh);
+    refresh();
 
     // ---- Nav clicks ----
     function scrollToSection(el) {

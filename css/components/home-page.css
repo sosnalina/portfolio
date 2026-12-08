@@ -54,6 +54,10 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
 }
 
 .home-section--landing {
+  /* Shorter than the viewport by the width trimmed off the joints drawing
+     (spec §7, 8 Dec QA); js/home/joints-layout.js sets it. */
+  flex-basis: var(--home-landing-width, 100vw);
+  width: var(--home-landing-width, 100vw);
   --home-section-bg: var(--primitive-beige);
   --home-section-accent: var(--primitive-red);
 }
@@ -65,6 +69,14 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
 }
 
 .home-section--personetics {
+  /* Spec §2, 8 Dec QA: 50px less between Bill Pay → Personetics and
+     Personetics → CP, CP → Previously unchanged. Units are centred in their
+     sections, so the gap between two units is the mean of the two section
+     widths minus the unit width; narrowing the middle section by 100px
+     takes 50px off each of its two gaps and leaves the others alone. */
+  --home-project-gap-trim: 100px;
+  flex-basis: calc(100vw - var(--home-project-gap-trim));
+  width: calc(100vw - var(--home-project-gap-trim));
   --home-section-bg: var(--primitive-beige);
   --home-section-accent: var(--primitive-blue);
   --home-section-label: var(--primitive-blue);
@@ -95,6 +107,10 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
 
   position: absolute;
   inset: 0;
+  /* The landing can be narrower than the screen (spec §7, 8 Dec QA); the
+     grid still covers the whole screen at rest, so its edge never shows. */
+  right: auto;
+  width: max(100%, 100vw);
   opacity: var(--home-grid-opacity, 1);
   background-image:
     linear-gradient(to right, var(--primitive-grey-medium) var(--home-grid-line), transparent var(--home-grid-line)),

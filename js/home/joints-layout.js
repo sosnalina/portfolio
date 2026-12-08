@@ -10,8 +10,16 @@
   // - Area: from 620px (Figma "Joints area" left edge, relative to a 1440
   //   frame — i.e. a fixed gap after the text block) to 88px past the right
   //   screen edge; 100px from the top and bottom.
-  // - Size comes from height: scale = (viewport height − 200) / 700,
-  //   clamped to [0.75, 1.25]. Width decides how many structures fit.
+  // - Size comes from height: scale = (viewport height − 200) / 701, capped
+  //   at 1.25 and with no floor, so the drawing always stays inside the band
+  //   100px from the top and bottom (Hadar, 8 Dec QA: it must not rise over
+  //   the top bar). Width decides how many structures fit.
+  // - Width (Hadar, 8 Dec QA, by eye): about a fifth narrower, trimmed from
+  //   the right. The full layout is placed, then every structure reaching
+  //   past WIDTH_FACTOR of its width is dropped whole; the left edge (and so
+  //   the gap from the text) doesn't move. The landing section is shortened
+  //   by the trimmed amount (--home-landing-width), so the gap from the
+  //   drawing's right end to the Bill Pay unit stays what it was.
   // - Hadar's drawing (Figma 2591:31427, 784 × 701) is the anchor block,
   //   pinned to the right so its right edge is cut by the screen exactly as
   //   on the artboard. On narrow screens, structures whose left edge falls
@@ -28,8 +36,8 @@
   var AREA_LEFT = 620;
   var OVERHANG = 88;
   var EDGE = 100;
-  var SCALE_MIN = 0.75;
   var SCALE_MAX = 1.25;
+  var WIDTH_FACTOR = 0.8;
   var COLUMN_GAP = 40;
 
   var C = {
@@ -134,7 +142,7 @@
   function layout(svg) {
     var W = window.innerWidth;
     var H = window.innerHeight;
-    var s = Math.max(SCALE_MIN, Math.min(SCALE_MAX, (H - 2 * EDGE) / WORLD_H));
+    var s = Math.min(SCALE_MAX, (H - 2 * EDGE) / WORLD_H);
     var areaLeft = AREA_LEFT;
     var areaRight = W + OVERHANG;
 
@@ -154,9 +162,16 @@
     // World x of the area's left edge.
     var worldLeft = (areaLeft - tx) / s;
 
+    // Placements first, drawing last, so the width trim can drop whole
+    // structures. Each placement keeps its world-space left/right edges.
+    var placed = [];
+    function place(st, ox, oy, mirror) {
+      placed.push({ st: st, ox: ox, oy: oy, mirror: mirror, x0: ox + st.box.x0, x1: ox + st.box.x1 });
+    }
+
     // 1. Anchor block: keep every structure that fits whole.
     STRUCTURES.forEach(function (st) {
-      if (st.box.x0 >= worldLeft) draw(g, st, 0, 0, false);
+      if (st.box.x0 >= worldLeft) place(st, 0, 0, false);
     });
 
     // 2. Extension: fill leftwards, one column at a time, while a whole
@@ -173,11 +188,28 @@
       ids.forEach(function (id) {
         var st = byId[id];
         var ox = cursor - colW + (colW - st.box.w) / 2 - st.box.x0;
-        draw(g, st, ox, y - st.box.y0, true);
+        place(st, ox, y - st.box.y0, true);
         y += st.box.h + gap;
       });
       cursor -= colW + COLUMN_GAP;
     }
+
+    // 3. Width trim (Hadar, 8 Dec QA): keep the left edge, drop every
+    //    structure that reaches past WIDTH_FACTOR of the full width.
+    var fullLeft = Math.min.apply(null, placed.map(function (q) { return q.x0; }));
+    var fullRight = Math.max.apply(null, placed.map(function (q) { return q.x1; }));
+    var limit = fullLeft + WIDTH_FACTOR * (fullRight - fullLeft);
+    var kept = placed.filter(function (q) { return q.x1 <= limit; });
+    kept.forEach(function (q) { draw(g, q.st, q.ox, q.oy, q.mirror); });
+
+    // 4. Shorten the landing by what was trimmed, so the gap from the
+    //    drawing's right end to the Bill Pay unit stays the same, and tell
+    //    the scroll script that section positions changed.
+    var keptRight = Math.max.apply(null, kept.map(function (q) { return q.x1; }));
+    var trim = (fullRight - keptRight) * s;
+    var landing = svg.closest("[data-home-section]");
+    if (landing) landing.style.setProperty("--home-landing-width", (W - trim) + "px");
+    document.dispatchEvent(new CustomEvent("home:layout"));
   }
 
   document.addEventListener("DOMContentLoaded", function () {
