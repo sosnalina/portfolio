@@ -771,3 +771,19 @@ Slide bodies: the content guide ends them with a period; UI copy takes no final 
 
 ### Done
 Hadar walks the Pocket money flow phone: swipes through the 3 slides (and back), Skip from any slide, step 1 opens at $25 "Fits your normal" with the keyboard; typing walks the states below / fits / above / over the ceiling, Next is at 50% and dead when empty or over $800, "Reset to normal" brings back $25; Next to step 2, toggles switch; Back and Cancel land as above. The Spending watch flow and board are unchanged. Out of scope: motion (gate B), Setup 3, the push screen, real images and copy for the placeholders.
+
+## Stage 4, gate A, fix round 1 — slide footer off the screen (8 Dec)
+
+Claude Code's gate A report: on every intro slide, Skip and the Pager sat below the phone. Cause, in the library (Claude's bug): since 7 Dec the Page header sits over the body, but Intro slide and Setup step still put it inside the body too, so both screens sat 51px low. Fixed in the library: they now share Page's structure. Checked by Claude in a render with Figtree: slide footer ends at 902 (page 926), Setup step headline at 163.
+
+| Element | Source |
+|---|---|
+| Library | Version `1796710377-676d`, handoff `~/Developer/personetics-ui-handoff/update-2026-12-08b/` (2 files: `components/bundle.js`, `design-system.json`; `MANIFEST.sha256`, `library-manifest-676d.txt`) |
+
+**Conflict clause.** If anything here conflicts with the library, the library wins. STOP and report.
+
+### 1. Library update (copy only)
+In `update-2026-12-08b/`: `shasum -a 256 -c MANIFEST.sha256` → 2 OK, else STOP. Copy the 2 files unchanged under `ui-library/`. From `ui-library/`: the same manifest → 2 OK, then `library-manifest-676d.txt` → 102 OK. Nothing else changes.
+
+### Done
+Every intro slide shows the Pager and Skip inside the phone, 24 above its bottom edge. On step 1 and step 2 the headline sits higher than before (163 from the top). Spending watch flow and board unchanged.
