@@ -78,37 +78,6 @@
 
 /* ---------- Bill Pay visual ---------- */
 
-/* The article's AP Manager orbit (ap-manager-orbit.njk, variant "dossier"),
-   scaled to the dossier's rings: Figma 2591:28268 outer ring is 211.18px
-   across vs the article's 300px → scale 0.70393. Placed so the shared ring
-   centre lands on Figma's (306.28, 124.75) in unit coordinates:
-   left = 306.28 − 190 × 0.70393, top = 124.75 − 212.23 × 0.70393. */
-.ap-manager-orbit--dossier {
-  --dossier-orbit-left: 172.53px;
-  --dossier-orbit-top: -24.65px;
-  --dossier-orbit-scale: 0.70393;
-
-  position: absolute;
-  left: var(--dossier-orbit-left);
-  top: var(--dossier-orbit-top);
-  transform: scale(var(--dossier-orbit-scale));
-  transform-origin: 0 0;
-  background: none;
-  overflow: visible;
-}
-
-/* The blob keeps its article motion but takes the dossier's own size and
-   place (Figma "blub" 2591:28224: 259.56 × 181.17 at 253.70, 212.17 in the
-   unit — Hadar, 8 Dec: same size and place as in Figma, a little different
-   from the article). Values are in the orbit's unscaled coordinates:
-   (figma − orbit offset) / 0.70393. */
-.ap-manager-orbit--dossier .ap-manager-orbit__quote-blob-wrap {
-  left: 115.31px;
-  top: 336.43px;
-  width: 368.73px;
-  height: 257.37px;
-}
-
 /* The Bill Pay opening mock (hero-mock.html, the article hero's iframe),
    scaled down to Figma "Pay bills - post signup" (2591:28315):
    342.28 × 237.69 at (0, 105) → scale 342.28 / 800 = 0.42785. */

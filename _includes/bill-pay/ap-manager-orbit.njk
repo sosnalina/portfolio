@@ -1,17 +1,9 @@
 {#
   AP Manager orbit (Figma node 478:8539) — Bill Pay section 6 illustration.
-  Extracted from case-studies/bill-pay/index.njk so the home page dossier
-  can reuse the same markup instead of a hand copy (CLAUDE.md, partials).
-
-  variant:
-    (none)      the article version, unchanged.
-    "dossier"   home page Bill Pay dossier (Figma 2591:28225): same rings,
-                blob and orbiting items, without the AP manager figure and
-                without the quote. Scaled and placed by home-dossier.css.
-  Motion comes from js/bill-pay/ap-manager-orbit.js in both cases.
+  Motion comes from js/bill-pay/ap-manager-orbit.js.
 #}
-{% macro apManagerOrbit(variant) %}
-<div class="ap-manager-orbit{% if variant == 'dossier' %} ap-manager-orbit--dossier{% endif %}">
+{% macro apManagerOrbit() %}
+<div class="ap-manager-orbit">
   <div class="ap-manager-orbit__asset ap-manager-orbit__quote-blob-wrap">
     <img src="/assets/bill-pay/illustrations/ap-manager-orbit/quote-blob.svg" alt="" />
   </div>
@@ -26,11 +18,9 @@
   <div class="ap-manager-orbit__asset ap-manager-orbit__orbit-item ap-manager-orbit__ap-clerk">
     <img src="/assets/bill-pay/illustrations/ap-manager-orbit/ap-clerk.png" alt="" />
   </div>
-  {% if variant != 'dossier' %}
   <div class="ap-manager-orbit__asset ap-manager-orbit__orbit-item ap-manager-orbit__ap-manager">
     <img src="/assets/bill-pay/illustrations/ap-manager-orbit/ap-manager.png" alt="" />
   </div>
-  {% endif %}
   <div class="ap-manager-orbit__asset ap-manager-orbit__orbit-item ap-manager-orbit__procurement-manager">
     <img src="/assets/bill-pay/illustrations/ap-manager-orbit/procurement-manager.png" alt="" />
   </div>
@@ -67,11 +57,9 @@
   <div class="ap-manager-orbit__asset ap-manager-orbit__orbit-item ap-manager-orbit__star-4">
     <img class="ap-manager-orbit__star-flip-180" src="/assets/bill-pay/illustrations/ap-manager-orbit/star.png" alt="" />
   </div>
-  {% if variant != 'dossier' %}
   <div class="ap-manager-orbit__asset ap-manager-orbit__quote-mark">
     <img src="/assets/bill-pay/illustrations/ap-manager-orbit/quote-mark.svg" alt="" />
   </div>
   <p class="ap-manager-orbit__asset ap-manager-orbit__quote-text">I review bills individually, yet execute payments in batches.<br>Deciding when and how to pay means sequencing factors like cash flow and vendor terms for each batch. They don't always align.</p>
-  {% endif %}
 </div>
 {% endmacro %}

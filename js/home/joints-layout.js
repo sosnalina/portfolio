@@ -25,6 +25,7 @@
   //   because nothing else is drawn yet. Hadar draws the real ones.
   //
   // Geometry is traced from the drawing, in its own 784 × 701 coordinates.
+  // Stick and joint look: Hadar's stick, Figma 2612:31457 (8 Dec).
 
   var WORLD_W = 784;
   var WORLD_H = 701;
@@ -40,26 +41,31 @@
     stickMint: "#b3d2b0", stickSage: "#a0b998", stickOlive: "#99ab84",
     blue: "#4b70d2", red: "#e63425", yellow: "#f2c844", white: "#ffffff",
     black: "#191814", green: "#82bb94", redBrown: "#c5604f", crimson: "#d53753",
-    grey: "#9ba3b4", beige: "#e6d5a1", ink: "#191814"
+    grey: "#9ba3b4", beige: "#e6d5a1",
+    // Joint colour where the drawing has none: the grey of Hadar's stick
+    // (Figma 2612:31457).
+    jointGrey: "#d9d9d9"
   };
 
-  function stick(x1, y1, x2, y2, color) { return { t: "stick", x1: x1, y1: y1, x2: x2, y2: y2, c: color }; }
+  // A stick carries a joint at each end, centred on the end (Hadar's stick,
+  // Figma 2612:31457): a joint per stick, so where two sticks meet, the
+  // joint of the stick drawn last shows.
+  function stick(x1, y1, x2, y2, color, j1, j2) {
+    return { t: "stick", x1: x1, y1: y1, x2: x2, y2: y2, c: color, j1: j1 || C.jointGrey, j2: j2 || C.jointGrey };
+  }
   function dot(x, y, color) { return { t: "circle", x: x, y: y, c: color }; }
-  function line(x1, y1, x2, y2) { return { t: "line", x1: x1, y1: y1, x2: x2, y2: y2 }; }
-  function dots(x, y, dx, dy, n) { return { t: "dots", x: x, y: y, dx: dx, dy: dy, n: n }; }
 
-  // Structures traced from the drawing (anchor block).
+  // Structures traced from the drawing (anchor block). The drawing's black
+  // lines and dotted marks are left out (Hadar, 8 Dec). Joint colours come
+  // from the drawing's circle nearest each stick end.
   var STRUCTURES = [
-    { id: "v-pair", parts: [stick(112, 98, 262, 184, C.stickGreen), stick(248, 186, 293, 82, C.stickBeige),
-      dot(117, 103, C.blue), dot(252, 178, C.red), dot(288, 95, C.yellow), dots(117, 108, 0, 8, 5)] },
-    { id: "long-bar", parts: [stick(418, 93, 672, 93, C.stickBeige), dot(419, 94, C.blue), dot(666, 92, C.white)] },
-    { id: "cross", parts: [stick(330, 268, 522, 210, C.stickGreige), stick(507, 170, 507, 232, C.stickMint),
-      dot(337, 265, C.white), dot(507, 180, C.red), dot(507, 214, C.yellow), dots(337, 272, 0, 8, 5)] },
-    { id: "upright", parts: [stick(591, 255, 591, 360, C.stickSage), dot(591, 264, C.green), dot(591, 350, C.black)] },
-    { id: "slope", parts: [stick(280, 428, 422, 520, C.stickOlive), dot(283, 432, C.grey), dot(421, 520, C.red)] },
-    { id: "marks", parts: [line(227, 349, 324, 412), line(243, 378, 243, 414), dots(243, 433, 0, 8, 3)] },
-    { id: "rule", parts: [line(503, 522, 590, 522), dots(521, 537, 0, 8, 4)] },
-    { id: "tick", parts: [line(638, 13, 638, 53)] },
+    { id: "v-pair", parts: [stick(248, 186, 293, 82, C.stickBeige, C.red, C.yellow),
+      stick(112, 98, 262, 184, C.stickGreen, C.blue, C.red)] },
+    { id: "long-bar", parts: [stick(418, 93, 672, 93, C.stickBeige, C.blue, C.white)] },
+    { id: "cross", parts: [stick(330, 268, 522, 210, C.stickGreige, C.white),
+      stick(507, 170, 507, 232, C.stickMint, C.red), dot(507, 214, C.yellow)] },
+    { id: "upright", parts: [stick(591, 255, 591, 360, C.stickSage, C.green, C.black)] },
+    { id: "slope", parts: [stick(280, 428, 422, 520, C.stickOlive, C.grey, C.red)] },
     { id: "c1", parts: [dot(249, 29, C.crimson), dot(249, 14, C.black)] },
     { id: "c2", parts: [dot(170, 182, C.red)] },
     { id: "c3", parts: [dot(419, 146, C.beige), dot(419, 128, C.grey)] },
@@ -68,14 +74,14 @@
     { id: "c6", parts: [dot(648, 146, C.redBrown)] },
     { id: "c7", parts: [dot(755, 11, C.green)] },
     { id: "c8", parts: [dot(719, 68, C.beige), dot(720, 49, C.yellow)] },
-    { id: "c9", parts: [dot(757, 181, C.green), dot(757, 199, C.yellow), dots(724, 207, 8, 0, 4)] },
+    { id: "c9", parts: [dot(757, 181, C.green), dot(757, 199, C.yellow)] },
     { id: "c10", parts: [dot(430, 336, C.beige), dot(419, 348, C.grey)] },
     { id: "c11", parts: [dot(386, 377, C.blue)] },
     { id: "c12", parts: [dot(85, 430, C.yellow)] },
-    { id: "c13", parts: [dot(591, 434, C.white), dots(591, 434, 0, 0, 1)] },
+    { id: "c13", parts: [dot(591, 434, C.white)] },
     { id: "c14", parts: [dot(677, 452, C.beige), dot(678, 436, C.grey)] },
     { id: "c15", parts: [dot(420, 571, C.beige), dot(420, 554, C.blue)] },
-    { id: "c16", parts: [dot(169, 569, C.grey), dots(169, 569, 0, 0, 1)] },
+    { id: "c16", parts: [dot(169, 569, C.grey)] },
     { id: "c17", parts: [dot(167, 603, C.grey)] },
     { id: "c18", parts: [dot(337, 601, C.white)] }
   ];
@@ -85,18 +91,22 @@
   var EXTENSION_COLUMNS = [
     ["slope", "c11", "v-pair"],
     ["upright", "c5", "c12", "cross"],
-    ["long-bar", "c10", "marks"],
+    ["long-bar", "c10"],
     ["v-pair", "c3", "slope"]
   ];
 
-  var R = 13;
-  var STICK_W = 26;
+  // Hadar's stick (Figma 2612:31457): 25.841 thick, fully rounded, opaque,
+  // no stroke; joints 17.766 across (0.6875 of the thickness). Loose
+  // circles take the joint size (Hadar, 8 Dec).
+  var STICK_W = 25.841;
+  var R = 17.766 / 2;
 
   function bbox(s) {
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     s.parts.forEach(function (p) {
-      var xs = p.t === "circle" || p.t === "dots" ? [p.x - R, p.x + R + (p.dx || 0) * (p.n || 0)] : [Math.min(p.x1, p.x2) - R, Math.max(p.x1, p.x2) + R];
-      var ys = p.t === "circle" || p.t === "dots" ? [p.y - R, p.y + R + (p.dy || 0) * (p.n || 0)] : [Math.min(p.y1, p.y2) - R, Math.max(p.y1, p.y2) + R];
+      var h = STICK_W / 2;
+      var xs = p.t === "circle" ? [p.x - R, p.x + R] : [Math.min(p.x1, p.x2) - h, Math.max(p.x1, p.x2) + h];
+      var ys = p.t === "circle" ? [p.y - R, p.y + R] : [Math.min(p.y1, p.y2) - h, Math.max(p.y1, p.y2) + h];
       x0 = Math.min(x0, xs[0]); x1 = Math.max(x1, xs[1]);
       y0 = Math.min(y0, ys[0]); y1 = Math.max(y1, ys[1]);
     });
@@ -121,15 +131,11 @@
     function Y(y) { return oy + y; }
     s.parts.forEach(function (p) {
       if (p.t === "stick") {
-        g.appendChild(el("line", { x1: X(p.x1), y1: Y(p.y1), x2: X(p.x2), y2: Y(p.y2), stroke: p.c, "stroke-width": STICK_W, "stroke-linecap": "round", opacity: 0.85 }));
+        g.appendChild(el("line", { x1: X(p.x1), y1: Y(p.y1), x2: X(p.x2), y2: Y(p.y2), stroke: p.c, "stroke-width": STICK_W, "stroke-linecap": "round" }));
+        g.appendChild(el("circle", { cx: X(p.x1), cy: Y(p.y1), r: R, fill: p.j1 }));
+        g.appendChild(el("circle", { cx: X(p.x2), cy: Y(p.y2), r: R, fill: p.j2 }));
       } else if (p.t === "circle") {
-        g.appendChild(el("circle", { cx: X(p.x), cy: Y(p.y), r: R, fill: p.c, opacity: 0.9 }));
-      } else if (p.t === "line") {
-        g.appendChild(el("line", { x1: X(p.x1), y1: Y(p.y1), x2: X(p.x2), y2: Y(p.y2), stroke: C.ink, "stroke-width": 2.5 }));
-      } else if (p.t === "dots") {
-        for (var i = 0; i < p.n; i++) {
-          g.appendChild(el("circle", { cx: X(p.x + p.dx * i), cy: Y(p.y + p.dy * i), r: 2, fill: C.ink }));
-        }
+        g.appendChild(el("circle", { cx: X(p.x), cy: Y(p.y), r: R, fill: p.c }));
       }
     });
   }

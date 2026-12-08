@@ -5,7 +5,6 @@ bodyClass: home-page
 stylesheets:
   - /css/tokens.css
   - /css/reset.css
-  - /css/components/ap-manager-orbit.css
   - /css/components/home-page.css
   - /css/components/top-bar.css
   - /css/components/home-nav.css
@@ -14,11 +13,9 @@ scripts:
   - /js/home/top-bar.js
   - /js/home/home-page.js
   - /js/home/joints-layout.js
-  - /js/bill-pay/ap-manager-orbit.js
 ---
 {% extends "shared/base.njk" %}
 {% from "home/dossier.njk" import dossier %}
-{% from "bill-pay/ap-manager-orbit.njk" import apManagerOrbit %}
 
 {#
   Home page — home-page-spec.md. One page that scrolls horizontally:
@@ -76,7 +73,6 @@ scripts:
 
   {% call dossier("bill-pay", "/case-studies/bill-pay/", "QuickBooks Bill Pay · Intuit", "Headline", loremBody, "Role: Principal product designer") %}
     <div class="dossier-visual--bill-pay">
-      {{ apManagerOrbit("dossier") }}
       <div class="dossier-visual__mock">
         <iframe class="dossier-visual__mock-iframe" src="/assets/bill-pay/scene-gallery/hero-mock.html" title="Bill Pay mock" tabindex="-1"></iframe>
       </div>
