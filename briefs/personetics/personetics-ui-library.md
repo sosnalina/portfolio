@@ -683,7 +683,7 @@ Code fixes (no design choice): stack(..., true) for the editable page only, so t
 Hadar walks the flow phone: a row slides its Category page in, Back slides it out; "Set up / Edit spending watch" swaps the list for the edit card with the header (Back → cancel), the button and the chart (hatch out, black line in) changing together; Cancel and "Set at…" reverse it; header and Nav hide on scroll down and return on scroll up, on the board too. No transition over 300ms. Out of scope: slider drag motion, board jumps (instant), the real toast, gate C.
 
 
-## Stage 4, gate A — Pocket money flow phone, no motion (Hadar, 8 Dec)
+## Stage 4, gate A — Pocket money flow phone, no motion (Hadar, 8 Dec) — DONE ba4ecf1
 
 A second flow phone on the artboard that plays the Pocket money intro and setup end to end: 3 intro slides, setup step 1 (amount + keyboard), setup step 2 (setting rows). No motion in this gate: every change is instant. Motion is gate B.
 
@@ -772,7 +772,7 @@ Slide bodies: the content guide ends them with a period; UI copy takes no final 
 ### Done
 Hadar walks the Pocket money flow phone: swipes through the 3 slides (and back), Skip from any slide, step 1 opens at $25 "Fits your normal" with the keyboard; typing walks the states below / fits / above / over the ceiling, Next is at 50% and dead when empty or over $800, "Reset to normal" brings back $25; Next to step 2, toggles switch; Back and Cancel land as above. The Spending watch flow and board are unchanged. Out of scope: motion (gate B), Setup 3, the push screen, real images and copy for the placeholders.
 
-## Stage 4, gate A, fix round 1 — slide footer off the screen (8 Dec)
+## Stage 4, gate A, fix round 1 — slide footer off the screen (8 Dec) — DONE ba4ecf1
 
 Claude Code's gate A report: on every intro slide, Skip and the Pager sat below the phone. Cause, in the library (Claude's bug): since 7 Dec the Page header sits over the body, but Intro slide and Setup step still put it inside the body too, so both screens sat 51px low. Fixed in the library: they now share Page's structure. Checked by Claude in a render with Figtree: slide footer ends at 902 (page 926), Setup step headline at 163.
 
@@ -788,7 +788,7 @@ In `update-2026-12-08b/`: `shasum -a 256 -c MANIFEST.sha256` → 2 OK, else STOP
 ### Done
 Every intro slide shows the Pager and Skip inside the phone, 24 above its bottom edge. On step 1 and step 2 the headline sits higher than before (163 from the top). Spending watch flow and board unchanged.
 
-## Stage 4, gate A, fix round 2 — Pocket money gets its own board row (Hadar, 8 Dec)
+## Stage 4, gate A, fix round 2 — Pocket money gets its own board row (Hadar, 8 Dec) — DONE ba4ecf1
 
 Hadar in the browser: she expected the Pocket money flow phone to come with its screens laid open, like Spending watch, in a new row under it. Claude's spec put only a flow phone beside the Spending watch one. Fix: a second board row, same structure as the first. Still no motion.
 
