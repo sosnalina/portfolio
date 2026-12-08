@@ -119,6 +119,12 @@ function bgAt(x,W,count){
 - **Joints area:** 100px from the top and 100px from the bottom, like the other parts (Hadar, 8 Dec).
 - **For now:** Hadar's joints picture (`2591:31427`) is placed as a static image, in the same place as on the artboard; it gets replaced later (Hadar, 8 Dec).
 - **Joints:** coloured sticks and circle joints on the right. Hadar draws them. Built on Matter.js. The user drags a free stick end to a point and a new joint forms there. The scene carries a cue that invites touch, as in Bill Pay and Personetics. Joints may spill into the next section.
+- **Joints layout on any screen size** (Hadar, 8 Dec). The problem: the text pinned left and the joints pinned right left a wide empty gap in the middle on wide screens.
+  - The scene is a list of structures, not one fixed picture. A structure (sticks with their joints, or a small cluster of circles) is placed whole or not at all; its own geometry never changes.
+  - The scene stays cut by the right screen edge, to hint that the page continues.
+  - Wider screens fit more structures and smaller ones fit fewer, so the free space is filled without stretching anything.
+  - Resizing the window rebuilds the scene from scratch; joints the user made are reset. Hadar is fine with that.
+  - A static simulation of this rule is on `feature/home-page` (`js/home/joints-layout.js`), traced from `2591:31427`; its numbers (scale range, columns) are not decided.
 - Background grid locked (see Unresolved for its spacing).
 
 ## 8. Dossier sections
