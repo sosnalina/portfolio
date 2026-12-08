@@ -2,6 +2,10 @@
 
 Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 8 Dec are marked as such; the rest of the template design is not locked yet.
 
+## Preview
+- Branch preview (always the latest push to `feature/home-page`): https://portfolio-git-feature-home-page-sosnalina1.vercel.app — Vercel's standard branch address; not yet opened to confirm.
+- Latest commit preview (8 Dec, joints simulation): https://portfolio-ixyg2g42a-sosnalina1.vercel.app
+
 ## Sources
 | Element | Source |
 |---|---|
