@@ -19,7 +19,7 @@ Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 
 - Dossier panel text: what it says (direction last discussed: the business stakes, in a VP's words; needs `bill-pay-brief.md`). No question format, nothing that competes with the article title or subtitle.
 - Final section colours. Known: landing `#F2F2F2`; Bill Pay = the Bill Pay green token (`--primitive-accent-green`); Personetics `#F2F2F2` on the artboard; CP `#F9F3DC` is temporary and gets no token (Hadar, 8 Dec). Previously: no colour yet.
 - Chat button in the top bar: undecided.
-- Weather icon set: Hadar designs the icons. The list of states by WMO code is in `weather-icon-states.md`.
+- Weather icon set: Hadar designs the icons. States to draw: §3.1, "Weather icon states".
 - Background grid spacing: 22.5px in Figma vs the 20px source file.
 - Previously titles: Syte and Uxpert titles in Figma differ from the CV.
 - Previously bio text in Figma frame 18 is placeholder copied from someone else's portfolio.
@@ -47,6 +47,28 @@ VP Product / VP Product Design hiring for a PM–designer hybrid role, arriving 
 - If the weather request fails, is blocked or is slow: the weather row is not shown. The row never shows an empty value or "Loading".
 - Position: **100px from the top**, 140px from the left (Hadar, 8 Dec; locked).
 - It's fine for the landing joints to pass under the weather line (Hadar, 8 Dec).
+
+#### Weather icon states
+Open-Meteo returns one WMO code for "now". Each code maps to one state; `js/home/top-bar.js` (`WMO_STATES`) sets it on the icon as `data-weather-state`. Icon size: 12 × 12px (Figma `2590:3017`). Any other code shows the placeholder circle.
+
+| # | State | WMO codes | Meaning |
+|---|---|---|---|
+| 1 | `clear` | 0 | Clear sky |
+| 2 | `mainly-clear` | 1 | Mainly clear |
+| 3 | `partly-cloudy` | 2 | Partly cloudy |
+| 4 | `overcast` | 3 | Overcast |
+| 5 | `fog` | 45, 48 | Fog |
+| 6 | `drizzle` | 51, 53, 55 | Drizzle |
+| 7 | `freezing-drizzle` | 56, 57 | Freezing drizzle |
+| 8 | `rain` | 61, 63, 65 | Rain |
+| 9 | `freezing-rain` | 66, 67 | Freezing rain |
+| 10 | `snow` | 71, 73, 75, 77 | Snow |
+| 11 | `showers` | 80, 81, 82 | Rain showers |
+| 12 | `snow-showers` | 85, 86 | Snow showers |
+| 13 | `thunderstorm` | 95 | Thunderstorm |
+| 14 | `thunderstorm-hail` | 96, 99 | Thunderstorm with hail |
+
+Realistic in Herzliya: 1–4, 6, 8, 11, 13. States 7, 9, 10, 12 and 14 could share one icon; Hadar's call.
 
 ### 3.2 Nav
 - Two items: **Dossiers**, **Previously**. Literata Medium Italic 15px, `#393A3D`. Existing Figma group `2572:13041`.
