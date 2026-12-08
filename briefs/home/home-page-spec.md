@@ -27,6 +27,7 @@ Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 
 - Previously titles: Syte and Uxpert titles in Figma differ from the CV.
 - Previously bio text in Figma frame 18 is placeholder copied from someone else's portfolio.
 - Minimum viewport height (work unit collides with nav below ~700px at current sizes).
+- The site is circular (Hadar, 8 Dec): after the last section the scroll returns to the landing. What happens to the creatures when they arrive back at the empty grid is not decided yet; to be taken into account while building.
 - Creatures' stick thickness: the sweet spot between the sketch (thinner) and the landing drawing (thick) (Hadar, 8 Dec).
 
 ---
