@@ -724,10 +724,10 @@ In `update-2026-12-08a/`: `shasum -a 256 -c MANIFEST.sha256` → 12 OK, else STO
 - **Back:** one step back (`step2` → `step1` → `slide3` → `slide2` → `slide1`); on `slide1` nothing.
 - **Cancel** (any screen): back to `slide1` and reset the state (amount and toggles to their starting values). Placeholder until the insight that opens the flow is built; listed in the notes.
 - **Typing on `step1`** (keys from `onKey`):
-  - A digit adds to the end of the amount. No leading 0: a "0" on an empty amount is ignored. Stop accepting digits at 7 (a layout guard only; the ceiling is reached long before).
+  - A digit adds to the end of the amount. No leading 0: a "0" on an empty amount is ignored. Stop accepting digits at 7. This is a layout guard only and does not contradict the library's "any amount can be typed", which means the amount is not capped at the ceiling (Claude, 8 Dec, pre-flight 2).
   - `"del"` removes the last digit. Empty shows the currency sign alone.
   - The amount is shown as `$` + the number with thousands commas (e.g. `$1,250`).
-  - State from the amount (placeholders, `pocketMoney.amount`): **empty** → `fits` look, label unchanged, Next disabled. Below `fitsFrom` → `below`. `fitsFrom` to `fitsTo` → `fits`. Above `fitsTo` up to `ceiling` → `above`. Above `ceiling` → `above` look with the `over` label, Next disabled. Next is enabled in every other case.
+  - State from the amount (placeholders, `pocketMoney.amount`): **empty** → the Amount input keeps the state and label of the last non-empty amount (look and label together, never mixed), Next disabled (Claude, 8 Dec, pre-flight 1). Below `fitsFrom` → `below`. `fitsFrom` to `fitsTo` → `fits`. Above `fitsTo` up to `ceiling` → `above`. Above `ceiling` → `above` look with the `over` label, Next disabled. Next is enabled in every other case.
   - "Reset to normal" → the amount back to `recommended`, state `fits`.
   - Change in place: replace the Amount input inside `screen._pui.slot`, set `screen._pui.button.disabled`. Do not rebuild the screen on each key.
 - **`step2`:** the three Setting rows, real Toggles, all on at start. A toggle changes in place.
