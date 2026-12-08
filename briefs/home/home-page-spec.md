@@ -28,7 +28,6 @@ Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 
 - Previously bio text in Figma frame 18 is placeholder copied from someone else's portfolio.
 - Minimum viewport height (work unit collides with nav below ~700px at current sizes).
 - The site is circular (Hadar, 8 Dec): after the last section the scroll returns to the landing. What happens to the creatures when they arrive back at the empty grid is not decided yet; to be taken into account while building.
-- Creatures' stick thickness: the sweet spot between the sketch (thinner) and the landing drawing (thick) (Hadar, 8 Dec).
 
 ---
 
@@ -144,7 +143,13 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
     - **Fold:** a lone stick folds at its marked points into a 2–3 stick creature, like a folding ruler. Not for sticks the user joined (3 long sticks would become 9).
   - Working rule: an untouched lone stick folds; a stick the user joined shrinks or breaks.
   - **Gait for user-built structures:** on landing, the two lowest points become feet and an invisible muscle between them contracts and extends (the gait of the first creature in the reference). Everything else rides along and sways. Speed and rhythm per creature are random. After a fall, feet are picked again.
-- **Visual reference (Hadar, Figma, 8 Dec):** a white stick with a thin olive edge, a light grey joint at one end and a red joint peeking from behind the other end, on the landing; and creatures she drew on the Bill Pay section: inverted V shapes of pastel sticks, saturated joint balls at ends and apex, small black dots as feet. Colour palette is a start, not locked.
+- **Stick and joint look (Hadar, Figma, 8 Dec; locked).** Landing stick `2612:31457`, creature `2612:31468`.
+  - Stick: a fully rounded bar, opaque fill, no stroke. Landing stick 25.84 thick, 193 long. Creature sticks 23.12 thick, 89.29 long.
+  - Joint: a circle centred on each end of the stick, inside it, 0.6875 of the stick's thickness across (17.77 on the landing, 15.89 on the creature).
+  - Every stick carries its own two joints. Where two sticks meet, the joint of the stick on top shows.
+  - Loose circles in the static drawing are joint-sized.
+  - No black lines or dotted marks in the static drawing.
+  - Colours seen: white stick with grey `#D9D9D9` joints; creature of a white stick (grey and yellow `#EFC945` joints) and a sage `#9FB998` stick (blue `#4971CB` and beige `#DDCDB2` joints). Palette is a start, not locked.
 - **Dossier panels are teasers** (Hadar, 8 Dec): the creatures moving across them is fine; the reading happens in the article.
 - **Joints layout on any screen size** (Hadar, 8 Dec). The problem: the text pinned left and the joints pinned right left a wide empty gap in the middle on wide screens.
   - The scene is a list of structures, not one fixed picture. A structure (sticks with their joints, or a small cluster of circles) is placed whole or not at all; its own geometry never changes.
@@ -160,8 +165,8 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
 - Two templates in total: Landing (once) and Work (repeated per case study, only content and colour change) (Hadar, 8 Dec).
 - Text column: label, headline, body, role. Text styles exactly as in Figma `2591:28329`.
 - Texts that don't exist yet are placeholders: "Headline" and lorem ipsum, including the role on Personetics and CP (Hadar, 8 Dec).
-- **Bill Pay:** reuses the article's orbit as is, with its motion, and the article's opening mock, unchanged. Label "QuickBooks Bill Pay · Intuit"; "Role: Principal product designer".
-- Bill Pay placement (Hadar, 8 Dec): the orbit and the blob (with its motion) sit exactly where and at the size they are in Figma `2591:28223`, which differs a little from the article; the opening mock is shrunk and placed where the Figma screen is.
+- **Bill Pay:** the article's opening mock, unchanged. The orbit and the blob are removed (Hadar, 8 Dec: no longer needed). Label "QuickBooks Bill Pay · Intuit"; "Role: Principal product designer".
+- Bill Pay placement (Hadar, 8 Dec): the opening mock is shrunk and placed where the Figma screen is.
 - Personetics and CP: no images yet, the visual is plain white (Hadar, 8 Dec).
 - Personetics will likely follow the same image-and-text unit.
 - Panel text: see Unresolved.
