@@ -135,6 +135,15 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
 - **Throwing:** the user can throw creatures; they can land on the mock. A hard landing breaks one part off; dragging it back to its own creature puts it back.
 - **Meeting, not tangling:** creatures may meet but must not get stuck in each other.
 - **Falling:** a fallen creature is helped up by another creature; if nobody helps within 10 seconds, it gets up on its own.
+- **From drawing to creature (Hadar, 8 Dec; direction, not locked).** The problem: sticks in the static drawing are long, creatures need short ones, and making every static stick short means too many sticks.
+  - Users can join sticks in the static drawing, with no limit on count (balls on joints add limbs too, no cap). Whatever the user built must survive the fall: a joint the user made is never undone.
+  - Options kept:
+    - **Break:** a long stick breaks at marked points on landing (like the two dots on the long beige stick). The piece holding a user-made joint stays attached, the rest fall loose.
+    - **Shrink (Hadar):** sticks shorten as they fall. Keeps user structures whole. Risk: magic inside an otherwise physical scene.
+    - **Fold:** a lone stick folds at its marked points into a 2–3 stick creature, like a folding ruler. Not for sticks the user joined (3 long sticks would become 9).
+  - Working rule: an untouched lone stick folds; a stick the user joined shrinks or breaks.
+  - **Gait for user-built structures:** on landing, the two lowest points become feet and an invisible muscle between them contracts and extends (the gait of the first creature in the reference). Everything else rides along and sways. Speed and rhythm per creature are random. After a fall, feet are picked again.
+- **Visual reference (Hadar, Figma, 8 Dec):** a white stick with a thin olive edge, a light grey joint at one end and a red joint peeking from behind the other end, on the landing; and creatures she drew on the Bill Pay section: inverted V shapes of pastel sticks, saturated joint balls at ends and apex, small black dots as feet. Colour palette is a start, not locked.
 - **Dossier panels are teasers** (Hadar, 8 Dec): the creatures moving across them is fine; the reading happens in the article.
 - **Joints layout on any screen size** (Hadar, 8 Dec). The problem: the text pinned left and the joints pinned right left a wide empty gap in the middle on wide screens.
   - The scene is a list of structures, not one fixed picture. A structure (sticks with their joints, or a small cluster of circles) is placed whole or not at all; its own geometry never changes.
