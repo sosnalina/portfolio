@@ -826,7 +826,7 @@ Hadar in the browser: she expected the Pocket money flow phone to come with its 
 ### Done
 Two rows. The first is the Spending watch row exactly as before. The second: Pocket money flow phone, divider, the 5 screens open side by side with their notes. Any tap, swipe or key in one place moves the other. Counter: 14 + 8 = 22.
 
-## Stage 4, gate B — Pocket money motion (Hadar, 8 Dec)
+## Stage 4, gate B — Pocket money motion (Hadar, 8 Dec) — DONE a861ed7
 
 Motion in the Pocket money flow phone. Approved by Hadar on a playable comparison in chat (8 Dec) and **built into the library** (`PersoneticsUI.motion.slide`, `motion.attachSwipe`; the keyboard and pager follow inside them; Toggle by CSS). This gate copies the library and wires the flow phone to it.
 
@@ -862,7 +862,7 @@ In `update-2026-12-08c/`: `shasum -a 256 -c MANIFEST.sha256` → 9 OK, else STOP
 ### Done
 Hadar walks the Pocket money flow phone: a swipe follows her finger, past 50px the slide glides in (300ms), under it glides back; the pager pill follows the finger; Skip, Back, Next and slide 3 → step 1 move both screens together (400ms); step 1 lands without the keyboard, then the keyboard rises and pushes Next up; Next on step 1 drops the keyboard first, then step 2 slides in; every Toggle slides on/off (250ms). Out of scope: board phone motion (instant), Cancel motion, the push screen, Setup 3.
 
-## Stage 4, gate B, fix round 1 — keyboard and screen move, round 2 (Hadar, 8 Dec)
+## Stage 4, gate B, fix round 1 — keyboard and screen move, round 2 (Hadar, 8 Dec) — DONE a861ed7
 
 Hadar in the browser: the keyboard felt lazy, and it left a dead moment before and after the screen move. She picked new values on a second playable comparison in chat. All of it is inside the library; **this round is copy only, no wiring change.**
 
@@ -878,3 +878,29 @@ In `update-2026-12-08d/`: `shasum -a 256 -c MANIFEST.sha256` → 3 OK, else STOP
 
 ### Done
 Hadar walks the Pocket money flow phone: no dead moment around the keyboard; it moves quicker (220ms) and overlaps the screen move; screens move in 280ms with the old one fading out, on a swipe too. Everything else as gate B.
+
+## Library update — Dashboard top and the push screen, static (Hadar, 8 Dec)
+
+Four new components in the library, static. **Copy only: no artboard or flow-phone wiring this round.**
+
+### Sources
+| Element | Source |
+|---|---|
+| Library | Version `1796743330-2c27`, handoff `~/Developer/personetics-ui-handoff/update-2026-12-08e/` (15 files: 5 changed, 9 new text files, 1 image; `MANIFEST.sha256`, `library-manifest-2c27.txt`, 111 lines). Versions 5114, 677a, e36d between e03b and this one changed no file (checked against `library-manifest-e03b.txt`) |
+| New components | `DashboardTeaser`, `DashboardInsightsBox` (Dashboard); `PushNotification`, `LockScreen` (System). Their READMEs, `index.d.ts`, library README (component table; Screens and flows: rows "Dashboard" and "Push notification"; Open) |
+| Wallpaper | `assets/Wallpapers/lock-screen-wallpaper.jpg` (new asset group `Wallpapers` in `design-system.json`, blob `27e3f047853d8c8cbc7ed3009cfa2294`). The LockScreen preview refers to it as `/_blob/27e3f047853d8c8cbc7ed3009cfa2294`; the preview host resolves it like the debit card |
+| Fonts | PushNotification and LockScreen previews load Inter 400/500 themselves (Google Fonts link in the preview). Notification text is Inter (Hadar, 8 Dec: Apple's SF Pro may not be embedded) |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library, the library wins. STOP and report. Do not edit `ui-library/`.
+
+### 1. Library update (copy only)
+In `update-2026-12-08e/`: `shasum -a 256 -c MANIFEST.sha256` → 15 OK, else STOP. Copy the 15 files unchanged to the same paths under `case-studies/personetics/ui-library/` (new folders: `components/DashboardTeaser/`, `components/DashboardInsightsBox/`, `components/PushNotification/`, `components/LockScreen/`, `assets/Wallpapers/`). From `ui-library/`: the same manifest → 15 OK, then `library-manifest-2c27.txt` → 111 OK. Nothing else changes: Spending watch and Pocket money rows work exactly as before.
+
+### 2. Preview host
+`ui-library-preview.html` keeps a hard-coded list of component folders (a static page can't read a directory). Add the 4 new names to that list, in the list's own order; 47 → 51. Nothing else in the page changes.
+
+### Done
+Hadar opens the preview host: Dashboard teaser (date blue, illustration right, on grey), Dashboard insights box (status bar on the grey, Money Mind, teaser, pager, bottom corners 35), Push notification (frosted card, Inter, 3 lines), Lock screen (photo at 20%, clock in Inter, notification at the bottom), each as in the library. Out of scope: Dashboard and Push notification screens on the artboard, any motion, Setup 3.
