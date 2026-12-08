@@ -13,6 +13,7 @@ stylesheets:
 scripts:
   - /js/home/top-bar.js
   - /js/home/home-page.js
+  - /js/home/joints-layout.js
   - /js/bill-pay/ap-manager-orbit.js
 ---
 {% extends "shared/base.njk" %}
@@ -62,7 +63,10 @@ scripts:
   {# Landing — Figma Template / Landing (2591:30681) #}
   <section class="home-section home-section--landing" data-home-section="landing">
     <div class="home-landing__grid" aria-hidden="true"></div>
-    {# Placeholder joints picture (Figma "image 16", 2591:31427); the Matter.js scene replaces it later. #}
+    {# Joints: static layout simulation (js/home/joints-layout.js), traced from
+       Hadar's drawing (Figma 2591:31427). The Matter.js scene replaces it later.
+       The flat picture stays for the mobile stack only. #}
+    <svg class="home-landing__joints-layout" data-home-joints aria-hidden="true"></svg>
     <img class="home-landing__joints" src="/assets/home/joints-placeholder.png" alt="" />
     <div class="home-landing__text-block">
       <h1 class="home-landing__headline">Notes on problem framing, product decisions, and building things that scale</h1>

@@ -120,6 +120,20 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
   pointer-events: none;
 }
 
+/* Joints layout simulation (js/home/joints-layout.js draws into it). Covers
+   the section plus the 88px spill into the next one. Desktop only. */
+.home-landing__joints-layout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.home-landing__joints {
+  display: none;
+}
+
 /* Text block (Figma 2591:30810, locked). Anchored to the nav: its bottom
    sits 70px above the nav's top edge (Hadar, 8 Dec). */
 .home-landing__text-block {
@@ -171,7 +185,12 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
     overflow: hidden;
   }
 
+  .home-landing__joints-layout {
+    display: none;
+  }
+
   .home-landing__joints {
+    display: block;
     position: relative;
     top: auto;
     right: auto;
