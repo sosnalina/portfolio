@@ -22,4 +22,5 @@ The minimum balance to keep in Pocket money setup (step 1), with feedback on the
 - Figma: `Amount input` 483:3270 (State Fits / Above / Below).
 
 ## Behaviour
-- Open: whether the reader can type an amount, or the amount is fixed and the keyboard is a picture. Which amounts show Above / Below waits on the customer's data.
+- The reader types the amount (Hadar, 8 Dec): the rule is in the library README, Screens and flows, Pocket money. This component only shows the amount and the state it is given.
+- **Over the ceiling** (more than the customer ever has in the account) uses the `above` look with its own label; the page disables the button. Labels for above, below and over the ceiling are placeholders until the content guide has them (Hadar, 8 Dec: copy later).

@@ -13,6 +13,7 @@ A full-width button with a one-line label, in two styles. For pages that do not 
 | Padding | Sides `space-group-large` (24, Hadar 26 Nov); top and bottom 0; label centred both ways |
 | Label | `text-button-label`, centred, one line. Never cut or wrapped: copy over the content guide's max (29) doesn't fit and gets shortened (Hadar, 26 Nov) |
 
+- **Disabled (Hadar, 8 Dec):** the same button at 50% opacity, not clickable. `Button({disabled: true})`, or `button.disabled` to change it in place. Used when the step can't go on (Pocket money setup: an empty amount, or one over the ceiling).
 - Figma: `Button` 442:2754 (Style; Label text property).
 
 ## Behaviour (Hadar, 6 Dec)

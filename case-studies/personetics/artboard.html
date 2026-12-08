@@ -17,6 +17,9 @@
       .board--flow { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: var(--space-group-xlarge); align-items: start; }
       .board--flow #counter { grid-column: 1 / -1; }
       .board__flow, .board__divider { margin-top: var(--space-group-small); } /* level with the row's phones (row padding) */
+      /* Second row, Pocket money (Stage 4, gate A, fix round 2): same grid, space-group-xlarge under the first. */
+      .board__second { margin-top: var(--space-group-xlarge); }
+      .board__flow.board__second, .board__divider.board__second { margin-top: calc(var(--space-group-xlarge) + var(--space-group-small)); }
       .board__divider { width: 1px; height: var(--board-phone-height); background: var(--color-text-muted); opacity: .6; } /* the library's divider */
       .board__row { display: flex; align-items: flex-start; gap: var(--space-group-xlarge); overflow-x: auto; padding: var(--space-group-small); }
       .board__column { flex: none; width: var(--board-phone-width); }
@@ -43,12 +46,16 @@
       <div class="board__column board__flow" id="flow"></div>
       <div class="board__divider"></div>
       <div class="board__row" id="row"></div>
+      <div class="board__column board__flow board__second" id="pm-flow"></div>
+      <div class="board__divider board__second"></div>
+      <div class="board__row board__second" id="pm-row"></div>
     </div>
     <script type="module">
       import { state, load, connect } from "/case-studies/personetics/screens/state.js";
       import { spendingWatch } from "/case-studies/personetics/screens/spending-watch.js";
       import { categoryPage, editablePage, editableChart, categoryBlocks, categoryList, viewLabel, editLabel } from "/case-studies/personetics/screens/category-page.js";
       import { manageYourSpending, attachSliderDrag, budgetCard } from "/case-studies/personetics/screens/manage-your-spending.js";
+      import * as pocket from "/case-studies/personetics/screens/pocket-money.js";
 
       var screens = {
         1: function () { return spendingWatch(state); },
@@ -228,6 +235,36 @@
         toastTimer = setTimeout(function () { shown.forEach(function (t) { t.remove(); }); }, state.data.toast.ms);
       }
 
+      // ---- Pocket money row (Stage 4, gate A, fix round 2) ----
+      // The Spending watch row's mechanism: one board phone per screen, a flow phone, one state (pocket-money.js).
+      // No motion: the flow phone swaps its screen instantly. pmFlow.screen: the screen the flow phone shows.
+      var pmPhones = {};
+      var pmFlow = { phone: null, screen: "slide1" };
+
+      // except: the screen a change came from, which already shows it (a Toggle flips itself).
+      function pmRender(ids, except) {
+        ids.forEach(function (id) {
+          if (pmPhones[id].firstChild !== except) pmPhones[id].replaceChildren(pocket.screen(id));
+        });
+        if (pmFlow.phone && ids.indexOf(pmFlow.screen) !== -1 && pmFlow.phone.firstChild !== except) {
+          pmFlow.phone.replaceChildren(pocket.screen(pmFlow.screen));
+        }
+      }
+
+      // Typing: every step 1 shown, changed in place (not rebuilt).
+      function pmAmount() {
+        pocket.updateAmount(pmPhones.step1.firstChild);
+        if (pmFlow.screen === "step1") pocket.updateAmount(pmFlow.phone.firstChild);
+      }
+
+      function pmFocus(id) {
+        Object.keys(pmPhones).forEach(function (k) { pmPhones[k].classList.toggle("board__phone--focus", k === id); });
+        pmPhones[id].scrollIntoView({ block: "nearest", inline: "nearest" });
+        if (pmFlow.screen === id) return;
+        pmFlow.screen = id;
+        pmFlow.phone.replaceChildren(pocket.screen(id));
+      }
+
       load().then(function () {
         var board = state.data.board;
         var count = 0;
@@ -258,6 +295,36 @@
         var flowName = document.createElement("h2");
         flowName.textContent = "Spending watch flow";
         flowCol.append(flow.phone, flowName);
+        // Pocket money row (Stage 4, gate A, fix round 2): built like the row above, one column per screen.
+        var pmRow = document.getElementById("pm-row");
+        state.data.pocketMoney.notes.forEach(function (p, i) {
+          var col = document.createElement("div");
+          col.className = "board__column";
+          var name = document.createElement("h2");
+          name.textContent = p.name;
+          var ul = document.createElement("ul");
+          p.notes.forEach(function (n) {
+            var li = document.createElement("li");
+            li.textContent = n;
+            ul.appendChild(li);
+            count++;
+          });
+          var phone = document.createElement("div");
+          phone.className = "board__phone";
+          pmPhones[pocket.ORDER[i]] = phone;
+          col.append(phone, name, ul);
+          pmRow.appendChild(col);
+        });
+        // Pocket money flow phone: same box, a name below, no notes, not counted (as Spending watch flow).
+        var pmFlowCol = document.getElementById("pm-flow");
+        pmFlow.phone = document.createElement("div");
+        pmFlow.phone.className = "board__phone board__phone--flow";
+        var pmFlowName = document.createElement("h2");
+        pmFlowName.textContent = "Pocket money flow";
+        pmFlowCol.append(pmFlow.phone, pmFlowName);
+        pocket.load(state.data);
+        pocket.connect({ render: pmRender, focus: pmFocus, amount: pmAmount });
+        pmRender(pocket.ORDER);
         document.getElementById("counter").textContent = board.counter.replace("{count}", count);
         connect({ render: render, focus: focus, toast: toast });
         render([1, 2, 3, 4]);

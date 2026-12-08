@@ -18,4 +18,5 @@ One screen of Pocket money setup, built on Page (428 × 926, `radius-screen`): h
 - Figma: `Setup step` 483:3397 (Keyboard, Headline, Body; Step content = instance swap: Amount input / Setting list; Hadar may make it a Slot).
 
 ## Behaviour
-- Open: what follows Next on the last step; where Cancel leads.
+- `onKey` gets the keyboard's taps; `buttonDisabled` turns the button to Disabled (Button README). The screen keeps its parts on `screen._pui` (`slot`, `button`, `keyboard`) so the page can change the amount and the button in place without rebuilding the screen.
+- Where Next, Back and Cancel lead, and the typing rule: library README, Screens and flows, Pocket money.

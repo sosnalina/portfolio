@@ -17,4 +17,4 @@ One screen of the Pocket money intro (3 slides), built on Page (428 × 926, `rad
 - Figma: `Intro slide` 483:3349 (Headline, Body). Figma's Pager has no active option; code takes `active`.
 
 ## Behaviour
-- Open: how slides advance (swipe, tap or both); where Skip and Cancel lead.
+- How the slides advance, and where Skip, Back and Cancel lead: library README, Screens and flows, Pocket money.

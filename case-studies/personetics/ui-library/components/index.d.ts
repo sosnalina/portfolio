@@ -246,6 +246,8 @@ export interface ButtonProps {
   /** "filled" (default: accent, white label) or "outline" (white, accent border and label: a second action). */
   style?: "filled" | "outline";
   onClick?: (e: MouseEvent) => void;
+  /** 50% opacity, not clickable (8 Dec). Change it later with button.disabled. */
+  disabled?: boolean;
 }
 export declare function Button(props?: ButtonProps): HTMLElement;
 /** A Button on a white fade, 428 × 122, for pages that scroll; the page pins it to the bottom. Figma: Button / Floating 442:2758 (Style as Button). */
@@ -481,7 +483,10 @@ export declare function SettingRow(props: SettingRowProps): HTMLElement;
 export declare function SettingList(props: { rows: SettingRowProps[] }): HTMLElement;
 
 /** iOS numeric keyboard, device artwork (static, aria-hidden), 428 × 290. */
-export declare function Keyboard(): HTMLElement;
+export declare function Keyboard(props?: {
+  /** Tapped key: "0"–"9" or "del". Without it the keyboard is a static picture (aria-hidden). */
+  onKey?: (key: string) => void;
+}): HTMLElement;
 
 /** Pocket money intro screen, 428 × 926. Figma: Intro slide 483:3349. */
 export interface IntroSlideProps {
@@ -513,12 +518,17 @@ export interface SetupStepProps {
   keyboard?: boolean;
   /** Default "Next". */
   buttonLabel?: string;
+  /** Button disabled (50%), e.g. an empty or impossible amount. Default false. */
+  buttonDisabled?: boolean;
+  /** Keyboard key taps ("0"–"9", "del"). The page applies them to the amount. */
+  onKey?: (key: string) => void;
   /** Page header title. Default "Pocket money". */
   title?: string;
   onNext?: () => void;
   onBack?: () => void;
   onCancel?: () => void;
 }
+/** Returns the screen; screen._pui = {slot, button, keyboard} for changes in place. */
 export declare function SetupStep(props: SetupStepProps): HTMLElement;
 
 /** Motion (7 Dec): the approved reference "Spending watch transitions" 1796553862-7a01, proposal B, ported. Every helper returns a promise that resolves when its motion ends. */

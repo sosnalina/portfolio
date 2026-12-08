@@ -111,5 +111,53 @@
         ]
       }
     ]
+  },
+  "pocketMoney": {
+    "title": "Pocket money",
+    "slides": [
+      { "headline": "A little put aside, yours for when you need it", "body": "Small amounts you won't miss build you a quiet cushion for a tight week or a surprise expense" },
+      { "headline": "Moves only what's genuinely free to spare", "body": "Reads what came in, went out, and what's ahead first. Always leaves a margin and never overdraws your account" },
+      { "headline": "Cent by cent, it adds up. Always on your terms", "body": "You can pause, stop or withdraw whenever you want. It runs on its own and lets you know when it skips a month" }
+    ],
+    "step1": {
+      "headline": "Your balance stays safe. You draw the line",
+      "body": "Upcoming expenses always come first, and your account never dips below this",
+      "labels": { "fits": "Fits your normal", "above": "Above your normal", "below": "Below your normal", "over": "More than you have" }
+    },
+    "amount": { "recommended": 25, "fitsFrom": 20, "fitsTo": 40, "ceiling": 800, "maxDigits": 7 },
+    "step2": {
+      "headline": "Ways to build your cushion",
+      "body": "Every bit counts, however you choose to grow it, we'll keep an eye on the rest",
+      "rows": [
+        { "title": "Autopilot", "meta": "Learns your pattern and tucks away what you won't feel", "on": true },
+        { "title": "Loose cents", "meta": "Card payments round up to the next dollar. The extra goes in", "on": true },
+        { "title": "Spending watch bonus", "meta": "Under your watched amount? The difference is saved for you", "on": true }
+      ]
+    },
+    "notes": [
+      {
+        "name": "Slide 1",
+        "notes": [
+          "Intro image: empty placeholder",
+          "Cancel returns to slide 1 (placeholder until the insight that opens the flow is built)"
+        ]
+      },
+      { "name": "Slide 2", "notes": ["Intro image: empty placeholder"] },
+      { "name": "Slide 3", "notes": ["Intro image: empty placeholder"] },
+      {
+        "name": "Setup step 1",
+        "notes": [
+          "Amounts: recommended $25, fits $20–$40, ceiling $800 (placeholders until Dana's data)",
+          "Labels for above, below and over the ceiling: placeholder copy"
+        ]
+      },
+      {
+        "name": "Setup step 2",
+        "notes": [
+          "Setting row icons: placeholder (Groceries)",
+          "Next does nothing: Setup 3 (confirm) not designed"
+        ]
+      }
+    ]
   }
 }

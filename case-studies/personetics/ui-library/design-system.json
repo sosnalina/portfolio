@@ -100,9 +100,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-12-07T12:50:00Z",
+    "at": "2026-12-08T06:15:00Z",
     "by": "Hadar",
     "via": "Claude chat",
-    "note": "Fix: every Page keeps its own layers (isolation), so a page underneath can't paint its header or Nav over the page on top. Before: edit mode wins over floating page (bf18)."
+    "note": "Fix: Intro slide and Setup step had the Page header inside the body as well as the body's room for it (since 7 Dec), so they sat 51px low and the slide's Skip and Pager fell off the screen. They now share Page's structure."
   }
 }
