@@ -6,6 +6,7 @@
     <title>Spending watch artboard</title>
     <!-- The library only, loaded the same way as ui-library-preview.html. Nothing from the article. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" />
     <link rel="stylesheet" href="/case-studies/personetics/ui-library/tokens.css" />
     <link rel="stylesheet" href="/case-studies/personetics/ui-library/components/bundle.css" />
     <script src="/case-studies/personetics/ui-library/components/bundle.js"></script>
@@ -16,6 +17,8 @@
       /* Flow phone left of the row, then a line, then the row (Stage 3, gate A). The row scrolls on its own. */
       .board--flow { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: var(--space-group-xlarge); align-items: start; }
       .board--flow #counter { grid-column: 1 / -1; }
+      /* Third row (Hadar, 8 Dec): screens outside the two flows (main Dashboard, Push notification), full width, no flow phone. */
+      .board--flow .board__static { grid-column: 1 / -1; }
       .board__flow, .board__divider { margin-top: var(--space-group-small); } /* level with the row's phones (row padding) */
       /* Second row, Pocket money (Stage 4, gate A, fix round 2): same grid, space-group-xlarge under the first. */
       .board__second { margin-top: var(--space-group-xlarge); }
@@ -23,7 +26,7 @@
       .board__divider { width: 1px; height: var(--board-phone-height); background: var(--color-text-muted); opacity: .6; } /* the library's divider */
       .board__row { display: flex; align-items: flex-start; gap: var(--space-group-xlarge); overflow-x: auto; padding: var(--space-group-small); }
       .board__column { flex: none; width: var(--board-phone-width); }
-      .board__column h2 { margin-top: var(--space-group-large); }
+      .board__column > h2 { margin-top: var(--space-group-large); } /* case names only: a wider selector pushed the Dashboard insights box title down 24 */
       .board__phone { position: relative; width: var(--board-phone-width); height: var(--board-phone-height); border-radius: var(--radius-screen); }
       .board__phone--focus { outline: 2px solid var(--color-text-primary-black); }
       /* The flow phone clips its pages: it is the container for motion.push / pop (gate B2). */
@@ -37,6 +40,11 @@
         background: var(--color-text-primary-black); color: var(--color-surface-item);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
+      /* Main Dashboard case: the shell is a Page box (library class); the title and the clipped tracker row sit under the insights box. */
+      .dashboard__trackers { display: flex; flex-direction: column; gap: var(--space-group-large); padding: var(--space-group-large) 0 0 var(--space-group-large); }
+      .board__column .dashboard__title { margin: 0; color: var(--color-text-primary-black); }
+      .dashboard__row { display: flex; gap: var(--space-group-small); } /* wider than the screen; the Page box clips it */
+      .dashboard__row > * { flex: none; }
       :root { --board-phone-width: 428px; --board-phone-height: 926px; } /* the library's Page */
     </style>
   </head>
@@ -49,12 +57,14 @@
       <div class="board__column board__flow board__second" id="pm-flow"></div>
       <div class="board__divider board__second"></div>
       <div class="board__row board__second" id="pm-row"></div>
+      <div class="board__row board__second board__static" id="static-row"></div>
     </div>
     <script type="module">
       import { state, load, connect } from "/case-studies/personetics/screens/state.js";
       import { spendingWatch } from "/case-studies/personetics/screens/spending-watch.js";
       import { categoryPage, editablePage, editableChart, categoryBlocks, categoryList, viewLabel, editLabel } from "/case-studies/personetics/screens/category-page.js";
       import { manageYourSpending, attachSliderDrag, budgetCard } from "/case-studies/personetics/screens/manage-your-spending.js";
+      import { dashboard } from "/case-studies/personetics/screens/dashboard.js";
       import * as pocket from "/case-studies/personetics/screens/pocket-money.js";
 
       var screens = {
@@ -319,6 +329,27 @@
         pmApply();
       }
 
+      // A static case (Main Dashboard, Push notification): a column with the phone, its name and its notes below.
+      // Returns the number of notes, for the counter.
+      function staticCase(row, c, screen) {
+        var col = document.createElement("div");
+        col.className = "board__column";
+        var name = document.createElement("h2");
+        name.textContent = c.name;
+        var ul = document.createElement("ul");
+        c.notes.forEach(function (n) {
+          var li = document.createElement("li");
+          li.textContent = n;
+          ul.appendChild(li);
+        });
+        var phone = document.createElement("div");
+        phone.className = "board__phone";
+        phone.appendChild(screen);
+        col.append(phone, name, ul);
+        row.appendChild(col);
+        return c.notes.length;
+      }
+
       load().then(function () {
         var board = state.data.board;
         var count = 0;
@@ -376,6 +407,14 @@
         var pmFlowName = document.createElement("h2");
         pmFlowName.textContent = "Pocket money flow";
         pmFlowCol.append(pmFlow.phone, pmFlowName);
+        // Third row: main Dashboard, then Push notification (static; no flow touches them).
+        var staticRow = document.getElementById("static-row");
+        count += staticCase(staticRow, state.data.dashboard, dashboard(state));
+        var push = state.data.pocketMoney.push;
+        count += staticCase(staticRow, push, UI.LockScreen({
+          wallpaperSrc: "/case-studies/personetics/ui-library/assets/Wallpapers/lock-screen-wallpaper.jpg",
+          notification: { time: push.time, body: push.body },
+        }));
         pocket.load(state.data);
         pocket.connect({ render: pmRender, focus: pmFocus, amount: pmAmount });
         pmRender(pocket.ORDER);

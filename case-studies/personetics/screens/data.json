@@ -1,5 +1,35 @@
 {
   "currency": "$",
+  "dashboard": {
+    "trackersTitle": "Trackers",
+    "teasers": [
+      { "date": "17 May 2024", "header": "Weekly spend update", "body": "Your balance may not cover upcoming commitments . Let\u2019s get you through it." },
+      { "date": "17 May 2024", "header": "Second teaser", "body": "Placeholder: the gallery shows one teaser at a time." }
+    ],
+    "cards": [
+      { "name": "Look ahead", "headline": "Mid-month may be tight. Hold big buys till after the 26th", "visual": "lookAhead" },
+      { "name": "Balance monitor", "headline": "Up to $150 is free after expenses for the next 3 weeks", "visual": "balanceMonitor" },
+      { "name": "Spending watch", "headline": "Placeholder headline for the Spending watch card, up to three lines" },
+      { "name": "Pocket money", "headline": "Placeholder headline for the Pocket money card, up to three lines" },
+      { "name": "Goals", "headline": "Placeholder headline for the Goals card, up to three lines" }
+    ],
+    "lookAheadWeeks": [
+      [{ "date": 8, "state": "muted" }, { "date": 9, "state": "muted" }, { "date": 10, "state": "muted" }, { "date": 11, "state": "today" }, { "date": 12, "event": "income" }, { "date": 13 }, { "date": 14, "event": "expense" }],
+      [{ "date": 15 }, { "date": 16 }, { "date": 17, "event": "expense", "range": "start" }, { "date": 18, "range": "middle" }, { "date": 19, "range": "middle" }, { "date": 20, "range": "middle" }, { "date": 21, "range": "end" }],
+      [{ "date": 22, "range": "start" }, { "date": 23, "range": "middle" }, { "date": 24, "range": "middle" }, { "date": 25, "event": "income", "range": "end" }, { "date": 26 }, { "date": 27, "event": "expense" }, { "date": 28 }],
+      [{ "date": 29 }, { "date": 30 }, { "date": 1, "state": "muted" }, { "date": 2, "state": "muted" }, { "date": 3, "state": "muted" }, { "date": 4, "state": "muted" }, { "date": 5, "state": "muted" }]
+    ],
+    "balance": { "balance": "$1,245.76", "committed": "$1,095.09" },
+    "name": "Main Dashboard",
+    "notes": [
+      "Teaser copy: both teasers are the library preview's text; the second has no visual",
+      "Look ahead card: headline and calendar days (library preview values)",
+      "Balance monitor card: headline and both amounts (library preview values)",
+      "Spending watch card: built here, not in the library; name kept, headline placeholder, no visual",
+      "Pocket money and Goals cards: name and headline placeholder, no visual (the grey block shows)",
+      "Tracker icons: the library's default glyph on all five cards"
+    ]
+  },
   "dashboardOrder": ["Groceries", "Dining", "Transportation"],
   "months": ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
   "categories": {
@@ -113,6 +143,15 @@
     ]
   },
   "pocketMoney": {
+  "push": {
+    "name": "Push notification",
+    "time": "34m ago",
+    "body": "Grocery spending went up lately. We can keep an eye on it, so you stay in control without the extra work.",
+    "notes": [
+      "Time and body copy: the library preview's text",
+      "Wallpaper: the library's lock screen photo"
+    ]
+  },
     "title": "Pocket money",
     "slides": [
       { "headline": "A little put aside, yours for when you need it", "body": "Small amounts you won't miss build you a quiet cushion for a tight week or a surprise expense" },
