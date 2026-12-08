@@ -906,8 +906,10 @@ In `update-2026-12-08e/`: `shasum -a 256 -c MANIFEST.sha256` → 15 OK, else STO
 Hadar opens the preview host: Dashboard teaser (date blue, illustration right, on grey), Dashboard insights box (status bar on the grey, Money Mind, teaser, pager, bottom corners 35), Push notification (frosted card, Inter, 3 lines), Lock screen (photo at 20%, clock in Inter, notification at the bottom), each as in the library. Out of scope: Dashboard and Push notification screens on the artboard, any motion, Setup 3.
 
 ---
-### Artboard — main Dashboard and Push notification cases (static)
+### Artboard — main Dashboard and Push notification cases (static) — DONE 0bafc56
 Hadar, 8 Dec. Static cases only: no flow, no taps that lead anywhere, no motion. Flow phones unchanged.
+
+**Changed after the build (Hadar, 8 Dec):** both cases sit in their own third row (full width, no flow phone), not at the start of the Spending watch and Pocket money rows. Fix on the way: the artboard's case-name rule also hit the insights box title (+24); scoped to direct children.
 
 **Done means (agreed with Hadar, 8 Dec)**
 - She looks at: two new cases on the artboard, each with its note below. **Main Dashboard** = the first case of the Spending watch row, before the Spending watch case. **Push notification** = the first case of the Pocket money row, before slide 1.
