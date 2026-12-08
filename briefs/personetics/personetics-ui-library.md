@@ -787,3 +787,41 @@ In `update-2026-12-08b/`: `shasum -a 256 -c MANIFEST.sha256` → 2 OK, else STOP
 
 ### Done
 Every intro slide shows the Pager and Skip inside the phone, 24 above its bottom edge. On step 1 and step 2 the headline sits higher than before (163 from the top). Spending watch flow and board unchanged.
+
+## Stage 4, gate A, fix round 2 — Pocket money gets its own board row (Hadar, 8 Dec)
+
+Hadar in the browser: she expected the Pocket money flow phone to come with its screens laid open, like Spending watch, in a new row under it. Claude's spec put only a flow phone beside the Spending watch one. Fix: a second board row, same structure as the first. Still no motion.
+
+### Sources
+| Element | Source |
+|---|---|
+| Row structure, phone box, divider, focus outline, notes, counter | The existing Spending watch row in `artboard.html` (Stage 2; Stage 3 gate A). Duplicate its mechanism; do not invent a new one |
+| Screens, state, behaviour | `screens/pocket-money.js` as built in gate A, unchanged in behaviour |
+| Notes per phone | Below |
+
+### Unresolved — do not build
+- (none)
+
+**Conflict clause.** If anything here conflicts with the library or the existing files, they win. STOP and report. Do not edit `ui-library/`; no motion.
+
+### 1. Layout
+- The Pocket money flow phone moves out of the first row. The Spending watch row is back exactly as it was before gate A (flow phone, divider, its row of 4).
+- **A second row under it**, same grid: the Pocket money flow phone on the left (name "Pocket money flow", no notes, not counted, like "Spending watch flow"), the divider, then a row of 5 phones: Slide 1, Slide 2, Slide 3, Setup step 1, Setup step 2. Each with its name and note list below, like the first row. The row scrolls sideways on its own. Gap between the two rows: `space-group-xlarge`.
+- One counter at the top for both rows.
+
+### 2. One state, both places (same as Spending watch)
+- The flow phone and the 5 board phones share the Pocket money state (screen, amount, toggles). A tap, swipe or key in either moves both: the flow phone switches to the target screen; the row scrolls to the target phone and gives it the focus outline (the outline mechanism the first row uses, applied within the second row).
+- Each board phone always shows its own screen. A slide phone shows its slide with the Pager on that slide.
+- Swipe on a board slide phone: same rule as in the flow phone, the target is the next or previous slide phone (or Setup step 1).
+- Typing on the board's Setup step 1 updates the flow phone's step 1 too, and the reverse, in place.
+- Cancel (any phone): reset the state, the flow phone goes to slide 1, focus goes to the Slide 1 phone.
+
+### 3. Notes (`pocketMoney.notes` becomes one list per board phone; the flat list is removed)
+- Slide 1: "Intro image: empty placeholder"; "Cancel returns to slide 1 (placeholder until the insight that opens the flow is built)"
+- Slide 2: "Intro image: empty placeholder"
+- Slide 3: "Intro image: empty placeholder"
+- Setup step 1: "Amounts: recommended $25, fits $20–$40, ceiling $800 (placeholders until Dana's data)"; "Labels for above, below and over the ceiling: placeholder copy"
+- Setup step 2: "Setting row icons: placeholder (Groceries)"; "Next does nothing: Setup 3 (confirm) not designed"
+
+### Done
+Two rows. The first is the Spending watch row exactly as before. The second: Pocket money flow phone, divider, the 5 screens open side by side with their notes. Any tap, swipe or key in one place moves the other. Counter: 14 + 8 = 22.
