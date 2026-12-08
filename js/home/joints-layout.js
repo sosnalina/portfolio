@@ -7,14 +7,13 @@
   // - The scene is a list of structures, not one fixed picture. A structure
   //   (sticks + joints, or a small cluster of circles) is placed whole or
   //   not at all; its own geometry never changes.
-  // - Area: from 620px (Figma "Joints area" left edge, relative to a 1440
-  //   frame — i.e. a fixed gap after the text block) to 88px past the right
-  //   screen edge; 100px from the top and bottom.
+  // - Area: from 100px after the landing text block to 88px past the right
+  //   screen edge; vertical band as below.
   // - Size comes from height: the drawing fits between the top bar's bottom
   //   edge and 100px above the screen bottom, scale capped at 1.25 with no
   //   floor (Hadar, 8 Dec QA: it must not rise to the top bar).
-  // - Width (Hadar, 8 Dec QA): kept at the width of the first QA fix (see
-  //   layout()), still anchored right and cut by the screen edge.
+  // - Width (Hadar, 8 Dec, second QA): more drawing towards the headline,
+  //   right edge unchanged (see layout()).
   // - Hadar's drawing (Figma 2591:31427, 784 × 701) is the anchor block,
   //   pinned to the right so its right edge is cut by the screen exactly as
   //   on the artboard. On narrow screens, structures whose left edge falls
@@ -29,11 +28,10 @@
 
   var WORLD_W = 784;
   var WORLD_H = 701;
-  var AREA_LEFT = 620;
   var OVERHANG = 88;
   var EDGE = 100;
   var SCALE_MAX = 1.25;
-  var WIDTH_FACTOR = 0.8;
+  var TEXT_GAP = 100;
   var COLUMN_GAP = 40;
 
   var C = {
@@ -180,28 +178,10 @@
     return { placed: placed, tx: tx };
   }
 
-  function extent(placed) {
-    return {
-      left: Math.min.apply(null, placed.map(function (q) { return q.x0; })),
-      right: Math.max.apply(null, placed.map(function (q) { return q.x1; }))
-    };
-  }
-
   function layout(svg) {
     var W = window.innerWidth;
     var H = window.innerHeight;
     var right = W + OVERHANG;
-
-    // Width (Hadar, 8 Dec QA): the drawing keeps the width it had after the
-    // first QA fix — the 100px/100px band scale, with every structure that
-    // reached past WIDTH_FACTOR of the drawn width dropped. Measured here
-    // as a dry run, in screen px.
-    var s0 = Math.min(SCALE_MAX, (H - 2 * EDGE) / WORLD_H);
-    var dry = plan(W, s0, AREA_LEFT, right).placed;
-    var full = extent(dry);
-    var limit = full.left + WIDTH_FACTOR * (full.right - full.left);
-    var kept = dry.filter(function (q) { return q.x1 <= limit; });
-    var width = (extent(kept).right - full.left) * s0;
 
     // Height (Hadar, 8 Dec QA): the drawing starts below the top bar's
     // bottom edge, never at its height, and ends 100px above the bottom.
@@ -210,9 +190,12 @@
     var bandH = H - bandTop - EDGE;
     var s = Math.min(SCALE_MAX, bandH / WORLD_H);
 
-    // Final layout: anchored right and cut by the screen edge as before
-    // (88px spill), filling leftwards only as far as that width allows.
-    var result = plan(W, s, right - width, right, true);
+    // Width (Hadar, 8 Dec, second QA): the right edge stays where it is,
+    // cut by the screen edge (88px spill); the drawing fills leftwards up to
+    // TEXT_GAP after the landing text block.
+    var text = document.querySelector(".home-landing__text-block");
+    var areaLeft = (text ? text.getBoundingClientRect().right : 0) + TEXT_GAP;
+    var result = plan(W, s, areaLeft, right, true);
 
     svg.setAttribute("width", W + OVERHANG);
     svg.setAttribute("height", H);
