@@ -10,16 +10,11 @@
   // - Area: from 620px (Figma "Joints area" left edge, relative to a 1440
   //   frame — i.e. a fixed gap after the text block) to 88px past the right
   //   screen edge; 100px from the top and bottom.
-  // - Size comes from height: scale = (viewport height − 200) / 701, capped
-  //   at 1.25 and with no floor, so the drawing always stays inside the band
-  //   100px from the top and bottom (Hadar, 8 Dec QA: it must not rise over
-  //   the top bar). Width decides how many structures fit.
-  // - Width (Hadar, 8 Dec QA, by eye): about a fifth narrower, trimmed from
-  //   the right. The full layout is placed, then every structure reaching
-  //   past WIDTH_FACTOR of its width is dropped whole; the left edge (and so
-  //   the gap from the text) doesn't move. The landing section is shortened
-  //   by the trimmed amount (--home-landing-width), so the gap from the
-  //   drawing's right end to the Bill Pay unit stays what it was.
+  // - Size comes from height: the drawing fits between the top bar's bottom
+  //   edge and 100px above the screen bottom, scale capped at 1.25 with no
+  //   floor (Hadar, 8 Dec QA: it must not rise to the top bar).
+  // - Width (Hadar, 8 Dec QA): kept at the width of the first QA fix (see
+  //   layout()), still anchored right and cut by the screen edge.
   // - Hadar's drawing (Figma 2591:31427, 784 × 701) is the anchor block,
   //   pinned to the right so its right edge is cut by the screen exactly as
   //   on the artboard. On narrow screens, structures whose left edge falls
@@ -139,31 +134,13 @@
     });
   }
 
-  function layout(svg) {
-    var W = window.innerWidth;
-    var H = window.innerHeight;
-    var s = Math.min(SCALE_MAX, (H - 2 * EDGE) / WORLD_H);
-    var areaLeft = AREA_LEFT;
-    var areaRight = W + OVERHANG;
-
-    svg.setAttribute("width", W + OVERHANG);
-    svg.setAttribute("height", H);
-    svg.setAttribute("viewBox", "0 0 " + (W + OVERHANG) + " " + H);
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-    // World → screen: anchor block's right edge on areaRight; vertically
-    // centred in the band between the edges.
-    var g = el("g", {});
+  // Place structures for a given scale and area. Returns placements with
+  // their world-space left/right edges, plus the world → screen offset.
+  // nearest: add a column when that brings the drawn width closer to the
+  // area's width, even if it overshoots the left edge a little.
+  function plan(W, s, areaLeft, areaRight, nearest) {
     var tx = areaRight - WORLD_W * s;
-    var ty = EDGE + ((H - 2 * EDGE) - WORLD_H * s) / 2;
-    g.setAttribute("transform", "translate(" + tx + " " + ty + ") scale(" + s + ")");
-    svg.appendChild(g);
-
-    // World x of the area's left edge.
     var worldLeft = (areaLeft - tx) / s;
-
-    // Placements first, drawing last, so the width trim can drop whole
-    // structures. Each placement keeps its world-space left/right edges.
     var placed = [];
     function place(st, ox, oy, mirror) {
       placed.push({ st: st, ox: ox, oy: oy, mirror: mirror, x0: ox + st.box.x0, x1: ox + st.box.x1 });
@@ -181,7 +158,8 @@
     for (var c = 0; c < EXTENSION_COLUMNS.length; c++) {
       var ids = EXTENSION_COLUMNS[c];
       var colW = Math.max.apply(null, ids.map(function (id) { return byId[id].box.w; }));
-      if (cursor - colW < worldLeft) break;
+      var over = worldLeft - (cursor - colW);
+      if (over > (nearest ? colW / 2 : 0)) break;
       var totalH = ids.reduce(function (sum, id) { return sum + byId[id].box.h; }, 0);
       var gap = (WORLD_H - totalH) / (ids.length + 1);
       var y = gap;
@@ -193,23 +171,52 @@
       });
       cursor -= colW + COLUMN_GAP;
     }
+    return { placed: placed, tx: tx };
+  }
 
-    // 3. Width trim (Hadar, 8 Dec QA): keep the left edge, drop every
-    //    structure that reaches past WIDTH_FACTOR of the full width.
-    var fullLeft = Math.min.apply(null, placed.map(function (q) { return q.x0; }));
-    var fullRight = Math.max.apply(null, placed.map(function (q) { return q.x1; }));
-    var limit = fullLeft + WIDTH_FACTOR * (fullRight - fullLeft);
-    var kept = placed.filter(function (q) { return q.x1 <= limit; });
-    kept.forEach(function (q) { draw(g, q.st, q.ox, q.oy, q.mirror); });
+  function extent(placed) {
+    return {
+      left: Math.min.apply(null, placed.map(function (q) { return q.x0; })),
+      right: Math.max.apply(null, placed.map(function (q) { return q.x1; }))
+    };
+  }
 
-    // 4. Shorten the landing by what was trimmed, so the gap from the
-    //    drawing's right end to the Bill Pay unit stays the same, and tell
-    //    the scroll script that section positions changed.
-    var keptRight = Math.max.apply(null, kept.map(function (q) { return q.x1; }));
-    var trim = (fullRight - keptRight) * s;
-    var landing = svg.closest("[data-home-section]");
-    if (landing) landing.style.setProperty("--home-landing-width", (W - trim) + "px");
-    document.dispatchEvent(new CustomEvent("home:layout"));
+  function layout(svg) {
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    var right = W + OVERHANG;
+
+    // Width (Hadar, 8 Dec QA): the drawing keeps the width it had after the
+    // first QA fix — the 100px/100px band scale, with every structure that
+    // reached past WIDTH_FACTOR of the drawn width dropped. Measured here
+    // as a dry run, in screen px.
+    var s0 = Math.min(SCALE_MAX, (H - 2 * EDGE) / WORLD_H);
+    var dry = plan(W, s0, AREA_LEFT, right).placed;
+    var full = extent(dry);
+    var limit = full.left + WIDTH_FACTOR * (full.right - full.left);
+    var kept = dry.filter(function (q) { return q.x1 <= limit; });
+    var width = (extent(kept).right - full.left) * s0;
+
+    // Height (Hadar, 8 Dec QA): the drawing starts below the top bar's
+    // bottom edge, never at its height, and ends 100px above the bottom.
+    var topBar = document.querySelector(".top-bar");
+    var bandTop = Math.max(EDGE, topBar ? topBar.getBoundingClientRect().bottom : EDGE);
+    var bandH = H - bandTop - EDGE;
+    var s = Math.min(SCALE_MAX, bandH / WORLD_H);
+
+    // Final layout: anchored right and cut by the screen edge as before
+    // (88px spill), filling leftwards only as far as that width allows.
+    var result = plan(W, s, right - width, right, true);
+
+    svg.setAttribute("width", W + OVERHANG);
+    svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", "0 0 " + (W + OVERHANG) + " " + H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var g = el("g", {});
+    var ty = bandTop + (bandH - WORLD_H * s) / 2;
+    g.setAttribute("transform", "translate(" + result.tx + " " + ty + ") scale(" + s + ")");
+    svg.appendChild(g);
+    result.placed.forEach(function (q) { draw(g, q.st, q.ox, q.oy, q.mirror); });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -218,5 +225,9 @@
     layout(svg);
     var t;
     window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () { layout(svg); }, 100); });
+    // The weather row shows only once Open-Meteo answers; the top bar then
+    // grows, so the band below it changes.
+    var weather = document.querySelector("[data-top-bar='weather']");
+    if (weather) new MutationObserver(function () { layout(svg); }).observe(weather, { attributes: true, attributeFilter: ["hidden"] });
   });
 })();
