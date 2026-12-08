@@ -861,3 +861,20 @@ In `update-2026-12-08c/`: `shasum -a 256 -c MANIFEST.sha256` → 9 OK, else STOP
 
 ### Done
 Hadar walks the Pocket money flow phone: a swipe follows her finger, past 50px the slide glides in (300ms), under it glides back; the pager pill follows the finger; Skip, Back, Next and slide 3 → step 1 move both screens together (400ms); step 1 lands without the keyboard, then the keyboard rises and pushes Next up; Next on step 1 drops the keyboard first, then step 2 slides in; every Toggle slides on/off (250ms). Out of scope: board phone motion (instant), Cancel motion, the push screen, Setup 3.
+
+## Stage 4, gate B, fix round 1 — keyboard and screen move, round 2 (Hadar, 8 Dec)
+
+Hadar in the browser: the keyboard felt lazy, and it left a dead moment before and after the screen move. She picked new values on a second playable comparison in chat. All of it is inside the library; **this round is copy only, no wiring change.**
+
+| Element | Source |
+|---|---|
+| Library | Version `1796732281-e03b`, handoff `~/Developer/personetics-ui-handoff/update-2026-12-08d/` (3 files: `components/bundle.js`, `README.md`, `design-system.json`; `MANIFEST.sha256`, `library-manifest-e03b.txt`) |
+| Values | Library README, Screens and flows, "Pocket money: motion": screens 280ms, the old screen fades as it leaves (also on a swipe); keyboard 220ms `cubic-bezier(0.2, 0, 0, 1)`, overlapping the screen move by 30% both ways |
+
+**Conflict clause.** If anything here conflicts with the library, the library wins. STOP and report. Do not edit `ui-library/`; do not write your own motion.
+
+### 1. Library update (copy only)
+In `update-2026-12-08d/`: `shasum -a 256 -c MANIFEST.sha256` → 3 OK, else STOP. Copy the 3 files unchanged under `ui-library/`. From `ui-library/`: the same manifest → 3 OK, then `library-manifest-e03b.txt` → 102 OK. Nothing else changes.
+
+### Done
+Hadar walks the Pocket money flow phone: no dead moment around the keyboard; it moves quicker (220ms) and overlaps the screen move; screens move in 280ms with the old one fading out, on a swipe too. Everything else as gate B.
