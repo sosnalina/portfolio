@@ -131,6 +131,7 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
 - **Arc:** the scroll tells the headline. The landing drawing breaks apart when the scroll starts and its pieces fall to the floor (problem framing); the pieces become creatures that walk along with the scroll (building); by Previously they join into a bigger structure (that scale). The ending is not built yet.
 - **Creatures:** 2–3 sticks each, read as a creature the way a cloud reads as an elephant. Not complex machines or vehicles (Fantastic Contraption: behaviour reference only). Motion half machine, half animal: walks, stops, twitches a joint, not repetitive.
 - **Scroll:** they walk with the scroll. A creature left behind runs in, stops for a moment, then goes back to its normal pace; latecomers arrive one after another.
+- **The fall must be seen (Hadar, 8 Dec):** the drawing has to give enough sticks for the creatures and enough scroll length for the visitor to watch the pieces fall.
 - **Balls:** loose balls fall from the landing composition when the scroll starts, then roll on the floor with the scroll. Dragging a ball onto a creature's joint attaches it as a new joint and limb.
 - **Throwing:** the user can throw creatures; they can land on the mock. A hard landing breaks one part off; dragging it back to its own creature puts it back.
 - **Meeting, not tangling:** creatures may meet but must not get stuck in each other.
