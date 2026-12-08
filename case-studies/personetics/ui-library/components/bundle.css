@@ -196,6 +196,28 @@ img.pui-data-block__icon{background:none}
 .pui-inbox-teaser__row{display:flex; gap:var(--space-group-xlarge)}
 .pui-inbox-teaser__row > .pui-teaser-text{flex:1 1 0}
 
+/* Dashboard teaser (Dashboard, 8 Dec): Teaser text + visual, no card; sits on the Dashboard insights box */
+.pui-dashboard-teaser{
+  --dashboard-teaser-visual-width: 117.18px; /* component constants, from Figma (Dashboard teaser 613:4089) */
+  --dashboard-teaser-height: 166px;
+  display:flex; align-items:flex-start; gap:var(--space-group-xlarge); height:var(--dashboard-teaser-height);
+  font-family:var(--font-sans);
+}
+.pui-dashboard-teaser > .pui-teaser-text{flex:1 1 0}
+.pui-dashboard-teaser__visual{flex:none; width:var(--dashboard-teaser-visual-width); height:100%}
+.pui-dashboard-teaser__visual > svg, .pui-dashboard-teaser__visual > img{display:block; width:100%; height:100%}
+.pui-dashboard-teaser__visual--empty{box-sizing:border-box; border:1px dashed var(--color-text-muted); border-radius:var(--radius-item-large)}
+
+/* Dashboard insights box (Dashboard, 8 Dec): the grey top of the main dashboard, the Status bar on it */
+.pui-dashboard-insights-box{
+  width:100%; box-sizing:border-box; background:var(--color-surface-Rusted);
+  border-radius:0 0 var(--radius-screen) var(--radius-screen); font-family:var(--font-sans);
+}
+.pui-dashboard-insights-box__inner{display:flex; flex-direction:column; gap:var(--space-group-xlarge); padding:var(--space-group-large)}
+.pui-dashboard-insights-box__title{margin:0; color:var(--color-text-primary-black)}
+.pui-dashboard-insights-box__gallery > [hidden]{display:none}
+.pui-dashboard-insights-box__inner > .pui-pager{height:12px} /* Figma's Pager box is 12 tall (dots centred in it): keeps the box 332 under the status bar, as drawn */
+
 /* Tracker card (Dashboard) */
 .pui-tracker-card{
   --tracker-card-width: 250px;          /* component constants, from Figma (Tracker card 260:9867) */
@@ -348,6 +370,42 @@ img.pui-data-block__icon{background:none}
 /* Status bar — device artwork, exempt from tokens (not our design). */
 .pui-status-bar{display:block; width:428px; height:48px}
 .pui-status-bar__art{display:block}
+
+/* Push notification and Lock screen (System, 8 Dec): iOS device artwork, copied as drawn from Figma (Push notification
+   613:4172, Lock screen 613:4206) and not tokenized: raw sizes, colours and effects are correct. Only the screen's corners
+   are on radius-screen. Text in Inter (Hadar, 8 Dec: Apple's SF Pro may not be embedded; Inter on every device). */
+.pui-push-notification{
+  --push-font: "Inter", sans-serif; /* the page loads Inter 400 and 500 (Google Fonts), as it loads Figtree */
+  position:relative; box-sizing:border-box; display:flex; align-items:center; gap:10.78px;
+  width:382.72px; padding:10.78px; border-radius:17.25px; border:0.54px solid rgba(255,255,255,.13);
+  background:rgba(255,255,255,.001); -webkit-backdrop-filter:blur(6.47px); backdrop-filter:blur(6.47px);
+  box-shadow:0 4.31px 25.87px -4.31px rgba(0,0,0,.16), inset 0 0 8.62px rgba(160,160,160,.5),
+    inset 2.16px 2.16px 0.54px -2.16px rgba(255,255,255,.5);
+  color:#fff; font-family:var(--push-font); text-align:left;
+}
+.pui-push-notification__icon{flex:none; display:block; width:37.49px; height:37.49px}
+.pui-push-notification__text{flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:2px}
+.pui-push-notification__title-row{display:flex; align-items:flex-start; gap:10.78px}
+.pui-push-notification p{margin:0}
+.pui-push-notification__title{flex:1 1 0; min-width:0; font-size:16.17px; line-height:21.56px; font-weight:500;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pui-push-notification__time{flex:none; font-size:14.02px; line-height:19.41px; font-weight:400; opacity:.63}
+.pui-push-notification__body{font-size:14.02px; line-height:17.4px; font-weight:400; letter-spacing:-0.084px}
+
+.pui-lock-screen{
+  --lock-screen-width: 428px; /* the phone screen, from Figma (Lock screen 613:4206) */
+  --lock-screen-height: 926px;
+  position:relative; flex:none; overflow:hidden; isolation:isolate;
+  width:var(--lock-screen-width); height:var(--lock-screen-height); border-radius:var(--radius-screen);
+  background:#353535;
+}
+.pui-lock-screen__wallpaper{position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; opacity:.2}
+.pui-lock-screen__art{position:absolute; inset:0; pointer-events:none}
+.pui-lock-screen__art svg{position:absolute; display:block}
+.pui-lock-screen__island{left:146.17px; top:8px}
+.pui-lock-screen__clock{left:124.35px; top:104.57px} /* the clock's drawn bounds (the date runs wider than its group) */
+.pui-lock-screen__home{left:0; top:889.75px}
+.pui-lock-screen__notification{position:absolute; left:22.64px; top:674.5px}
 
 /* Nav — host-app artwork copied as drawn; only its icon and label colours are on tokens.
    Its soft shadow reaches 47px past the box, so the SVG is allowed to paint outside it. */

@@ -11,7 +11,8 @@
   "sections": {},
   "groups": [
     "Accounts",
-    "Icons"
+    "Icons",
+    "Wallpapers"
   ],
   "assetGroups": {
     "Accounts": {
@@ -92,6 +93,21 @@
           "type": "image/svg+xml"
         }
       }
+    },
+    "Wallpapers": {
+      "name": "Wallpapers",
+      "tile": "m",
+      "order": [
+        "lock-screen-wallpaper.jpg"
+      ],
+      "files": {
+        "lock-screen-wallpaper.jpg": {
+          "name": "lock-screen-wallpaper.jpg",
+          "blob": "27e3f047853d8c8cbc7ed3009cfa2294",
+          "size": 177893,
+          "type": "image/jpeg"
+        }
+      }
     }
   },
   "blobs": {},
@@ -100,9 +116,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-12-08T12:20:00Z",
+    "at": "2026-12-08T15:30:00Z",
     "by": "Hadar",
     "via": "Claude chat",
-    "note": "Pocket money motion round 2 (Hadar, second comparison): screens move 280ms with the old one fading; keyboard 220ms standard ease-out, overlapping the screen move by 30%. Round 1 (8 Dec): motion.slide, motion.attachSwipe, pager follows the finger, Toggle 250ms, motion.busy / whenIdle."
+    "note": "Lock screen and Push notification text in Inter (Hadar, 8 Dec: SF Pro may not be embedded). Earlier today: Dashboard teaser, Dashboard insights box, Push notification, Lock screen, Wallpapers asset group."
   }
 }

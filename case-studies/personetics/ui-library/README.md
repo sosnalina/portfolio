@@ -101,7 +101,7 @@ Illustrations (the card image) keep their own colours and are never bound to UI 
 
 Added as each is designed in Figma, named exactly as in the spec (`claude/personetics-ui-library.md`). Plain DOM builders on `window.PersoneticsUI`; styles in `components/bundle.css`, tokens only.
 
-Grouped by where they live, one word each: **System** (the app frame on every screen: status bar, page header, back button, pager, nav, buttons, toggle, progress bar, icon assets, keyboard, setting row and list, page), **Shared** (content pieces used by more than one surface: bars, data blocks, teaser visuals), **Inbox**, **Insight**, **Dashboard**.
+Grouped by where they live, one word each: **System** (the app frame on every screen: status bar, page header, back button, pager, nav, buttons, toggle, progress bar, icon assets, keyboard, setting row and list, page, and the device screens: lock screen and push notification), **Shared** (content pieces used by more than one surface: bars, data blocks, teaser visuals), **Inbox**, **Insight**, **Dashboard**.
 
 | Component | Figma | Builds with |
 |---|---|---|
@@ -124,7 +124,11 @@ Grouped by where they live, one word each: **System** (the app frame on every sc
 | Mini bar chart | Mini bar chart | `PersoneticsUI.MiniBarChart({data})` (5 months) |
 | Teaser image | Teaser image | `PersoneticsUI.TeaserImage({src})` |
 | Inbox teaser | Inbox teaser | `PersoneticsUI.InboxTeaser({layout, date, header, body, visual, imageSrc})` (one or two column) |
+| Dashboard teaser | Dashboard teaser | `PersoneticsUI.DashboardTeaser({date, header, body, visual})` (Teaser text + visual, no card; 8 Dec) |
+| Dashboard insights box | Dashboard insights box | `PersoneticsUI.DashboardInsightsBox({title, teasers, active})` (top of the main dashboard: status bar on grey, title, teaser gallery, Pager; 8 Dec) |
 | Status bar | iPhone X (or newer) | `PersoneticsUI.StatusBar()` (device artwork, not tokenized) |
+| Push notification | Push notification | `PersoneticsUI.PushNotification({title, time, body})` (iOS artwork, copied as drawn; text in Inter; title fixed; 8 Dec) |
+| Lock screen | Lock screen | `PersoneticsUI.LockScreen({wallpaperSrc, notification})` (iOS artwork, 428 × 926, radius-screen; where a push lands; 8 Dec) |
 | Look ahead / Calendar day | Look ahead / Calendar day | `PersoneticsUI.LookAheadCalendarDay({date, state, event, range})` |
 | Look ahead / Visual | Look ahead / Visual | `PersoneticsUI.LookAheadVisual({weeks, legend})` (the calendar with its legend, for the Tracker card) |
 | Balance monitor / Visual | Balance monitor / Visual | `PersoneticsUI.BalanceMonitorVisual({balance, committed})` (chart copied as drawn; for the Tracker card) |
@@ -165,6 +169,8 @@ Generic screens built from the components: which components each screen uses, in
 | Screen | Made of | Mode and where things lead |
 |---|---|---|
 | **Insight (full)** | Page (bottom: floating) · Page header · Hero block · Bar chart with Data blocks · Transaction table · Button / Floating | Opens from its push or its teaser. Scrolls; no Nav. The Bar chart drives the data blocks and the table. One button: the insight's action (October: opens Manage your spending) |
+| **Dashboard** (main, 8 Dec) | Status bar and Dashboard insights box on top · section title "Trackers" (`text-heading-h3`) · Tracker cards in a row (16 apart, 24 from the sides; Look ahead, Balance monitor) · Nav | Not a Page: no Page header; the insights box is the top. Static in the library: the teaser swipe, the tracker row's scroll and where each card leads are not decided yet. |
+| **Push notification** (8 Dec) | Lock screen with one Push notification | Where a program's push lands (Pocket money). Static: what a tap opens and its entrance transition come later. |
 | **Spending watch** (tracker dashboard) | Page (bottom: nav) · Tracker insight box · Category list | Opens from the Spending watch Tracker card. One Tracker insight box on top, always. A tap anywhere on a Category row opens its Category page on that category: set if watched, not set if not (Hadar, 6 Dec; was: only the + on a not-watched row) |
 | **Category page** — one page, two states | Page (bottom: floating) · Page header "[Category] spending" with Back · Spending chart (220 tall) · Data blocks · Transaction table (rows with icon and date off) · Button / Floating | View mode: Back to the dashboard. No Category tags (Hadar, 6 Dec): the customer picked the category on the dashboard, and switching in place served no decision on this page. The state follows the category. **Not set:** Spending chart and Data blocks in their new-budget set-up (Spending chart README), month-summary rows, one per chart month (6), so the page scrolls behind the floating button (Hadar, 5 Dec), button Filled "Set up spending watch". **Set:** Spending chart and Data blocks in their category-page set-up, transactions, button Outline "Edit spending watch" (Hadar, 6 Dec: the category is in the title; "Set" is kept for the button that actually saves). Both buttons open Manage your spending on the same category |
 | **Manage your spending** | Page (bottom: button) · Page header "[Category] spending" with Cancel · Spending chart (220 tall, with the slider's black line) · Data blocks · Budget setup card · Button "Set at $[amount]/month" (Hadar, 6 Dec; was "/Monthly") | Edit mode of the same category: Cancel, no Back. Opens from both Category page buttons and from an insight's action. Doesn't scroll. "Set at…" saves, returns to the Category page, set, on that category, and shows a toast (below). No confirmation screen, not back to the dashboard |
@@ -238,4 +244,6 @@ function swapOut(mode,list,card){
 
 ### Open (screens)
 - Where the Tracker insight box arrow leads.
+- Dashboard (main): the teaser swipe, the Tracker cards row (scroll or swipe), where a teaser and each Tracker card lead.
+- Push notification: what a tap opens; the entrance transition.
 - Hover and tap feedback on desktop: proposed, not decided (story content doc).

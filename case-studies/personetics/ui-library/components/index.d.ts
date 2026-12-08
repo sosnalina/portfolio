@@ -189,6 +189,22 @@ export interface InboxTeaserProps extends TeaserTextProps {
   imageAlt?: string;
 }
 export declare function InboxTeaser(props: InboxTeaserProps): HTMLElement;
+/** Dashboard teaser (8 Dec): Teaser text + visual (117.18 × 166) side by side, no card; on the Dashboard insights box. */
+export interface DashboardTeaserProps extends TeaserTextProps {
+  /** The illustration for the visual area; empty = dashed outline. */
+  visual?: HTMLElement;
+}
+export declare function DashboardTeaser(props: DashboardTeaserProps): HTMLElement;
+/** Dashboard insights box (8 Dec): grey top of the main dashboard; Status bar on it, title, teaser gallery, Pager. */
+export interface DashboardInsightsBoxProps {
+  /** Default "Money Mind". */
+  title?: string;
+  /** One Dashboard teaser each; one shown at a time. Pager only with 2+. */
+  teasers: DashboardTeaserProps[];
+  /** Index of the teaser shown. Default 0. */
+  active?: number;
+}
+export declare function DashboardInsightsBox(props: DashboardInsightsBoxProps): HTMLElement;
 
 /** Dashboard tracker card: icon + name, headline (3 lines), the tracker's visual edge to edge. 250 × 366. */
 export interface TrackerCardProps {
@@ -256,6 +272,23 @@ export declare function ButtonFloating(props?: ButtonProps): HTMLElement;
 /** Phone status bar, copied as drawn from Figma (device artwork, not tokenized). 428 × 48. */
 export interface StatusBarProps {}
 export declare function StatusBar(props?: StatusBarProps): HTMLElement;
+/** Push notification (8 Dec): iOS lock-screen notification, device artwork copied as drawn. */
+export interface PushNotificationProps {
+  /** Fixed. Default "TaleBank • Money Mind". */
+  title?: string;
+  /** Default "34m ago". */
+  time?: string;
+  /** Copy; 3 lines on the drawing. Inter (the page loads Inter 400 and 500). */
+  body: string;
+}
+export declare function PushNotification(props: PushNotificationProps): HTMLElement;
+/** Lock screen (8 Dec): 428 × 926, corners radius-screen; device artwork with one Push notification. */
+export interface LockScreenProps {
+  /** The wallpaper photo (asset Wallpapers/lock-screen-wallpaper.jpg), shown at 20% over #353535. None = dark ground. */
+  wallpaperSrc?: string;
+  notification: PushNotificationProps;
+}
+export declare function LockScreen(props: LockScreenProps): HTMLElement;
 
 /** The bank app's bottom nav, copied as drawn from Figma (host-app artwork; icon and label colours on tokens). 428 × 86.
  *  Static picture: nothing clickable. Dashboards only. Scroll hide/show is applied by the page. */
