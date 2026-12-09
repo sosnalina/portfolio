@@ -29,7 +29,6 @@ Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 
 - Previously titles: Syte and Uxpert titles in Figma differ from the CV.
 - Previously bio text in Figma frame 18 is placeholder copied from someone else's portfolio.
 - Minimum viewport height (work unit collides with nav below ~700px at current sizes).
-- **Extra sticks on wide windows.** From about 1600 wide the drawing shows 18–20 sticks; the six creatures use 17. Hadar (9 Dec) wants the extra ones to drop out below the screen, but the screen's bottom edge is the floor, so they would pass through it, against the physics rule. Until decided they lie on the floor where they fell.
 - **The added stick is in code only.** `joints-layout.js` has one stick (blue, 659,666 → 710,594 on the artboard) that is not in Figma frame `2634:5791` (Hadar, 9 Dec: Claude picks the place). Figma needs it, or the code drops it.
 - The site is circular (Hadar, 8 Dec): after the last section the scroll returns to the landing. What happens to the creatures when they arrive back at the empty grid is not decided yet; to be taken into account while building.
 
@@ -145,6 +144,9 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
   - While a stick falls it changes, smoothly, to the length and thickness its creature needs (longer or shorter; Hadar: fine if it can't be seen).
   - After landing the pile lies still for a moment (shock). Then ends that lie on each other join into joints; what was joined in the drawing stays joined.
   - The creatures get up from the pile: muscles tense, then a kick; the flat worm is up first and helps; whoever doesn't make it is helped by another. By the time Bill Pay's right edge reaches the screen edge all should be up. Only balls are left on the floor.
+  - Sticks no creature needs (wide windows) drop out below the screen (Hadar, 9 Dec, knowingly against the physics rule).
+  - Getting up: gentle kicks only, no somersault; muscles tense slowly. A creature no gentle kick can lift waits for help (Hadar, 9 Dec QA).
+  - Balls: at least 4 on screen at any time; one left behind is kicked in from the edge behind the visitor and lands on screen (Hadar, 9 Dec).
   - How it is done (code): the fall is rehearsed off screen before it happens, to choose which stick becomes which creature part and to give each piece a small sideways push as the drawing breaks, so the ends that must join land on each other.
 - **From drawing to creature (Hadar, 8 Dec; direction, not locked; superseded 9 Dec above).** The problem: sticks in the static drawing are long, creatures need short ones, and making every static stick short means too many sticks.
   - Users can join sticks in the static drawing, with no limit on count (balls on joints add limbs too, no cap). Whatever the user built must survive the fall: a joint the user made is never undone.
