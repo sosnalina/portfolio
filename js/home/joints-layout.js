@@ -37,31 +37,33 @@
   // Landing coordinates (1440 × 900), joint centre to joint centre.
   // group: sticks joined at a hinge share a group id and are drawn whole
   // or not at all.
-  function stick(x1, y1, x2, y2, color, j1, j2, group) {
-    return { t: "stick", x1: x1, y1: y1, x2: x2, y2: y2, c: color, j1: j1, j2: j2, group: group };
+  // id: the stick's Figma node, so the creature plan (joints-fall.js) can
+  // name sticks.
+  function stick(x1, y1, x2, y2, color, j1, j2, group, id) {
+    return { t: "stick", x1: x1, y1: y1, x2: x2, y2: y2, c: color, j1: j1, j2: j2, group: group, id: id };
   }
   function dot(x, y, color) { return { t: "circle", x: x, y: y, c: color }; }
 
   var PARTS = [
-    stick(663.51, 285.51, 757.66, 338.91, "#ffffff", "#e45d5a", "#99ab84", "a"), // 2634:5792
-    stick(785.75, 288.36, 757.66, 338.91, "#393a3d", "#ffffff", "#99ab84", "a"), // 2634:5795
-    stick(880.65, 541.65, 972.91, 598.14, "#ffffff", "#e45d5a", "#99ab84"), // 2634:5798
-    stick(1166.88, 230.88, 1255.64, 292.74, "#fccb5a", "#ffffff", "#456efe"), // 2634:5801
-    stick(881.75, 214.81, 987.57, 192.32, "#f7cac9", "#ffffff", "#99ab84"), // 2634:5804
-    stick(1382.56, 292.56, 1490.75, 292.56, "#ffffff", "#e45d5a", "#99ab84"), // 2634:5807
-    stick(759.39, 671.17, 865.93, 689.96, "#dccebc", "#e45d5a", "#062181"), // 2634:5810
-    stick(974.97, 432.59, 1080.06, 400.00, "#456efe", "#f7cac9", "#99ab84", "b"), // 2634:5816
-    stick(1080.06, 400.00, 1081.80, 343.56, "#393a3d", "#fccb5a", "#99ab84", "b"), // 2634:5819
-    stick(900.55, 406.18, 860.18, 444.70, "#fccb5a", "#ffffff", "#cfe8d1"), // 2634:5822
-    stick(1516.61, 634.41, 1461.41, 642.60, "#ffffff", "#393a3d", "#cfe8d1"), // 2633:32500
-    stick(1594.16, 378.45, 1551.17, 338.17, "#99ab84", "#ffffff", "#cfe8d1", "c"), // 2633:32495
-    stick(1245.83, 665.27, 1282.81, 706.80, "#456efe", "#ffffff", "#cfe8d1", "d"), // 2634:5826
-    stick(1245.83, 665.27, 1285.86, 626.36, "#f7cac9", "#ffffff", "#393a3d", "d"), // 2634:5829
-    stick(1218.63, 470.82, 1170.83, 520.92, "#dccebc", "#ffffff", "#99ab84", "e"), // 2634:5833
-    stick(1260.28, 545.22, 1170.83, 520.92, "#393a3d", "#f7cac9", "#99ab84", "e"), // 2634:5836
-    stick(1295.10, 429.24, 1364.33, 346.10, "#e45d5a", "#fccb5a", "#cfe8d1"), // 2634:5839
-    stick(1548.89, 429.84, 1594.16, 378.45, "#f7cac9", "#ffffff", "#456efe", "c"), // 2634:5889
-    stick(1594.16, 378.45, 1612.24, 434.89, "#393a3d", "#ffffff", "#99ab84", "c"), // 2634:5892
+    stick(663.51, 285.51, 757.66, 338.91, "#ffffff", "#e45d5a", "#99ab84", "a", "2634:5792"),
+    stick(785.75, 288.36, 757.66, 338.91, "#393a3d", "#ffffff", "#99ab84", "a", "2634:5795"),
+    stick(880.65, 541.65, 972.91, 598.14, "#ffffff", "#e45d5a", "#99ab84", null, "2634:5798"),
+    stick(1166.88, 230.88, 1255.64, 292.74, "#fccb5a", "#ffffff", "#456efe", null, "2634:5801"),
+    stick(881.75, 214.81, 987.57, 192.32, "#f7cac9", "#ffffff", "#99ab84", null, "2634:5804"),
+    stick(1382.56, 292.56, 1490.75, 292.56, "#ffffff", "#e45d5a", "#99ab84", null, "2634:5807"),
+    stick(759.39, 671.17, 865.93, 689.96, "#dccebc", "#e45d5a", "#062181", null, "2634:5810"),
+    stick(974.97, 432.59, 1080.06, 400.00, "#456efe", "#f7cac9", "#99ab84", "b", "2634:5816"),
+    stick(1080.06, 400.00, 1081.80, 343.56, "#393a3d", "#fccb5a", "#99ab84", "b", "2634:5819"),
+    stick(900.55, 406.18, 860.18, 444.70, "#fccb5a", "#ffffff", "#cfe8d1", null, "2634:5822"),
+    stick(1516.61, 634.41, 1461.41, 642.60, "#ffffff", "#393a3d", "#cfe8d1", null, "2633:32500"),
+    stick(1594.16, 378.45, 1551.17, 338.17, "#99ab84", "#ffffff", "#cfe8d1", "c", "2633:32495"),
+    stick(1245.83, 665.27, 1282.81, 706.80, "#456efe", "#ffffff", "#cfe8d1", "d", "2634:5826"),
+    stick(1245.83, 665.27, 1285.86, 626.36, "#f7cac9", "#ffffff", "#393a3d", "d", "2634:5829"),
+    stick(1218.63, 470.82, 1170.83, 520.92, "#dccebc", "#ffffff", "#99ab84", "e", "2634:5833"),
+    stick(1260.28, 545.22, 1170.83, 520.92, "#393a3d", "#f7cac9", "#99ab84", "e", "2634:5836"),
+    stick(1295.10, 429.24, 1364.33, 346.10, "#e45d5a", "#fccb5a", "#cfe8d1", null, "2634:5839"),
+    stick(1548.89, 429.84, 1594.16, 378.45, "#f7cac9", "#ffffff", "#456efe", "c", "2634:5889"),
+    stick(1594.16, 378.45, 1612.24, 434.89, "#393a3d", "#ffffff", "#99ab84", "c", "2634:5892"),
     // Loose circles (joint-sized).
     dot(948.33, 271.33, "#062181"), dot(885.28, 336.50, "#d53753"),
     dot(1446.33, 422.33, "#062181"), dot(1689.33, 545.33, "#d53753"),
@@ -114,8 +116,15 @@
     var cut = {};
     PARTS.forEach(function (p) { if (p.group && rightEdge(p) > limit) cut[p.group] = true; });
 
+    // What was drawn, in the landing stage's design px, for joints-fall.js
+    // (phase 2): it takes over from this picture on the first scroll.
+    var drawn = [];
+    var dx = left - FRAME.x;
+    var dy = top - FRAME.y;
+
     PARTS.forEach(function (p) {
       if (rightEdge(p) > limit || (p.group && cut[p.group])) return;
+      drawn.push(p);
       if (p.t === "stick") {
         g.appendChild(el("line", { x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, stroke: p.c, "stroke-width": STICK_W, "stroke-linecap": "round" }));
         g.appendChild(el("circle", { cx: p.x1, cy: p.y1, r: R, fill: p.j1 }));
@@ -124,6 +133,9 @@
         g.appendChild(el("circle", { cx: p.x, cy: p.y, r: R, fill: p.c }));
       }
     });
+
+    window.homeJoints = { parts: drawn, dx: dx, dy: dy, stickW: STICK_W, jointR: R, svg: svg };
+    document.dispatchEvent(new CustomEvent("home:joints"));
   }
 
   document.addEventListener("DOMContentLoaded", function () {

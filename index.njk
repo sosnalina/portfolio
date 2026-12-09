@@ -13,6 +13,7 @@ scripts:
   - /js/home/top-bar.js
   - /js/home/home-page.js
   - /js/home/joints-layout.js
+  - /js/home/joints-fall.js
 ---
 {% extends "shared/base.njk" %}
 {% from "home/dossier.njk" import dossier %}
@@ -116,4 +117,8 @@ scripts:
     </div>
   </section>
 </main>
+
+{# The fall and the creatures (spec §7.1, js/home/joints-fall.js): one canvas
+   over the scrolling track, under the fixed layer. #}
+<canvas class="home-joints-world" data-home-joints-world aria-hidden="true"></canvas>
 {% endblock %}

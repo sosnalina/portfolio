@@ -265,3 +265,65 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
     margin-top: var(--spacing-32);
   }
 }
+
+/* ---------- Fall and creatures (spec §7.1, js/home/joints-fall.js) ---------- */
+
+/* World canvas: fixed to the window, drawn from scroll position. After the
+   track in source order, so it paints over the sections and under the
+   fixed layer (z-index 2). Pointer interaction is not built yet. */
+.home-joints-world {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .home-joints-world {
+    display: none;
+  }
+}
+
+/* TEMPORARY (Hadar, 9 Dec): picker for fold / shrink / break. Deleted
+   with the two ways she doesn't pick. */
+.joints-fall-panel {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--primitive-white);
+  box-shadow: var(--shadow-soft);
+  font: 13px/1 system-ui, sans-serif;
+  color: var(--primitive-black);
+}
+
+.joints-fall-panel button {
+  padding: 6px 10px;
+  border: 1px solid var(--primitive-grey-medium);
+  border-radius: 999px;
+  background: var(--primitive-white);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.joints-fall-panel button[aria-pressed="true"] {
+  border-color: var(--primitive-black);
+  background: var(--primitive-black);
+  color: var(--primitive-white);
+}
+
+.joints-fall-panel label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
