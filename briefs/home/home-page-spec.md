@@ -39,7 +39,7 @@ VP Product / VP Product Design hiring for a PM–designer hybrid role, arriving 
 ## 2. Structure and scroll
 - One page that scrolls **horizontally only**: the mouse wheel (vertical delta) moves the page right. Keyboard arrows also scroll. Smooth.
 - Order: **Landing → Dossiers (one section per case study) → Previously**. Case studies: Bill Pay, Personetics, CP (count not final).
-- Clicking a dossier opens its case study, which is the existing article page.
+- Clicking a dossier opens its case study, which is the existing article page. The dossier is not a plain link (Hadar, 9 Dec): the browser's link preview at the bottom of the window hid the creatures.
 - **Previously** in the nav auto-scrolls right to the Previously section from anywhere.
 - Each section is one viewport wide; content unit centred horizontally.
 - **Between projects (Hadar, 8 Dec QA):** the distance between consecutive dossier units (Bill Pay → Personetics, Personetics → CP) is **50px less** than in the 8 Dec build, so while scrolling the next project enters sooner. A project's edge may show at rest; Hadar is fine with that. CP → Previously is unchanged.
@@ -154,7 +154,10 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
   - Colours (frame `2624:31508`, 9 Dec): sticks white `#FFFFFF`, dark `#393A3D`, yellow `#FCCB5A`, pink `#F7CAC9`, beige `#DCCEBC`, blue `#456EFE`, red `#E45D5A`; joints and loose circles add sage `#99AB84`, navy `#062181`, crimson `#D53753`, light green `#CFE8D1`.
   - No stick in the Bill Pay green (Hadar, 9 Dec): it would vanish on the Bill Pay section.
 - **Wide windows (Hadar, 9 Dec):** sticks keep their size relative to the text, no gap between headline and drawing, the right edge stays cut, the drawing never covers the text. The drawing starts 68px after the text block and runs to 130px past the screen edge; only parts that fit whole up to that line are drawn, never sliced. Its full width is capped at **1100** (Hadar is composing it in Figma, frame `2634:5791`, 9 Dec).
-- **Creature cap (Hadar, 9 Dec; number not set):** a fixed number of creatures. Pieces beyond it (wide screens) fall to the floor, break apart and stay behind: they can't move.
+- **Creature cap (Hadar, 9 Dec):** 6 creatures, one of them with 4 sticks. Pieces beyond it fall to the floor, break apart and stay behind: they can't move. At most 10 loose pieces stay on the floor; the rest vanish. 5 balls vanish in the fall.
+- **The fall (Hadar, 9 Dec, QA of the first build):** the drawing comes apart only when Bill Pay starts to show at the right edge. Pieces fall one after another, not all at once: one first, the rest after it, about a second in all. No shaking before the fall (the static drawing will get its own motion later).
+- **Creatures (Hadar, 9 Dec, QA):** no two alike in shape or movement. A worm stays a worm (never stands up). A creature left behind reaches the screen quickly when the visitor moves between projects. Interaction as in the approved reference: drag, join, throw, a hard landing breaks a part off, standing on the mock and falling off it.
+- **Balls (Hadar, 9 Dec, QA):** while they follow the scroll they hop a little now and then, not only roll.
 - **Creature set (Hadar, 9 Dec, Bill Pay floor sketch on the artboard):** about 5 creatures, one more is possible. Some fall as they are; some sticks shorten so they can join another piece. Not all creatures alike. Each has its own way of moving; at least one moves like a worm.
 - **Dossier panels are teasers** (Hadar, 8 Dec): the creatures moving across them is fine; the reading happens in the article.
 - **Joints layout on any screen size** (Hadar, 8 Dec). The problem: the text pinned left and the joints pinned right left a wide empty gap in the middle on wide screens.
@@ -162,7 +165,7 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
   - The scene stays cut by the right screen edge, to hint that the page continues. This matters to Hadar (8 Dec QA).
   - **Width (Hadar, 8 Dec, second QA; replaces the first QA's narrower width):** the right edge stays where it is, cut by the screen edge. The drawing fills leftwards, towards the headline, up to 100px after the landing text block: more drawing, not the same drawing moved. Landing section stays one viewport wide.
   - Wider screens fit more structures and smaller ones fit fewer, so the free space is filled without stretching anything.
-  - Resizing the window rebuilds the scene from scratch; joints the user made are reset. Hadar is fine with that.
+  - Resizing the window rebuilds the scene from scratch; joints the user made are reset. Hadar is fine with that. **Only before the fall** (Hadar, 9 Dec): after the drawing has fallen, a resize keeps everything where it is.
   - Superseded 9 Dec by the composition frame (§7 "Joints drawing"); the extension columns are gone.
 - Background grid locked (see Unresolved for its spacing).
 
