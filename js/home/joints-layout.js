@@ -64,6 +64,9 @@
     stick(1295.10, 429.24, 1364.33, 346.10, "#e45d5a", "#fccb5a", "#cfe8d1", null, "2634:5839"),
     stick(1548.89, 429.84, 1594.16, 378.45, "#f7cac9", "#ffffff", "#456efe", "c", "2634:5889"),
     stick(1594.16, 378.45, 1612.24, 434.89, "#393a3d", "#ffffff", "#99ab84", "c", "2634:5892"),
+    // Added in code, not in Figma (Hadar, 9 Dec): the creatures need 17
+    // sticks and a 1440 window shows 16. Placed in the widest free gap.
+    stick(710.24, 593.96, 659.76, 666.04, "#456efe", "#ffffff", "#d53753", null, "added-9dec"),
     // Loose circles (joint-sized).
     dot(948.33, 271.33, "#062181"), dot(885.28, 336.50, "#d53753"),
     dot(1446.33, 422.33, "#062181"), dot(1689.33, 545.33, "#d53753"),

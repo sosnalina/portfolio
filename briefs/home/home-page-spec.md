@@ -29,7 +29,8 @@ Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 
 - Previously titles: Syte and Uxpert titles in Figma differ from the CV.
 - Previously bio text in Figma frame 18 is placeholder copied from someone else's portfolio.
 - Minimum viewport height (work unit collides with nav below ~700px at current sizes).
-- **How drawing pieces become the creatures — not decided; blocks the next build.** The 9 Dec build (commits 4b08ca6 → 6f42a30) has the drawing fall into a pile and the six creatures walk in from the screen edge. That entry was Claude's invention, not approved; it stays only until this is decided. Facts (measured 9 Dec): the drawing has 16 sticks at 1440 (19 at 1920): 4 joined pairs (groups a, b, d, e), 8 loose, plus a 3-stick group c on wide screens only. Lengths: eight 56–59, two 69, one 93, eight 108–110. The six creatures (v4 × K) need 17 sticks, lengths 45–101, as 6 structures: penguin 3 from one joint, flat worm 2, trotter 4, heron 3, inchworm 2, neck 3. Joining after the fall (a stick sliding to another) is ruled out by the physics rule. Claude's proposal, not agreed: each creature is already joined in the drawing, in its v4 lengths and joints, falls whole and gets up by kicks; that needs the drawing redrawn with 17 creature sticks plus heap sticks.
+- **Extra sticks on wide windows.** From about 1600 wide the drawing shows 18–20 sticks; the six creatures use 17. Hadar (9 Dec) wants the extra ones to drop out below the screen, but the screen's bottom edge is the floor, so they would pass through it, against the physics rule. Until decided they lie on the floor where they fell.
+- **The added stick is in code only.** `joints-layout.js` has one stick (blue, 659,666 → 710,594 on the artboard) that is not in Figma frame `2634:5791` (Hadar, 9 Dec: Claude picks the place). Figma needs it, or the code drops it.
 - The site is circular (Hadar, 8 Dec): after the last section the scroll returns to the landing. What happens to the creatures when they arrive back at the empty grid is not decided yet; to be taken into account while building.
 
 ---
@@ -138,7 +139,14 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
 - **Throwing:** the user can throw creatures; they can land on the mock. A hard landing breaks one part off; dragging it back to its own creature puts it back.
 - **Meeting, not tangling:** creatures may meet but must not get stuck in each other.
 - **Falling:** a fallen creature is helped up by another creature; if nobody helps within 10 seconds, it gets up on its own.
-- **From drawing to creature (Hadar, 8 Dec; direction, not locked).** The problem: sticks in the static drawing are long, creatures need short ones, and making every static stick short means too many sticks.
+- **Drawing → creatures (Hadar, 9 Dec; decided; replaces the 8 Dec direction below).** The creatures are made of the drawing's own sticks, never brought in from the screen edge.
+  - The drawing has 17 sticks at 1440 (16 from Figma plus one added, see Unresolved): exactly what the six creatures need. No stick breaks.
+  - The pieces fall one after another; in the air they pass through each other; on the floor they lie side by side.
+  - While a stick falls it changes, smoothly, to the length and thickness its creature needs (longer or shorter; Hadar: fine if it can't be seen).
+  - After landing the pile lies still for a moment (shock). Then ends that lie on each other join into joints; what was joined in the drawing stays joined.
+  - The creatures get up from the pile: muscles tense, then a kick; the flat worm is up first and helps; whoever doesn't make it is helped by another. By the time Bill Pay's right edge reaches the screen edge all should be up. Only balls are left on the floor.
+  - How it is done (code): the fall is rehearsed off screen before it happens, to choose which stick becomes which creature part and to give each piece a small sideways push as the drawing breaks, so the ends that must join land on each other.
+- **From drawing to creature (Hadar, 8 Dec; direction, not locked; superseded 9 Dec above).** The problem: sticks in the static drawing are long, creatures need short ones, and making every static stick short means too many sticks.
   - Users can join sticks in the static drawing, with no limit on count (balls on joints add limbs too, no cap). Whatever the user built must survive the fall: a joint the user made is never undone.
   - Options kept:
     - **Break:** a long stick breaks at marked points on landing (like the two dots on the long beige stick). The piece holding a user-made joint stays attached, the rest fall loose.
