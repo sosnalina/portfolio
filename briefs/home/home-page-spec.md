@@ -132,6 +132,7 @@ function bgAt(x,W,count){
 
 ### 7.1 Joints creatures (Hadar, 8 Dec; behaviour approved)
 Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over this prose). Next step: the creatures' visual character (not started).
+- **How creatures walk (Hadar, 9 Dec):** movements, not creatures. Rules live in `briefs/home/joints-movements-spec.md`; not built yet.
 - **One motif across the whole scroll** (reference: the balls on patrickheng.com). Without it the horizontal scroll reads like a slide deck.
 - **Arc:** the scroll tells the headline. The landing drawing breaks apart when the scroll starts and its pieces fall to the floor (problem framing); the pieces become creatures that walk along with the scroll (building); by Previously they join into a bigger structure (that scale). The ending is not built yet.
 - **Creatures:** 2–3 sticks each, read as a creature the way a cloud reads as an elephant. Not complex machines or vehicles (Fantastic Contraption: behaviour reference only). Motion half machine, half animal: walks, stops, twitches a joint, not repetitive.

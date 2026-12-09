@@ -1,0 +1,85 @@
+# Joints creatures: movements, not creatures
+
+Decided with Hadar in chat, 9 Dec 2026. Not built yet. Replaces the per-creature walking scripts in `js/home/joints-fall.js` (each creature's `drive()`), once the sandbox (§10) is approved.
+
+## Sources
+| Element | Source |
+|---|---|
+| The idea: define movements, not creatures; any body works out how to walk | Hadar, 9 Dec (breaking and rebuilding creatures in the 9 Dec build: they forget how to walk) |
+| Pincer = one muscle between two feet; caterpillar = a wave of arches, tail to head | Hadar, 9 Dec |
+| Flat worm gets its third stick from a ball in the pile, not from the drawing | Hadar, 9 Dec |
+| Any loose piece or ball joins any creature, then the creature re-reads itself | Hadar, 9 Dec |
+| Original gaits, muscles, grip (a foot slides only forward) | `briefs/home/joints-creatures-v4.md` (code wins) |
+| "Two lowest points become feet, a muscle between them; speed and rhythm random" | Spec §7.1, 8 Dec (user-built structures) |
+| Physics rule: muscle, grip, gravity, kick, collision only | Spec §7.1, 9 Dec |
+
+## Unresolved — do not build
+- How high the flat worm arches (Hadar picks by eye in the sandbox).
+- After how many falls in a row a creature takes smaller steps, and how much smaller (by eye).
+
+---
+
+## 1. When a creature reads its body
+- Only after a change to its structure: a ball or stick joined, a part broken off, rising from the pile.
+- After the change it stops: the walking muscle relaxes, posture muscles hold, gravity settles it. When it stands on its feet and is at rest, it reads itself.
+- While held by the user: no reading until released.
+- While lying (fallen, upside down, being helped): it first gets up to its last standing pose (minus any broken part), then reads.
+- **A fall is not a change.** Landing, even upside down, without breaking: it gets up to the pose it stood in and walks as before.
+- The decision holds until the next structural change. It never changes mid-walk.
+
+## 2. Feet and direction
+- Feet are the points touching the floor (or the mock; the mock is a floor) when the body is at rest.
+- A foot on the floor can slide forward only, never back (v4 grip). This gives every body its direction.
+
+## 3. Which movement: by feet, then by how the sticks connect
+Describe a body by what connects to what first, then by pose.
+
+| Body | Movement | Examples |
+|---|---|---|
+| All on the floor, a chain of 2 sticks | Arch: a muscle between the two ends contracts, the middle joint rises, front end grips and the back slides forward; then it flattens, back grips, front slides | Flat worm today |
+| All on the floor, a chain of 3+ sticks in a line | Wave: small arches travel tail to head, one after another; feet not under an arch grip | Caterpillar |
+| Two feet | Pincer: a muscle between the feet. Everything above is held by posture muscles at the angle it had when read | Inchworm, neck, penguin, heron, trotter |
+| Three or more feet | Pincers between neighbouring feet, one after another | Spider (v4) |
+| All on the floor, not a chain | The two points farthest apart are the feet, pincer between them, the rest rides on top (§7.1, 8 Dec rule) | A structure the user built |
+| One stick or one ball alone | Lies still until something is joined to it | |
+
+Two feet plus a top bar (a table shape, the trotter) needs no extra rule: the bar is rigid, so the legs swing about its ends like scissors when the feet close and open.
+
+The table decides which movement. Neck and penguin are the same body (an upside-down Y on two feet); what separates them is character (§4).
+
+## 4. Character
+Character = tempo, step size, arch height, step shape (e.g. the heron's holds, the squeezer's slow squeeze and quick release), and what the upper parts do.
+
+- **Character acts on posture muscles too.** Every upper part is held at its angle and also moves by character: leans toward the walking direction, sways side to side, or nods once or twice per step. The feet move the creature; the upper body gives it its character.
+- Where character comes from, in order:
+  1. **Original creature:** its v4 numbers, unchanged. A body identical to an approved one moves exactly as approved; checked by comparing muscle lengths over time before and after the change.
+  2. **Changed creature:** keeps its own numbers, scaled to its new size (bigger body slower, longer legs bigger step). Two creatures joined become one body with the character of the bigger one.
+  3. **Body built from loose pieces, no origin:** the body decides what it can (size → speed, leg length → step size, upper part leaning forward → lean and nod like the neck, upper part straight over the centre → side sway like the penguin). Tempo and step shape are random (8 Dec rule), seeded so the same body behaves the same on every visit.
+- This keeps "no two creatures alike": two identical bodies built from pieces still get different rhythms.
+
+## 5. Joining
+- Any ball and any loose stick, including parts broken off another creature, joins any joint of any creature. The creature then stops, settles and reads itself (§1).
+- Two creatures joined are one body.
+- Replaces the earlier rule that a broken part goes back only to its own creature and that pieces left on the floor can't move.
+
+## 6. The pile
+- In the pile everything lies, so §3 would read every creature as a caterpillar. In the pile a creature's body comes from the off-screen rehearsal plan: it gets up to its planned pose, then reads itself.
+- The plan lands a ball on the flat worm's end: it rises with three sticks and walks as a caterpillar.
+
+## 7. Getting up
+- Muscles act inside the body: they can push it off the floor, never launch it.
+- Rocking while lying becomes a muscle. Today `rock()` writes velocity into the body's points; that is the somersault source (spec Unresolved, 9 Dec findings).
+- A ball touching a creature moves by weight: the ball is light, the creature heavy. Today a contact splits the overlap half and half, as if a ball weighed as much as a creature.
+- The gentle kick stays (it never launched anyone). A creature no gentle kick can lift waits for help.
+- A creature that falls again and again takes smaller steps (values: Unresolved).
+
+## 8. Picked by eye, not computed
+See Unresolved.
+
+## 9. Not solved by this
+Creatures getting stuck in each other, trembling when two meet, slow arrival at mid-screen. These are collision and navigation, not walking. They stay on the spec's QA list.
+
+## 10. Build order
+1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
+2. Then the six original creatures in the sandbox: each must move exactly as in v4 (§4.1 check).
+3. Only then into the home page.
