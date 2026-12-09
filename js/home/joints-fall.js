@@ -508,7 +508,7 @@
       var dx = bx - ax, dy = by - ay, dd = Math.hypot(dx, dy), R = A.r + B.r;
       if (dd >= R || dd < 1e-4) continue;
       // A piece still in the drawing doesn't move; the other takes it all.
-      var mA = A.body.state === "pinned" || A.a === drag ? 0 : 1, mB = B.body.state === "pinned" || B.a === drag ? 0 : 1;
+      var mA = A.body.state === "pinned" ? 0 : 1, mB = B.body.state === "pinned" ? 0 : 1;
       if (mA + mB === 0) continue;
       var push = (R - dd) / dd, nx = dx * push, ny = dy * push, fa = mA / (mA + mB), fb = mB / (mA + mB);
       var wa = A.a === A.b ? [1, 0] : [1 - s1, s1], wb = B.a === B.b ? [1, 0] : [1 - t1, t1];
@@ -530,6 +530,38 @@
     });
   }
 
+  // A stick lying across a mock's corner: its middle can't pass through
+  // the mock either. Push the stick out at the sampled point, shared
+  // between its two ends by where along it the contact is.
+  function stickSolid(c) {
+    if (pinned(c.a) || pinned(c.b)) return;
+    var r = c.th / 2;
+    [.25, .5, .75].forEach(function (t) {
+      var qx = lerp(c.a.x, c.b.x, t), qy = lerp(c.a.y, c.b.y, t);
+      rects.forEach(function (M) {
+        if (qx <= M.x - r || qx >= M.x + M.w + r || qy <= M.y - r || qy >= M.y + M.h + r) return;
+        var dt = qy - (M.y - r), db = M.y + M.h + r - qy, dl = qx - (M.x - r), dr = M.x + M.w + r - qx, m = Math.min(dt, db, dl, dr);
+        var sx = 0, sy = 0;
+        if (m === dt) sy = -dt; else if (m === db) sy = db; else if (m === dl) sx = -dl; else sx = dr;
+        var f = 1 / ((1 - t) * (1 - t) + t * t);
+        c.a.x += sx * (1 - t) * f; c.a.y += sy * (1 - t) * f; c.b.x += sx * t * f; c.b.y += sy * t * f;
+      });
+    });
+  }
+
+  function bounds(held) {
+    C.forEach(function (c) { if (c.stick) stickSolid(c); });
+    P.forEach(function (p) {
+      if (pinned(p)) return;
+      if (p.y > floorOf(p)) p.y = floorOf(p);
+      p.x = Math.max(p.r, Math.min(WW - p.r, p.x));
+      solid(p);
+      // Grip: a planted foot doesn't slide back (v4). A held creature's
+      // feet let go.
+      if (p.owner && p.gnd && p.owner !== held && (p.x - p.sx) * p.owner.dir < 0) p.x = p.sx;
+    });
+  }
+
   function step() {
     var dt = 1 / 60;
     clock += dt; sv = cam - last; last = cam;
@@ -546,17 +578,22 @@
 
     P.forEach(function (p) {
       if (pinned(p)) { p.px = p.x; p.py = p.y; return; }
-      if (p === drag) { p.px = p.x; p.py = p.y; p.x = mouse.x; p.y = mouse.y; p.sx = p.x; return; }
+      // The hand holds the point; it doesn't own it. The point is pulled
+      // towards the pointer inside the solver, so a stick never stretches
+      // to follow it: if the body is blocked, the point lags the pointer.
+      if (p === drag) { var hx = (p.x - p.px) * .5, hy = (p.y - p.py) * .5; p.px = p.x; p.py = p.y; p.sx = p.x; p.x += hx; p.y += hy; p.vy = hy; return; }
       var vx = (p.x - p.px) * .995, vy = (p.y - p.py) * .995;
       p.px = p.x; p.py = p.y; p.sx = p.x; p.x += vx; p.y += vy + G; p.vy = vy + G;
     });
 
+    var held = drag && drag.cr;
     for (var it = 0; it < 8; it++) {
+      if (drag && mouse) { drag.x += (mouse.x - drag.x) * .5; drag.y += (mouse.y - drag.y) * .5; }
       C.forEach(function (c) {
         if (!c.k) return;
         var dx = c.b.x - c.a.x, dy = c.b.y - c.a.y, dd = Math.hypot(dx, dy) || .001, df = (dd - lenOf(c)) / dd * c.k;
         var wa = .5, wb = .5;
-        if (c.a === drag || pinned(c.a)) { wa = 0; wb = 1; } else if (c.b === drag || pinned(c.b)) { wa = 1; wb = 0; }
+        if (pinned(c.a)) { wa = 0; wb = 1; } else if (pinned(c.b)) { wa = 1; wb = 0; }
         c.a.x += dx * df * wa; c.a.y += dy * df * wa; c.b.x -= dx * df * wb; c.b.y -= dy * df * wb;
       });
       // v4 point collisions: balls with each other and with creatures; a
@@ -568,20 +605,25 @@
         if (A.cr && B.cr && !(A.cr.thrown > clock || B.cr.thrown > clock)) continue;
         var dx2 = B.x - A.x, dy2 = B.y - A.y, d2 = Math.hypot(dx2, dy2), R2 = A.rc + B.rc + 2 * K;
         if (d2 > 0 && d2 < R2) {
-          var kk = (R2 - d2) / d2 * .5, wa2 = A === drag ? 0 : B === drag ? 1 : .5, wb2 = 1 - wa2;
+          var kk = (R2 - d2) / d2 * .5, wa2 = .5, wb2 = .5;
           A.x -= dx2 * kk * wa2 * 2; A.y -= dy2 * kk * wa2 * 2; B.x += dx2 * kk * wb2 * 2; B.y += dy2 * kk * wb2 * 2;
         }
       }
       capsules();
-      P.forEach(function (p) {
-        if (pinned(p) || p === drag) return;
-        if (p.y > floorOf(p)) p.y = floorOf(p);
-        p.x = Math.max(p.r, Math.min(WW - p.r, p.x));
-        solid(p);
-        // Grip: a planted foot doesn't slide back (v4).
-        if (p.owner && p.gnd && (p.x - p.sx) * p.owner.dir < 0) p.x = p.sx;
-      });
+      bounds(held);
     }
+    // Sticks are rigid: a last pass on the sticks alone, then the floor and
+    // the mock once more.
+    for (var r2 = 0; r2 < 6; r2++) {
+      C.forEach(function (c) {
+        if (!c.stick || c.k !== 1) return;
+        var dx = c.b.x - c.a.x, dy = c.b.y - c.a.y, dd = Math.hypot(dx, dy) || .001, df = (dd - lenOf(c)) / dd;
+        var wa = pinned(c.a) ? 0 : pinned(c.b) ? 1 : .5, wb = 1 - wa;
+        c.a.x += dx * df * wa; c.a.y += dy * df * wa; c.b.x -= dx * df * wb; c.b.y -= dy * df * wb;
+      });
+      if (r2 < 5) bounds(held);
+    }
+    bounds(held);
 
     // A hard landing breaks a part off a creature (v4).
     var hits = [];
@@ -739,6 +781,10 @@
   }
 
   // TEMPORARY: read-only state for checking from the console.
+  // TEMPORARY: worst creature stick stretch, in % of its length.
+  window.homeFallStretch = function () {
+    var m = 0; C.forEach(function (c) { if (c.stick && c.u) m = Math.max(m, Math.abs(dist(c.a, c.b) - lenOf(c)) / lenOf(c)); }); return Math.round(m * 1000) / 10;
+  };
   window.homeFall = function () {
     return { cam: Math.round(cam), free: Math.round(freeFloor(null) * 100), balls: P.filter(function (p) { return p.ball; }).length,
       crs: crs.map(function (c) { return { name: c.name, adm: c.adm, peek: c.peek, cx: Math.round(c.cx), inView: inView(c), state: c.state, dir: c.dir, hur: c.hur, slot: Math.round(c.slot), down: !!c.down, air: c.air, n: c.pts.length, ys: c.pts.map(function (p) { return Math.round(p.y); }) }; }),
