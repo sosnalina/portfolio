@@ -133,7 +133,7 @@
    design's own coordinates, read from the Figma node. */
 .home-previously {
   --home-previously-top: 204px;
-  --home-previously-height: 573px;
+  --home-previously-height: 528px;
   --home-previously-column-gap: 168px;
   --home-previously-about-width: 248px;
   --home-previously-portrait-width: 206px;
@@ -144,7 +144,7 @@
   --home-previously-icon-size: 19px;
   --home-previously-roles-width: 505px;
   /* Lines, rows and the resume link are spread evenly down the column. */
-  --home-previously-roles-gap: 29.93px;
+  --home-previously-roles-gap: 26.93px;
   --home-previously-years-width: 167px;
   --home-previously-years-gap: 2px;
   --home-previously-job-gap: 7px;
