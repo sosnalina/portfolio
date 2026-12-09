@@ -1,6 +1,7 @@
 /* Home nav — Figma group 2572:13041, instance in Template / Landing
-   2591:30804. Fixed, 100px from the bottom, 140px from the left (Hadar,
-   8 Dec). 188 × 32 box; each label is centred on a fixed x, as in Figma.
+   2591:30804. Fixed, top left: 100px from the top, 140px from the left
+   (Hadar, 9 Dec; was bottom left). 188 × 32 box; each label is centred on
+   a fixed x, as in Figma.
 
    The wavy underline marks the active item (spec §3.2): Dossiers on the
    landing and dossiers, Previously on Previously. Its colour follows the
@@ -22,7 +23,7 @@
 
   position: fixed;
   left: var(--home-edge-inline);
-  bottom: var(--home-edge-block);
+  top: var(--home-edge-block);
   z-index: 2;
   width: var(--home-nav-width);
   height: var(--home-nav-height);
@@ -75,7 +76,10 @@
 }
 
 @media (max-width: 600px) {
+  /* Mobile layout isn't designed yet: the nav stays at the bottom so it
+     doesn't collide with the top bar. */
   .home-nav {
+    top: auto;
     left: var(--spacing-32);
     bottom: var(--spacing-32);
   }

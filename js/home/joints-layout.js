@@ -1,118 +1,69 @@
 (function () {
-  // STATIC SIMULATION of the landing joints layout (Hadar, 8 Dec) — to judge
-  // the "list of structures that fills the space" idea before the Matter.js
-  // scene. No physics, no motion.
+  // Landing joints drawing — static (phase 1). Hadar's composition, Figma
+  // frame "מסגרת" (2624:31508), copied 1:1 (home-page-spec §7, 9 Dec).
   //
-  // The rule being tested:
-  // - The scene is a list of structures, not one fixed picture. A structure
-  //   (sticks + joints, or a small cluster of circles) is placed whole or
-  //   not at all; its own geometry never changes.
-  // - Area: from 100px after the landing text block to 88px past the right
-  //   screen edge; vertical band as below.
-  // - Size comes from height: the drawing fits between the top bar's bottom
-  //   edge and 100px above the screen bottom, scale capped at 1.25 with no
-  //   floor (Hadar, 8 Dec QA: it must not rise to the top bar).
-  // - Width (Hadar, 8 Dec, second QA): more drawing towards the headline,
-  //   right edge unchanged (see layout()).
-  // - Hadar's drawing (Figma 2591:31427, 784 × 701) is the anchor block,
-  //   pinned to the right so its right edge is cut by the screen exactly as
-  //   on the artboard. On narrow screens, structures whose left edge falls
-  //   left of the area are dropped. On wide screens, the free space on the
-  //   left is filled from the extension list, column by column, until the
-  //   next structure no longer fits.
-  // - The extension list repeats structures from the drawing, mirrored, only
-  //   because nothing else is drawn yet. Hadar draws the real ones.
+  // Coordinates are the frame's own: 946 × 590, which sits at x 624, y 155
+  // on the 1440 × 900 landing. The frame clips, so only what is inside it
+  // is drawn.
   //
-  // Geometry is traced from the drawing, in its own 784 × 701 coordinates.
-  // Stick and joint look: Hadar's stick, Figma 2612:31457 (8 Dec).
+  // Placement rule:
+  // - Vertical: the frame is centred on the screen's height, as on the
+  //   artboard (155 + 590 / 2 = 450). If the screen is shorter than the
+  //   artboard, the drawing shrinks so its top and bottom margins keep the
+  //   artboard's 155px proportion (Hadar, 8 Dec: smaller is fine).
+  // - Horizontal: its left edge keeps the artboard's 68px gap after the
+  //   landing text block. At 1440 wide this puts the right edge 130px past
+  //   the screen, cut by it (spec §7.1).
+  //
+  // Hinges: where two sticks meet, Figma has the two joints a few px apart;
+  // Hadar wants them on one point, like a hinge (9 Dec). The shared points
+  // below are the midpoint of the two Figma joint centres.
+  //
+  // Stick look (spec §7.1, locked 8 Dec): a fully rounded bar, opaque, no
+  // stroke; a joint centred on each end, 0.6875 of the thickness across.
+  // Drawing order = Figma layer order, so where two sticks meet, the joint
+  // of the stick on top shows.
 
-  var WORLD_W = 784;
-  var WORLD_H = 701;
-  var OVERHANG = 88;
-  var EDGE = 100;
-  var SCALE_MAX = 1.25;
-  var TEXT_GAP = 100;
-  var COLUMN_GAP = 40;
+  var FRAME = { x: 624, y: 155, w: 945.89, h: 590 };
+  var ARTBOARD_H = 900;
+  var TEXT_GAP = 68;
+  var STICK_W = 27.128;
+  var JOINT_D = 18.651;
+  var R = JOINT_D / 2;
 
-  var C = {
-    stickGreen: "#a6d6b6", stickBeige: "#d6c8b5", stickGreige: "#bdbbad",
-    stickMint: "#b3d2b0", stickSage: "#a0b998", stickOlive: "#99ab84",
-    blue: "#4b70d2", red: "#e63425", yellow: "#f2c844", white: "#ffffff",
-    black: "#191814", green: "#82bb94", redBrown: "#c5604f", crimson: "#d53753",
-    grey: "#9ba3b4", beige: "#e6d5a1",
-    // Joint colour where the drawing has none: the grey of Hadar's stick
-    // (Figma 2612:31457).
-    jointGrey: "#d9d9d9"
-  };
-
-  // A stick carries a joint at each end, centred on the end (Hadar's stick,
-  // Figma 2612:31457): a joint per stick, so where two sticks meet, the
-  // joint of the stick drawn last shows.
+  // Landing coordinates (1440 × 900), joint centre to joint centre.
   function stick(x1, y1, x2, y2, color, j1, j2) {
-    return { t: "stick", x1: x1, y1: y1, x2: x2, y2: y2, c: color, j1: j1 || C.jointGrey, j2: j2 || C.jointGrey };
+    return { t: "stick", x1: x1, y1: y1, x2: x2, y2: y2, c: color, j1: j1, j2: j2 };
   }
   function dot(x, y, color) { return { t: "circle", x: x, y: y, c: color }; }
 
-  // Structures traced from the drawing (anchor block). The drawing's black
-  // lines and dotted marks are left out (Hadar, 8 Dec). Joint colours come
-  // from the drawing's circle nearest each stick end.
-  var STRUCTURES = [
-    { id: "v-pair", parts: [stick(248, 186, 293, 82, C.stickBeige, C.red, C.yellow),
-      stick(112, 98, 262, 184, C.stickGreen, C.blue, C.red)] },
-    { id: "long-bar", parts: [stick(418, 93, 672, 93, C.stickBeige, C.blue, C.white)] },
-    { id: "cross", parts: [stick(330, 268, 522, 210, C.stickGreige, C.white),
-      stick(507, 170, 507, 232, C.stickMint, C.red), dot(507, 214, C.yellow)] },
-    { id: "upright", parts: [stick(591, 255, 591, 360, C.stickSage, C.green, C.black)] },
-    { id: "slope", parts: [stick(280, 428, 422, 520, C.stickOlive, C.grey, C.red)] },
-    { id: "c1", parts: [dot(249, 29, C.crimson), dot(249, 14, C.black)] },
-    { id: "c2", parts: [dot(170, 182, C.red)] },
-    { id: "c3", parts: [dot(419, 146, C.beige), dot(419, 128, C.grey)] },
-    { id: "c4", parts: [dot(418, 188, C.crimson)] },
-    { id: "c5", parts: [dot(168, 267, C.green), dot(168, 280, C.crimson)] },
-    { id: "c6", parts: [dot(648, 146, C.redBrown)] },
-    { id: "c7", parts: [dot(755, 11, C.green)] },
-    { id: "c8", parts: [dot(719, 68, C.beige), dot(720, 49, C.yellow)] },
-    { id: "c9", parts: [dot(757, 181, C.green), dot(757, 199, C.yellow)] },
-    { id: "c10", parts: [dot(430, 336, C.beige), dot(419, 348, C.grey)] },
-    { id: "c11", parts: [dot(386, 377, C.blue)] },
-    { id: "c12", parts: [dot(85, 430, C.yellow)] },
-    { id: "c13", parts: [dot(591, 434, C.white)] },
-    { id: "c14", parts: [dot(677, 452, C.beige), dot(678, 436, C.grey)] },
-    { id: "c15", parts: [dot(420, 571, C.beige), dot(420, 554, C.blue)] },
-    { id: "c16", parts: [dot(169, 569, C.grey)] },
-    { id: "c17", parts: [dot(167, 603, C.grey)] },
-    { id: "c18", parts: [dot(337, 601, C.white)] }
+  var PARTS = [
+    stick(663.51, 285.51, 757.66, 338.91, "#ffffff", "#e45d5a", "#99ab84"), // 2624:31510
+    stick(785.75, 288.36, 757.66, 338.91, "#393a3d", "#ffffff", "#99ab84"), // 2624:31521
+    stick(880.65, 541.65, 972.91, 598.14, "#ffffff", "#e45d5a", "#99ab84"), // 2624:31524
+    stick(1166.88, 230.88, 1255.64, 292.74, "#fccb5a", "#ffffff", "#456efe"), // 2624:31527
+    stick(881.75, 214.81, 987.57, 192.32, "#f7cac9", "#ffffff", "#99ab84"), // 2624:31545
+    stick(1382.56, 292.56, 1490.75, 292.56, "#ffffff", "#e45d5a", "#99ab84"), // 2624:31568
+    stick(759.39, 671.17, 865.93, 689.96, "#dccebc", "#e45d5a", "#062181"), // 2624:31551
+    stick(974.97, 432.59, 1080.06, 400.00, "#456efe", "#f7cac9", "#99ab84"), // 2624:31533
+    stick(1080.06, 400.00, 1081.80, 343.56, "#393a3d", "#fccb5a", "#99ab84"), // 2624:31536
+    stick(900.55, 406.18, 860.18, 444.70, "#fccb5a", "#ffffff", "#cfe8d1"), // 2624:31604
+    stick(1245.83, 665.27, 1282.81, 706.80, "#456efe", "#ffffff", "#cfe8d1"), // 2624:31557
+    stick(1245.83, 665.27, 1285.86, 626.36, "#f7cac9", "#ffffff", "#393a3d"), // 2624:31564
+    stick(1218.63, 470.82, 1170.83, 520.92, "#dccebc", "#ffffff", "#99ab84"), // 2624:31539
+    stick(1260.28, 545.22, 1170.83, 520.92, "#393a3d", "#f7cac9", "#99ab84"), // 2624:31542
+    stick(1295.10, 429.24, 1364.33, 346.10, "#e45d5a", "#fccb5a", "#cfe8d1"), // 2624:31530
+    // Loose circles (joint-sized).
+    dot(948.33, 271.33, "#062181"), dot(885.28, 336.50, "#d53753"),
+    dot(723.61, 421.53, "#dccebc"), dot(1011.26, 478.22, "#fccb5a"),
+    dot(1503.63, 510.77, "#393a3d"), dot(1275.33, 377.33, "#99ab84"),
+    dot(1049.33, 497.33, "#dccebc"), dot(1118.33, 563.33, "#456efe"),
+    dot(1100.33, 655.33, "#e45d5a"), dot(1389.33, 482.33, "#dccebc"),
+    dot(1127.79, 314.45, "#99ab84"), dot(1340.33, 260.33, "#393a3d"),
+    dot(1227.52, 408.93, "#ffffff"), dot(1410.33, 362.33, "#f7cac9"),
+    dot(777.33, 495.33, "#ffffff"), dot(1360.33, 526.33, "#d53753"),
+    dot(637.33, 552.33, "#393a3d"), dot(791.33, 546.33, "#456efe")
   ];
-
-  // Extension list for wide screens, in order: structures reused, mirrored,
-  // stacked into columns. Each column = ids top to bottom.
-  var EXTENSION_COLUMNS = [
-    ["slope", "c11", "v-pair"],
-    ["upright", "c5", "c12", "cross"],
-    ["long-bar", "c10"],
-    ["v-pair", "c3", "slope"]
-  ];
-
-  // Hadar's stick (Figma 2612:31457): 25.841 thick, fully rounded, opaque,
-  // no stroke; joints 17.766 across (0.6875 of the thickness). Loose
-  // circles take the joint size (Hadar, 8 Dec).
-  var STICK_W = 25.841;
-  var R = 17.766 / 2;
-
-  function bbox(s) {
-    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    s.parts.forEach(function (p) {
-      var h = STICK_W / 2;
-      var xs = p.t === "circle" ? [p.x - R, p.x + R] : [Math.min(p.x1, p.x2) - h, Math.max(p.x1, p.x2) + h];
-      var ys = p.t === "circle" ? [p.y - R, p.y + R] : [Math.min(p.y1, p.y2) - h, Math.max(p.y1, p.y2) + h];
-      x0 = Math.min(x0, xs[0]); x1 = Math.max(x1, xs[1]);
-      y0 = Math.min(y0, ys[0]); y1 = Math.max(y1, ys[1]);
-    });
-    return { x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0 };
-  }
-
-  var byId = {};
-  STRUCTURES.forEach(function (s) { s.box = bbox(s); byId[s.id] = s; });
 
   var NS = "http://www.w3.org/2000/svg";
   function el(name, attrs) {
@@ -121,91 +72,42 @@
     return e;
   }
 
-  // Draw one structure into group g; (ox, oy) moves it, mirror flips it
-  // around its own box.
-  function draw(g, s, ox, oy, mirror) {
-    var b = s.box;
-    function X(x) { return ox + (mirror ? b.x1 - (x - b.x0) : x); }
-    function Y(y) { return oy + y; }
-    s.parts.forEach(function (p) {
-      if (p.t === "stick") {
-        g.appendChild(el("line", { x1: X(p.x1), y1: Y(p.y1), x2: X(p.x2), y2: Y(p.y2), stroke: p.c, "stroke-width": STICK_W, "stroke-linecap": "round" }));
-        g.appendChild(el("circle", { cx: X(p.x1), cy: Y(p.y1), r: R, fill: p.j1 }));
-        g.appendChild(el("circle", { cx: X(p.x2), cy: Y(p.y2), r: R, fill: p.j2 }));
-      } else if (p.t === "circle") {
-        g.appendChild(el("circle", { cx: X(p.x), cy: Y(p.y), r: R, fill: p.c }));
-      }
-    });
-  }
-
-  // Place structures for a given scale and area. Returns placements with
-  // their world-space left/right edges, plus the world → screen offset.
-  // nearest: add a column when that brings the drawn width closer to the
-  // area's width, even if it overshoots the left edge a little.
-  function plan(W, s, areaLeft, areaRight, nearest) {
-    var tx = areaRight - WORLD_W * s;
-    var worldLeft = (areaLeft - tx) / s;
-    var placed = [];
-    function place(st, ox, oy, mirror) {
-      placed.push({ st: st, ox: ox, oy: oy, mirror: mirror, x0: ox + st.box.x0, x1: ox + st.box.x1 });
-    }
-
-    // 1. Anchor block: keep every structure that fits whole.
-    STRUCTURES.forEach(function (st) {
-      if (st.box.x0 >= worldLeft) place(st, 0, 0, false);
-    });
-
-    // 2. Extension: fill leftwards, one column at a time, while a whole
-    //    column fits. Columns are mirrored so repeats read less as copies.
-    var anchorLeft = Math.min.apply(null, STRUCTURES.map(function (st) { return st.box.x0; }));
-    var cursor = anchorLeft - COLUMN_GAP;
-    for (var c = 0; c < EXTENSION_COLUMNS.length; c++) {
-      var ids = EXTENSION_COLUMNS[c];
-      var colW = Math.max.apply(null, ids.map(function (id) { return byId[id].box.w; }));
-      var over = worldLeft - (cursor - colW);
-      if (over > (nearest ? colW / 2 : 0)) break;
-      var totalH = ids.reduce(function (sum, id) { return sum + byId[id].box.h; }, 0);
-      var gap = (WORLD_H - totalH) / (ids.length + 1);
-      var y = gap;
-      ids.forEach(function (id) {
-        var st = byId[id];
-        var ox = cursor - colW + (colW - st.box.w) / 2 - st.box.x0;
-        place(st, ox, y - st.box.y0, true);
-        y += st.box.h + gap;
-      });
-      cursor -= colW + COLUMN_GAP;
-    }
-    return { placed: placed, tx: tx };
-  }
-
   function layout(svg) {
     var W = window.innerWidth;
     var H = window.innerHeight;
-    var right = W + OVERHANG;
+    var margin = FRAME.y / ARTBOARD_H;
+    var s = Math.min(1, (H * (1 - 2 * margin)) / FRAME.h);
 
-    // Height (Hadar, 8 Dec QA): the drawing starts below the top bar's
-    // bottom edge, never at its height, and ends 100px above the bottom.
-    var topBar = document.querySelector(".top-bar");
-    var bandTop = Math.max(EDGE, topBar ? topBar.getBoundingClientRect().bottom : EDGE);
-    var bandH = H - bandTop - EDGE;
-    var s = Math.min(SCALE_MAX, bandH / WORLD_H);
-
-    // Width (Hadar, 8 Dec, second QA): the right edge stays where it is,
-    // cut by the screen edge (88px spill); the drawing fills leftwards up to
-    // TEXT_GAP after the landing text block.
     var text = document.querySelector(".home-landing__text-block");
-    var areaLeft = (text ? text.getBoundingClientRect().right : 0) + TEXT_GAP;
-    var result = plan(W, s, areaLeft, right, true);
+    var left = (text ? text.getBoundingClientRect().right : FRAME.x - TEXT_GAP) + TEXT_GAP;
+    var top = (H - FRAME.h * s) / 2;
+    var right = left + FRAME.w * s;
 
-    svg.setAttribute("width", W + OVERHANG);
+    svg.setAttribute("width", Math.max(W, right));
     svg.setAttribute("height", H);
-    svg.setAttribute("viewBox", "0 0 " + (W + OVERHANG) + " " + H);
+    svg.setAttribute("viewBox", "0 0 " + Math.max(W, right) + " " + H);
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    var g = el("g", {});
-    var ty = bandTop + (bandH - WORLD_H * s) / 2;
-    g.setAttribute("transform", "translate(" + result.tx + " " + ty + ") scale(" + s + ")");
+
+    // The frame clips its contents, as in Figma.
+    var clip = el("clipPath", { id: "home-joints-frame" });
+    clip.appendChild(el("rect", { x: FRAME.x, y: FRAME.y, width: FRAME.w, height: FRAME.h }));
+    svg.appendChild(clip);
+
+    var g = el("g", {
+      transform: "translate(" + left + " " + top + ") scale(" + s + ") translate(" + -FRAME.x + " " + -FRAME.y + ")",
+      "clip-path": "url(#home-joints-frame)"
+    });
     svg.appendChild(g);
-    result.placed.forEach(function (q) { draw(g, q.st, q.ox, q.oy, q.mirror); });
+
+    PARTS.forEach(function (p) {
+      if (p.t === "stick") {
+        g.appendChild(el("line", { x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, stroke: p.c, "stroke-width": STICK_W, "stroke-linecap": "round" }));
+        g.appendChild(el("circle", { cx: p.x1, cy: p.y1, r: R, fill: p.j1 }));
+        g.appendChild(el("circle", { cx: p.x2, cy: p.y2, r: R, fill: p.j2 }));
+      } else {
+        g.appendChild(el("circle", { cx: p.x, cy: p.y, r: R, fill: p.c }));
+      }
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -214,9 +116,7 @@
     layout(svg);
     var t;
     window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () { layout(svg); }, 100); });
-    // The weather row shows only once Open-Meteo answers; the top bar then
-    // grows, so the band below it changes.
-    var weather = document.querySelector("[data-top-bar='weather']");
-    if (weather) new MutationObserver(function () { layout(svg); }).observe(weather, { attributes: true, attributeFilter: ["hidden"] });
+    // Literata loads after first paint and changes the text block's width.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(svg); });
   });
 })();

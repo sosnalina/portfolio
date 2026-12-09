@@ -1,7 +1,7 @@
 {#
   Home page dossier — one section per case study (home-page-spec §8).
   Figma: Template / Work (2591:28215), unit "Unit / Bill Pay (image + text)"
-  (2591:28223), 880.24 × 393.34, centred in the section on both axes.
+  (2591:28223, 9 Dec), 880.24 × 393.34, centred in the section on both axes.
 
   The visual half (left) comes in through caller(): Bill Pay passes the
   opening mock, the others pass a white placeholder.
@@ -19,14 +19,10 @@
       {{ caller() }}
     </div>
     <div class="dossier-unit__text-column">
-      <div class="dossier-unit__title-block">
-        <p class="dossier-unit__label">{{ label }}</p>
-        <p class="dossier-unit__title">{{ title }}</p>
-      </div>
-      <div class="dossier-unit__body-block">
-        <p class="dossier-unit__body">{{ body }}</p>
-        <p class="dossier-unit__role">{{ role }}</p>
-      </div>
+      <p class="dossier-unit__label">{{ label }}</p>
+      <p class="dossier-unit__title">{{ title }}</p>
+      <p class="dossier-unit__body">{{ body }}</p>
+      <p class="dossier-unit__role">{{ role }}</p>
     </div>
   {% if href %}</a>{% else %}</div>{% endif %}
 </section>

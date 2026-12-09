@@ -12,6 +12,13 @@
 .dossier-unit {
   --dossier-unit-width: 880.24px;
   --dossier-unit-height: 393.34px;
+  /* The visual's box: Figma "Pay bills - post signup" (2591:28315, 9 Dec),
+     414.28 × 287.69 at (-18, 63). Shared by the Bill Pay mock and the
+     placeholder visuals. */
+  --dossier-mock-left: -18px;
+  --dossier-mock-top: 63px;
+  --dossier-mock-width: 414.28px;
+  --dossier-mock-height: 287.69px;
 
   position: relative;
   display: block;
@@ -28,11 +35,12 @@
 
 /* ---------- Text column (Figma 2591:28329) ---------- */
 
+/* One column, 32px between label, title, body and role (Hadar, 9 Dec: the
+   template for every case study). Top-aligned with the mock. */
 .dossier-unit__text-column {
   --dossier-text-left: 475.24px;
-  --dossier-text-top: 71.19px;
+  --dossier-text-top: 63px;
   --dossier-text-width: 405px;
-  --dossier-title-block-width: 364px;
 
   position: absolute;
   left: var(--dossier-text-left);
@@ -41,19 +49,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-32);
-}
-
-.dossier-unit__title-block {
-  width: var(--dossier-title-block-width);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-16);
-}
-
-.dossier-unit__body-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-16);
 }
 
 .dossier-unit__label {
@@ -79,18 +74,15 @@
 /* ---------- Bill Pay visual ---------- */
 
 /* The Bill Pay opening mock (hero-mock.html, the article hero's iframe),
-   scaled down to Figma "Pay bills - post signup" (2591:28315):
-   342.28 × 237.69 at (0, 105) → scale 342.28 / 800 = 0.42785. */
+   scaled down to Figma "Pay bills - post signup" (2591:28315, 9 Dec):
+   scale 414.28 / 800 = 0.51785. */
 .dossier-visual__mock {
-  --dossier-mock-top: 105px;
-  --dossier-mock-width: 342.28px;
-  --dossier-mock-height: 237.69px;
-  --dossier-mock-scale: 0.42785;
+  --dossier-mock-scale: 0.51785;
   /* The article mock frame's corner (mock-frame.css), at this scale. */
-  --dossier-mock-radius: calc(35.4461538462px * 800 / 1440 * 0.42785);
+  --dossier-mock-radius: calc(35.4461538462px * 800 / 1440 * 0.51785);
 
   position: absolute;
-  left: 0;
+  left: var(--dossier-mock-left);
   top: var(--dossier-mock-top);
   width: var(--dossier-mock-width);
   height: var(--dossier-mock-height);
@@ -116,17 +108,15 @@
 
 /* ---------- Placeholder visual (Personetics, CP) ---------- */
 
-/* White until the real images exist (Hadar, 8 Dec). Covers the visual
-   half of the unit: from its left edge to 30px before the text column. */
+/* White until the real images exist (Hadar, 8 Dec). Takes the Bill Pay
+   mock's box, so every dossier keeps the same template (9 Dec). */
 .dossier-visual__placeholder {
-  --dossier-placeholder-width: 445.24px;
-
   position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--dossier-placeholder-width);
-  height: 100%;
-  border-radius: var(--dossier-mock-radius, var(--spacing-8));
+  left: var(--dossier-mock-left);
+  top: var(--dossier-mock-top);
+  width: var(--dossier-mock-width);
+  height: var(--dossier-mock-height);
+  border-radius: var(--spacing-8);
   background: var(--primitive-white);
 }
 

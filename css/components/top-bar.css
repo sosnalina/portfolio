@@ -1,24 +1,29 @@
-/* Top bar — Figma component "Top bar" (2590:3008). Fixed; never scrolls
-   (home-page-spec §3.1). Row 1: HERZLIYA / local time / date. Row 2:
-   temperature + weather icon, shown only once Open-Meteo answers
+/* Top bar — Figma component "Top bar" (2590:3008), instance on Template /
+   Landing (2591:30803). Fixed; never scrolls (home-page-spec §3.1).
+   One line (Hadar, 9 Dec): HERZLIYA / temperature + icon / time / date.
+   The weather part and its separator show only once Open-Meteo answers
    (js/home/top-bar.js); hidden otherwise, never empty or "Loading".
-   Position: 100px from the top, 140px from the left (Hadar, 8 Dec — the
-   component description in Figma still says 60px; the 100px is current). */
+
+   Position (Hadar, 9 Dec): top right. Its right edge sits as far from the
+   right screen edge as the nav and headline sit from the left, and its
+   text line is aligned with the nav's text line. */
 
 .top-bar {
   position: fixed;
   top: var(--home-edge-block);
-  left: var(--home-edge-inline);
+  right: var(--home-edge-inline);
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-8);
   color: var(--primitive-black);
 }
 
-.top-bar__place-time {
+/* Line box 16px tall, Figma's auto line height for 11px Literata, so its
+   text line sits on the nav's (also a 16px box from the same top). */
+.top-bar__line {
+  --top-bar-line-height: 16px;
+
   display: flex;
+  height: var(--top-bar-line-height);
+  align-items: center;
   gap: var(--spacing-8);
   font: var(--text-top-bar);
   letter-spacing: var(--tracking-top-bar);
@@ -32,18 +37,25 @@
 }
 
 .top-bar__weather {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.top-bar__weather[hidden] {
+  display: none;
+}
+
+/* Temperature + icon (Figma "Weather" frame): 6px apart, centred, no
+   letter-spacing on the temperature. */
+.top-bar__weather-reading {
   --top-bar-weather-gap: 6px;
   --top-bar-weather-icon-size: 12px;
 
   display: flex;
   align-items: center;
   gap: var(--top-bar-weather-gap);
-  font: var(--text-top-bar-weather);
-  white-space: nowrap;
-}
-
-.top-bar__weather[hidden] {
-  display: none;
+  letter-spacing: normal;
 }
 
 /* Placeholder icon (Figma "Weather icon (placeholder)", 2590:3017) until
@@ -60,6 +72,7 @@
   .top-bar {
     position: absolute;
     top: var(--spacing-32);
+    right: auto;
     left: var(--spacing-32);
   }
 }

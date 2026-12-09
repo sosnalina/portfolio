@@ -134,18 +134,17 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
   display: none;
 }
 
-/* Text block (Figma 2591:30810, locked). Anchored to the nav: its bottom
-   sits 70px above the nav's top edge (Hadar, 8 Dec). */
+/* Text block (Figma 2624:31608; Hadar, 9 Dec). On the 140px line. The
+   headline is centred on the screen's height; the byline hangs 32px below
+   it, so its height never pushes the headline off centre. */
 .home-landing__text-block {
   --home-text-block-width: 416px;
 
   position: absolute;
   left: var(--home-edge-inline);
-  bottom: calc(var(--home-edge-block) + var(--home-nav-height) + var(--home-landing-text-gap));
+  top: 50%;
   width: var(--home-text-block-width);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-32);
+  transform: translateY(-50%);
 }
 
 .home-landing__headline {
@@ -154,6 +153,9 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
 }
 
 .home-landing__byline {
+  position: absolute;
+  top: calc(100% + var(--spacing-32));
+  left: 0;
   font: var(--text-home-byline);
   letter-spacing: var(--tracking-home-byline);
   color: var(--primitive-black);
@@ -201,7 +203,13 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
   .home-landing__text-block {
     position: relative;
     left: auto;
-    bottom: auto;
+    top: auto;
     width: auto;
+    transform: none;
+  }
+
+  .home-landing__byline {
+    position: static;
+    margin-top: var(--spacing-32);
   }
 }
