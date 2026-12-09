@@ -43,6 +43,8 @@ VP Product / VP Product Design hiring for a PM–designer hybrid role, arriving 
 - **Previously** in the nav auto-scrolls right to the Previously section from anywhere.
 - Each section is one viewport wide; content unit centred horizontally.
 - **Between projects (Hadar, 8 Dec QA):** the distance between consecutive dossier units (Bill Pay → Personetics, Personetics → CP) is **50px less** than in the 8 Dec build, so while scrolling the next project enters sooner. A project's edge may show at rest; Hadar is fine with that. CP → Previously is unchanged.
+- **Scale (Hadar, 9 Dec):** the page is designed at 1440 × 900 and scaled as one piece (text, nav, drawing, units) to the browser window, by whichever side runs out first. A big screen shows the laptop picture, larger. Screen size and window proportion are two separate questions: scale answers size; the rules below answer proportion.
+- **Wider-than-design windows (Hadar, 9 Dec):** extra width first shows more of the landing drawing, up to the drawing's 1100 cap; past that, nav, headline and top bar move in from both sides by the same amount.
 - Mobile: everything becomes vertical scroll.
 
 ## 3. Fixed layer (never scrolls)
@@ -151,7 +153,7 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
   - No black lines or dotted marks in the static drawing.
   - Colours (frame `2624:31508`, 9 Dec): sticks white `#FFFFFF`, dark `#393A3D`, yellow `#FCCB5A`, pink `#F7CAC9`, beige `#DCCEBC`, blue `#456EFE`, red `#E45D5A`; joints and loose circles add sage `#99AB84`, navy `#062181`, crimson `#D53753`, light green `#CFE8D1`.
   - No stick in the Bill Pay green (Hadar, 9 Dec): it would vanish on the Bill Pay section.
-- **Wide screens (Hadar, 9 Dec):** sticks keep their size relative to the text, no gap between headline and drawing, the right edge stays cut, the drawing never covers the text. So wider screens show more drawing, not a bigger one: the composition is a wide strip (Figma copy "מסגרת — רחב (עותק)" `2634:5789`, 2000 wide, still to be checked by Hadar) that starts 68px after the text block and is cut wherever the screen ends.
+- **Wide windows (Hadar, 9 Dec):** sticks keep their size relative to the text, no gap between headline and drawing, the right edge stays cut, the drawing never covers the text. The drawing starts 68px after the text block and runs to 130px past the screen edge; only parts that fit whole up to that line are drawn, never sliced. Its full width is capped at **1100** (Hadar is composing it in Figma, frame `2634:5791`, 9 Dec).
 - **Creature cap (Hadar, 9 Dec; number not set):** a fixed number of creatures. Pieces beyond it (wide screens) fall to the floor, break apart and stay behind: they can't move.
 - **Creature set (Hadar, 9 Dec, Bill Pay floor sketch on the artboard):** about 5 creatures, one more is possible. Some fall as they are; some sticks shorten so they can join another piece. Not all creatures alike. Each has its own way of moving; at least one moves like a worm.
 - **Dossier panels are teasers** (Hadar, 8 Dec): the creatures moving across them is fine; the reading happens in the article.
