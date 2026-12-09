@@ -19,9 +19,52 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
   display: none;
 }
 
+/* Scale (Hadar, 9 Dec): the page is designed at 1440 × 900 and scaled as
+   one piece to the window — by whichever side runs out first — so a big
+   screen shows the laptop picture, larger. js/home/home-page.js sets
+   --home-scale; --home-stage-width/-height are the window in design px.
+   Extra width left over after scaling goes into the side margins once the
+   landing is wider than --home-landing-max-width: nav, headline and top
+   bar move in by the same amount from both sides (--home-edge-x). */
 .home-page {
+  --home-scale: 1;
+  --home-stage-width: calc(100vw / var(--home-scale));
+  --home-stage-height: calc(100vh / var(--home-scale));
+  --home-edge-x: max(
+    var(--home-edge-inline),
+    calc(var(--home-edge-inline) + var(--home-stage-width) - var(--home-landing-max-width))
+  );
+
   overflow-y: hidden;
   color: var(--primitive-black);
+}
+
+/* One stage per section, and one for the fixed layer: the window in design
+   px, scaled up or down from its top-left corner. */
+.home-stage,
+.home-fixed-stage {
+  width: var(--home-stage-width);
+  height: var(--home-stage-height);
+  transform: scale(var(--home-scale));
+  transform-origin: 0 0;
+}
+
+.home-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.home-fixed-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.home-fixed-stage > * {
+  pointer-events: auto;
 }
 
 .home-backdrop {
@@ -141,7 +184,7 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
   --home-text-block-width: 416px;
 
   position: absolute;
-  left: var(--home-edge-inline);
+  left: var(--home-edge-x);
   top: 50%;
   width: var(--home-text-block-width);
   transform: translateY(-50%);
@@ -166,6 +209,15 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
 @media (max-width: 600px) {
   .home-page {
     overflow-y: auto;
+  }
+
+  /* No scaling on phones: the stages step out of the way. */
+  .home-stage,
+  .home-fixed-stage {
+    position: static;
+    width: auto;
+    height: auto;
+    transform: none;
   }
 
   .home-track {

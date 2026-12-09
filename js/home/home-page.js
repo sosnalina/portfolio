@@ -12,6 +12,7 @@
   // 2. Landing grid opacity = max(0, 1 - progress × 1.6) (spec §6).
   // 3. Nav: active item and its click targets.
   // 4. Keyboard arrows scroll, smoothly, through Lenis.
+  // 5. Scale: the whole page is scaled to the window (see applyScale).
 
   // ---- Approved reference (spec §6), unchanged ----
   function hex(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
@@ -48,7 +49,25 @@
     return hex(v);
   }
 
+  // ---- Scale (Hadar, 9 Dec) ----
+  // The page is designed at 1440 × 900 and scaled as one piece to the
+  // window, by whichever side runs out first, so a big screen shows the
+  // laptop picture, larger. CSS does the rest from --home-scale
+  // (home-page.css). Phones (≤ 600px) are not scaled.
+  var BASE_W = 1440;
+  var BASE_H = 900;
+
+  function applyScale() {
+    var s = window.matchMedia("(max-width: 600px)").matches ? 1 :
+      Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
+    document.body.style.setProperty("--home-scale", s);
+    return s;
+  }
+  window.homeScale = applyScale;
+
   document.addEventListener("DOMContentLoaded", function () {
+    applyScale();
+    window.addEventListener("resize", applyScale);
     var root = document.documentElement;
     var sections = Array.prototype.slice.call(document.querySelectorAll("[data-home-section]"));
     if (sections.length < 2) return;

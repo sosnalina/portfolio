@@ -21,8 +21,9 @@
   --home-nav-underline-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --home-nav-underline-duration: 450ms;
 
-  position: fixed;
-  left: var(--home-edge-inline);
+  /* Positioned in the fixed, scaled layer (.home-fixed-stage). */
+  position: absolute;
+  left: var(--home-edge-x);
   top: var(--home-edge-block);
   z-index: 2;
   width: var(--home-nav-width);
@@ -79,6 +80,7 @@
   /* Mobile layout isn't designed yet: the nav stays at the bottom so it
      doesn't collide with the top bar. */
   .home-nav {
+    position: fixed;
     top: auto;
     left: var(--spacing-32);
     bottom: var(--spacing-32);

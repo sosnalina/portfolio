@@ -14,6 +14,7 @@
 #}
 {% macro dossier(modifier, href, label, title, body, role, style) %}
 <section class="home-section home-section--dossier home-section--{{ modifier }}" data-home-section="dossier"{% if style %} style="{{ style }}"{% endif %}>
+  <div class="home-stage">
   {% if href %}<a class="dossier-unit" href="{{ href }}">{% else %}<div class="dossier-unit">{% endif %}
     <div class="dossier-unit__visual">
       {{ caller() }}
@@ -25,5 +26,6 @@
       <p class="dossier-unit__role">{{ role }}</p>
     </div>
   {% if href %}</a>{% else %}</div>{% endif %}
+  </div>
 </section>
 {% endmacro %}

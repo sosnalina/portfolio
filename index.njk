@@ -31,6 +31,8 @@ scripts:
 {% block body %}
 <div class="home-backdrop" aria-hidden="true"></div>
 
+{# Fixed layer, scaled with the page (spec §2, 9 Dec). #}
+<div class="home-fixed-stage">
 <header class="top-bar">
   {# One line (Hadar, 9 Dec): city / weather / time / date. The weather part
      and its separator show only once Open-Meteo answers (js/home/top-bar.js). #}
@@ -60,10 +62,12 @@ scripts:
     <path d="M0 2.032 Q2.921 -2.032 5.842 2.032 Q8.763 6.096 11.685 2.032 Q14.606 -2.032 17.527 2.032 Q20.448 6.096 23.369 2.032 Q26.290 -2.032 29.212 2.032 Q32.133 6.096 35.054 2.032 Q37.975 -2.032 40.896 2.032 Q43.817 6.096 46.739 2.032 Q49.660 -2.032 52.581 2.032 Q55.502 6.096 58.423 2.032 Q61.344 -2.032 64.265 2.032 Q67.187 6.096 70.108 2.032 Q73.029 -2.032 75.950 2.032 Q78.871 6.096 81.792 2.032 Q84.714 -2.032 87.635 2.032 Q90.556 6.096 93.477 2.032" />
   </svg>
 </nav>
+</div>
 
 <main class="home-track">
   {# Landing — Figma Template / Landing (2591:30681) #}
   <section class="home-section home-section--landing" data-home-section="landing">
+    <div class="home-stage">
     <div class="home-landing__grid" aria-hidden="true"></div>
     {# Joints: Hadar's composition (Figma 2624:31508), drawn static by
        js/home/joints-layout.js. The flat picture stays for the mobile stack only. #}
@@ -72,6 +76,7 @@ scripts:
     <div class="home-landing__text-block">
       <h1 class="home-landing__headline">Notes on problem framing, product decisions, and building things that scale</h1>
       <p class="home-landing__byline">Hadar Sosna · Product &amp; UX Specialist</p>
+    </div>
     </div>
   </section>
 
@@ -94,6 +99,7 @@ scripts:
 
   {# Previously — no Figma template yet; spec §9. Roles as on the CV. #}
   <section id="previously" class="home-section home-section--previously" data-home-section="previously">
+    <div class="home-stage">
     <div class="home-previously">
       <ul class="home-previously__list">
         <li class="home-previously__role"><span class="home-previously__title">Principal Product Designer</span> <span class="home-previously__meta">Intuit · 2022–2024</span></li>
@@ -106,6 +112,7 @@ scripts:
       </ul>
       {# Per-password CV download isn't wired yet: there is no password gate. #}
       <a class="home-previously__cv" href="#" aria-disabled="true">Full CV</a>
+    </div>
     </div>
   </section>
 </main>

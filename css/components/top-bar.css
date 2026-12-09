@@ -8,10 +8,11 @@
    right screen edge as the nav and headline sit from the left, and its
    text line is aligned with the nav's text line. */
 
+/* Positioned in the fixed, scaled layer (.home-fixed-stage). */
 .top-bar {
-  position: fixed;
+  position: absolute;
   top: var(--home-edge-block);
-  right: var(--home-edge-inline);
+  right: var(--home-edge-x);
   z-index: 2;
   color: var(--primitive-black);
 }

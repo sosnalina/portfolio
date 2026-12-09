@@ -49,12 +49,19 @@
 
   --sizing-content-max: 1056px;
 
-  /* Home page layout (Hadar, 8 Dec): fixed layer sits 100px from the top
-     and bottom edges, 140px from the left. */
+  /* Home page layout, in the 1440 × 900 design's own px (Hadar, 9 Dec).
+     The whole page is scaled to the window (js/home/home-page.js sets
+     --home-scale); these values are before scaling. Nav and top bar sit
+     100px from the top; nav, headline and top bar 140px from the sides. */
+  --home-base-width: 1440px;
+  --home-base-height: 900px;
   --home-edge-block: 100px;
   --home-edge-inline: 140px;
   --home-nav-height: 32px;
-  --home-landing-text-gap: 70px; /* landing text block bottom → nav top */
+  /* Widest the landing gets before its side margins grow: the drawing is
+     capped at 1100 wide (Hadar, 9 Dec), from 68px after the 416px text
+     block to 130px past the screen edge: 140 + 416 + 68 + 1100 − 130. */
+  --home-landing-max-width: 1594px;
   --home-grid-step: 22.5px; /* Figma grid-20px 1; spec Unresolved: 22.5 vs 20 */
 
   --text-heading1: 38px/1.2 "Literata", Georgia, serif;
