@@ -51,7 +51,7 @@
   var need = params.get("need") !== null ? Math.max(0, Math.min(90, +params.get("need"))) / 100 : 0.35;
 
   var cv, ctx, dpr = 1, s = 1, Wd = 1440, Hd = 900, WW = 2880, releaseX = 0;
-  var cam = 0, last = 0, sv = 0, started = false, clock = 0, acc = 0, prevT = 0, rule = 0;
+  var cam = 0, last = 0, sv = 0, scrollDir = 1, started = false, clock = 0, acc = 0, prevT = 0, rule = 0;
   var P = [], C = [], bodies = [], crs = [], rects = [];
   var mouse = null, drag = null, flash = [];
   var seed = 11;
@@ -220,8 +220,8 @@
   // only once let in (the others are on their way out).
   function freeFloor(skip) {
     var iv = [], pad = 20 * K, L = cam, R = cam + Wd;
-    var arriving = 0;
-    crs.forEach(function (c) { if (c === skip) return; var e = spanOf(c); if (!c.adm) return; if (inView(c)) iv.push([e.lo - pad, e.hi + pad]); else arriving += e.hi - e.lo + 2 * pad; });
+    var far = 0;
+    crs.forEach(function (c) { if (c === skip) return; var e = spanOf(c); if (!c.adm) return; if (inView(c)) iv.push([e.lo - pad, e.hi + pad]); else if (arriving(c)) far += e.hi - e.lo + 2 * pad; });
     bodies.forEach(function (b) {
       if (b.fate !== "piece" && b.fate !== "part" && b.fate !== "ball") return;
       if (b.state === "pinned" || !b.pts.some(function (p) { return p.gnd; })) return;
@@ -232,11 +232,12 @@
     var occ = 0, cur = null;
     iv.forEach(function (v) { if (!cur || v[0] > cur[1]) { if (cur) occ += cur[1] - cur[0]; cur = v.slice(); } else cur[1] = Math.max(cur[1], v[1]); });
     if (cur) occ += cur[1] - cur[0];
-    return 1 - (occ + arriving) / Wd;
+    return 1 - (occ + far) / Wd;
   }
 
-  // Let-in creatures count even before they reach the screen.
-  function onScreen(skip) { return crs.filter(function (o) { return o !== skip && o.adm; }); }
+  // Let in and on screen, or let in a moment ago and still walking in.
+  function arriving(o) { return !inView(o) && clock - o.admT < 4; }
+  function onScreen(skip) { return crs.filter(function (o) { return o !== skip && o.adm && (inView(o) || arriving(o)); }); }
 
   function room(c) {
     if (onScreen(c).length >= ON_SCREEN) return false;
@@ -376,6 +377,10 @@
       if (room(c)) { admit(c); move(c, dt); return; }
       c.side = c.cx > cam + Wd / 2 ? 1 : -1;
     }
+    // Out of sight, it waits behind the visitor (the edge the page scrolls
+    // away from), so the scroll doesn't run into it; it comes in as a
+    // latecomer from there.
+    if (!c.peek && !inView(c)) c.side = -scrollDir;
     var e = spanOf(c), half = (e.hi - e.lo) / 2;
     var out = c.side > 0 ? cam + Wd + half + 30 * K : cam - half - 30 * K;
     // The screen moved on while it was peeking: give up and wait again.
@@ -386,7 +391,9 @@
     if (c.peek === 2) {
       // Looking at the crowd, then turning back.
       c.peekT -= dt; c.state = "look";
-      if (c.peekT <= 0) { c.peek = 0; c.retry = 5 + rnd() * 4; c.dir = c.side; c.state = "walk"; }
+      // It looks: room after all → it comes in.
+      if (room(c)) { admit(c); move(c, dt); return; }
+      if (c.peekT <= 0) { c.peek = 0; c.retry = 8 + rnd() * 5; c.dir = c.side; c.state = "walk"; }
     } else if (Math.abs(dx) > 14 * K) {
       c.dir = dx > 0 ? 1 : -1; c.state = "walk"; c.t = .3; c.boost = Math.min(c.tem, 1 + Math.min(2.6, Math.abs(dx) / Wd * 7));
     } else if (c.peek === 1) {
@@ -426,6 +433,10 @@
       }
     }
     if (!c.adm) { waiting(c, dt); return; }
+    // Out of sight for a while (left behind, or thrown off screen): it no
+    // longer holds a place; it queues at the edge with the others.
+    c.outT = inView(c) || c.pts.indexOf(drag) >= 0 ? 0 : (c.outT || 0) + dt;
+    if (c.outT > 3) { c.adm = false; c.peek = 0; c.side = cx > cam + Wd / 2 ? 1 : -1; c.retry = .3 + rnd() * 1.5; c.outT = 0; waiting(c, dt); return; }
 
     var off = cam + Wd / 2 + c.slot - cx;
     var far = Math.abs(off) - .22 * Wd;
@@ -565,6 +576,7 @@
   function step() {
     var dt = 1 / 60;
     clock += dt; sv = cam - last; last = cam;
+    if (Math.abs(sv) > .5) scrollDir = sv > 0 ? 1 : -1;
     if (!started && cam + Wd > releaseX) release();
 
     bodies.forEach(function (b) {
@@ -773,6 +785,8 @@
     // The slider takes effect at once; it doesn't restart the scene.
     panel.querySelector("[data-need]").addEventListener("input", function (e) {
       need = +e.target.value / 100;
+      // Those waiting outside look again soon.
+      crs.forEach(function (c) { if (!c.adm && !c.peek) c.retry = Math.min(c.retry, .5 + rnd() * 1.5); });
       panel.querySelector("[data-need-out]").textContent = e.target.value + "%";
       var q = new URLSearchParams(location.search); q.set("need", e.target.value);
       history.replaceState(null, "", location.pathname + "?" + q.toString());
