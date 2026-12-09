@@ -16,6 +16,9 @@ Decided with Hadar in chat, 9 Dec 2026. Not built yet. Replaces the per-creature
 ## Unresolved — do not build
 - How high the flat worm arches (Hadar picks by eye in the sandbox).
 - After how many falls in a row a creature takes smaller steps, and how much smaller (by eye).
+- How light a ball is against a creature's joint (§7). One value for all balls; by eye.
+- How long a fallen creature waits before kicking itself up (by eye; v4 had 10 s, Hadar 9 Dec: too long).
+- Can a lying body stand up when its structure allows it (e.g. a joint where three sticks meet)? Parked 9 Dec; revisit in step 2 with the neck and penguin in the sandbox.
 
 ---
 
@@ -72,6 +75,7 @@ Character = tempo, step size, arch height, step shape (e.g. the heron's holds, t
 - A ball touching a creature moves by weight: the ball is light, the creature heavy. Today a contact splits the overlap half and half, as if a ball weighed as much as a creature.
 - The gentle kick stays (it never launched anyone). A creature no gentle kick can lift waits for help.
 - A creature that falls again and again takes smaller steps (values: Unresolved).
+- **Giving up (Hadar, 9 Dec):** a creature that tries to get up twice and fails reads its body as it lies and walks that way (e.g. a trotter on its back crawls). Picked up and put down again, it reads itself afresh.
 
 ## 8. Picked by eye, not computed
 See Unresolved.
