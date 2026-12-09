@@ -29,6 +29,7 @@ Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 
 - Previously titles: Syte and Uxpert titles in Figma differ from the CV.
 - Previously bio text in Figma frame 18 is placeholder copied from someone else's portfolio.
 - Minimum viewport height (work unit collides with nav below ~700px at current sizes).
+- **How drawing pieces become the creatures — not decided; blocks the next build.** The 9 Dec build (commits 4b08ca6 → 6f42a30) has the drawing fall into a pile and the six creatures walk in from the screen edge. That entry was Claude's invention, not approved; it stays only until this is decided. Facts (measured 9 Dec): the drawing has 16 sticks at 1440 (19 at 1920): 4 joined pairs (groups a, b, d, e), 8 loose, plus a 3-stick group c on wide screens only. Lengths: eight 56–59, two 69, one 93, eight 108–110. The six creatures (v4 × K) need 17 sticks, lengths 45–101, as 6 structures: penguin 3 from one joint, flat worm 2, trotter 4, heron 3, inchworm 2, neck 3. Joining after the fall (a stick sliding to another) is ruled out by the physics rule. Claude's proposal, not agreed: each creature is already joined in the drawing, in its v4 lengths and joints, falls whole and gets up by kicks; that needs the drawing redrawn with 17 creature sticks plus heap sticks.
 - The site is circular (Hadar, 8 Dec): after the last section the scroll returns to the landing. What happens to the creatures when they arrive back at the empty grid is not decided yet; to be taken into account while building.
 
 ---
