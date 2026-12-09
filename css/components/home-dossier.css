@@ -28,6 +28,11 @@
   text-decoration: none;
 }
 
+/* A dossier with a case study opens it (dossier.njk: role="link"). */
+.dossier-unit[data-href] {
+  cursor: pointer;
+}
+
 .dossier-unit__visual {
   position: absolute;
   inset: 0;

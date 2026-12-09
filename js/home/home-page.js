@@ -125,6 +125,21 @@
       });
     });
 
+    // ---- Dossier links (dossier.njk: role="link", not <a>) ----
+    // A click that ended a creature drag (joints-fall.js) doesn't navigate.
+    document.querySelectorAll(".dossier-unit[data-href]").forEach(function (unit) {
+      function open(newTab) {
+        if (newTab) window.open(unit.dataset.href, "_blank", "noopener");
+        else window.location.href = unit.dataset.href;
+      }
+      unit.addEventListener("click", function (e) {
+        if (window.homeFallDragged) return;
+        open(e.metaKey || e.ctrlKey);
+      });
+      unit.addEventListener("auxclick", function (e) { if (e.button === 1) open(true); });
+      unit.addEventListener("keydown", function (e) { if (e.key === "Enter") open(false); });
+    });
+
     // ---- Keyboard (spec §2: arrows also scroll, smooth) ----
     if (!horizontal) return;
     window.addEventListener("keydown", function (e) {

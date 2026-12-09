@@ -286,37 +286,47 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
   }
 }
 
+/* Pointer over a creature or a ball (js/home/joints-fall.js). */
+[data-joints-cursor="grab"],
+[data-joints-cursor="grab"] * {
+  cursor: grab;
+}
+
+[data-joints-cursor="grabbing"],
+[data-joints-cursor="grabbing"] * {
+  cursor: grabbing;
+}
+
 /* TEMPORARY (Hadar, 9 Dec): picker for fold / shrink / break. Deleted
    with the two ways she doesn't pick. */
 .joints-fall-panel {
   position: fixed;
-  top: 16px;
+  top: var(--spacing-16);
   left: 50%;
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: var(--spacing-8);
+  padding: var(--spacing-4) var(--spacing-12);
   transform: translateX(-50%);
-  border-radius: 999px;
+  border-radius: var(--spacing-32);
   background: var(--primitive-white);
   box-shadow: var(--shadow-soft);
-  font: 13px/1 system-ui, sans-serif;
+  font: var(--text-dossier-role);
   color: var(--primitive-black);
 }
 
 .joints-fall-panel button {
-  padding: 6px 10px;
-  border: 1px solid var(--primitive-grey-medium);
-  border-radius: 999px;
-  background: var(--primitive-white);
+  padding: var(--spacing-4) var(--spacing-12);
+  border: none;
+  border-radius: var(--spacing-32);
+  background: var(--primitive-grey-medium);
   font: inherit;
   color: inherit;
   cursor: pointer;
 }
 
 .joints-fall-panel button[aria-pressed="true"] {
-  border-color: var(--primitive-black);
   background: var(--primitive-black);
   color: var(--primitive-white);
 }
@@ -324,6 +334,6 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
 .joints-fall-panel label {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--spacing-4);
   cursor: pointer;
 }
