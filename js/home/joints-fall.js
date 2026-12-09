@@ -59,7 +59,7 @@
   var R_PLAN = 250; // the plan avoids ends that land further apart than this
   var SHOCK = .4; // seconds the pile lies still before the joins
   var WAKE = [.1, 1.2]; // seconds after the joins each creature's muscles start
-  var TENSE = .5; // seconds a muscle takes to reach full strength
+  var TENSE = 1.2; // seconds a muscle takes to reach full strength (slow, so it rises, not leaps)
   // Drawing palette (spec §7.1). v4's sticks were greens; each v4 colour
   // slot maps to one drawing colour.
   var DARK = "#393a3d", WHITE = "#ffffff";
@@ -73,7 +73,8 @@
 
   var cv, ctx, dpr = 1, s = 1, Wd = 1440, Hd = 900, WW = 2880, releaseX = 0;
   var cam = 0, last = 0, sv = 0, scrollDir = 1, started = false, clock = 0, acc = 0, prevT = 0, rule = 0;
-  var kicks = [];
+  var kicks = [], ballT = 0;
+  var BALLS_IN_VIEW = 4; // at least this many balls on screen (Hadar, 9 Dec)
   var plan = null, fallSeed = 1, shockAt = 0, joined = false, rehearsing = false;
   var P = [], C = [], bodies = [], crs = [], rects = [];
   var mouse = null, drag = null, flash = [];
@@ -168,6 +169,7 @@
     schedule(bodies.filter(function (b) { return b.fate === "piece"; }), fallSeed, true);
     schedule(bodies.filter(function (b) { return b.fate === "ball"; }), fallSeed + 7919, false);
     C.forEach(function (c) { if (c.draw) c.rel = c.a.body.rel; });
+    if (plan && !rehearsing) C.filter(function (c) { return c.draw; }).forEach(function (c, si) { if (!plan.lt[si]) c.a.drop = c.b.drop = true; });
   }
 
   // ---------- Creatures (v4, scaled by K) ----------
@@ -264,7 +266,7 @@
     var cx = o.pts.reduce(function (s2, p) { return s2 + p.x; }, 0) / o.pts.length;
     Object.assign(o, { dir: rnd() < .5 ? 1 : -1, state: "pause", t: 1 + rnd() * 2, ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1, hurry: .75 + rnd() * .5, hur: 0, sep: 0, bk: 0, cx: cx, downT: 0, lowT: 0, rock: 0, help: null, helper: null, thrown: 0,
       adm: false, side: 1, retry: 1, peek: 0, peekT: 0, admT: 0, slot: 0,
-      wake: clock + t.wake, woke: false });
+      wake: clock + t.wake });
     o.feet.forEach(function (f) { f.owner = o; });
     o.pts.forEach(function (p) { p.cr = o; });
     crs.push(o);
@@ -584,7 +586,7 @@
 
   function near(m) {
     var best = null, bd = GRAB_R;
-    P.forEach(function (p) { if (pinned(p)) return; var dd = dist(p, m); if (dd < bd) { bd = dd; best = p; } });
+    P.forEach(function (p) { if (pinned(p) || p.drop) return; var dd = dist(p, m); if (dd < bd) { bd = dd; best = p; } });
     return best;
   }
   function target(b) {
@@ -655,10 +657,30 @@
     flash.push({ p: pb.anchor, t: 1 });
   }
 
+  // ---------- Balls on screen (Hadar, 9 Dec) ----------
+
+  // Fewer than BALLS_IN_VIEW balls on screen: one left behind, out of
+  // sight, is kicked in from the edge behind the visitor. Out of sight it
+  // is first moved to just past that edge (as with creatures, spec §7.1);
+  // in sight it only flies, an arc that lands somewhere on screen.
+  function flyIn() {
+    var balls = P.filter(function (p) { return p.ball && !pinned(p) && p !== drag; });
+    var seen = balls.filter(function (p) { return p.x > cam && p.x < cam + Wd; }).length;
+    if (seen >= BALLS_IN_VIEW) return;
+    var out = balls.filter(function (p) { return p.x < cam - 60 || p.x > cam + Wd + 60; });
+    if (!out.length) return;
+    var side = scrollDir > 0 ? -1 : 1;
+    var b = out.reduce(function (a2, p) { return Math.abs(p.x - cam - Wd / 2) < Math.abs(a2.x - cam - Wd / 2) ? p : a2; });
+    var x0 = side < 0 ? cam - 40 : cam + Wd + 40, y0 = Hd * .6, apex = Hd * (.25 + rnd() * .15);
+    var tx = cam + Wd * (side < 0 ? .2 + rnd() * .5 : .3 + rnd() * .5);
+    var vy = Math.sqrt(2 * G * (y0 - apex)), T = vy / G + Math.sqrt(2 * (floorOf(b) - apex) / G);
+    b.x = x0; b.y = y0; b.sx = x0;
+    b.px = x0 - (tx - x0) / T; b.py = y0 + vy;
+  }
+
   // ---------- Think (v4, plus coming in and going out) ----------
 
   function rock(c, v, side) { c.pts.forEach(function (p) { if (p === drag) return; if (c.feet.indexOf(p) >= 0) { p.py -= K; } else { p.py += v; p.px -= side * 1.5 * K; } }); }
-  function kick(c, v, side) { c.pts.forEach(function (p) { if (p === drag) return; if (c.feet.indexOf(p) >= 0) { p.py -= K; } else { p.py += v; p.px -= side * 2.2 * K; } }); }
   // Getting up is one kick from the ground: the body is set turning about
   // a point it lies on, and gravity does the rest. Made from a pile, a
   // creature can lie in any fold, so it picks its kick the way an animal
@@ -688,35 +710,38 @@
       }
       pts.forEach(function (q) { if (q.y >= Hd - q.r - .5) q.px = q.x - (q.x - q.px) * (q.foot ? .6 : .45); });
     }
-    // A kick that throws it higher than its own height looks like a jump.
-    return rise < 45 * K && upright(pts, pts.filter(function (q) { return q.foot; }));
+    // A kick that lifts it more than about its own height is a jump, not
+    // getting up (Hadar, 9 Dec QA: no somersaults).
+    return rise < 28 * K && upright(pts, pts.filter(function (q) { return q.foot; }));
   }
 
   function getUp(c, side) {
     if (c.helper) { c.helper.help = null; c.helper = null; }
     c.lowT = 0;
-    var fl = Hd - CRE_TH / 2 - 2;
-    var ground = c.pts.filter(function (p) { return p.y >= fl; });
-    if (!ground.length) ground = [c.pts.reduce(function (a2, p) { return p.y > a2.y ? p : a2; })];
     // The helper's side first: it kicks away from the helper.
     var sgn = side || (rnd() < .5 ? 1 : -1);
     var tries = [];
-    [.03, .05, .07, .09, .12, .15, .19, .24].forEach(function (w) { [0, 2 * K, 4 * K, 6 * K].forEach(function (lift) { c.pts.forEach(function (g) { tries.push([g, w * sgn, lift]); tries.push([g, -w * sgn, lift]); }); }); });
+    [.03, .05, .07, .09, .12].forEach(function (w) { [0, 2 * K, 4 * K].forEach(function (lift) { c.pts.forEach(function (g) { tries.push([g, w * sgn, lift]); tries.push([g, -w * sgn, lift]); }); }); });
     for (var i = 0; i < tries.length; i++) {
       var tr = tries[i];
       if (tryKick(c, tr[0], tr[1], -tr[2])) {
         c.pts.forEach(function (p) { if (p === drag) return; var dx = p.x - tr[0].x, dy = p.y - tr[0].y; p.px = p.x + tr[1] * dy; p.py = p.y - tr[1] * dx - tr[2]; });
+        // No rocking on top of the kick.
+        c.rock = 1.2;
         return;
       }
     }
-    kick(c, 7.5 * K, sgn);
+    // No gentle kick gets it up: it stays down, rocks and waits for help
+    // (spec §7.1).
   }
 
 
   function move(c, dt) {
     c.amp += ((c.state === "walk" ? 1 : 0) - c.amp) * .08;
-    c.lt -= dt; if (c.state === "look") { if (c.lt <= 0) { c.lookT = (rnd() * 2 - 1) * 12; c.lt = .25 + rnd() * .7; } } else c.lookT = 0;
-    c.look += (c.lookT - c.look) * .25; c.ph += dt * c.f * c.boost; c.drive(c, c.ph, c.amp);
+    // Looking around: small, slow turns (Hadar, 9 Dec QA: v4's quick
+    // twitches read as trembling).
+    c.lt -= dt; if (c.state === "look") { if (c.lt <= 0) { c.lookT = (rnd() * 2 - 1) * 5; c.lt = .7 + rnd() * 1.1; } } else c.lookT = 0;
+    c.look += (c.lookT - c.look) * .05; c.ph += dt * c.f * c.boost; c.drive(c, c.ph, c.amp);
   }
 
   // Not let in yet: wait just past an edge, now and then peek in.
@@ -771,7 +796,7 @@
       c.rock -= dt; if (c.rock <= 0) { c.rock = .35 + rnd() * .25; rock(c, 2.2 * K, rnd() < .5 ? 1 : -1); }
       if (c.downT > 1 && !c.helper) { var best = null, bd = 1e9; crs.forEach(function (o) { if (o === c || o.down || o.air || o.help || !o.adm) return; var dd = Math.abs(o.cx - cx); if (dd < bd) { bd = dd; best = o; } }); if (best) { best.help = c; c.helper = best; } }
       if (c.downT > 10) { getUp(c); c.downT = 7; }
-      c.look += (c.lookT - c.look) * .25; c.drive(c, c.ph, c.amp); return;
+      c.look += (c.lookT - c.look) * .05; c.drive(c, c.ph, c.amp); return;
     }
     c.downT = 0; if (c.helper) { c.helper.help = null; c.helper = null; }
     if (c.help) {
@@ -922,6 +947,8 @@
     C.forEach(function (c) { if (c.stick) stickSolid(c); });
     P.forEach(function (p) {
       if (pinned(p)) return;
+      // A stick no creature needs drops out below the screen (Hadar, 9 Dec).
+      if (p.drop) return;
       if (p.y > floorOf(p)) p.y = floorOf(p);
       p.x = Math.max(p.r, Math.min(WW - p.r, p.x));
       solid(p);
@@ -940,6 +967,7 @@
       release();
     }
     rule -= dt; if (rule <= 0) { rule = .5; crowd(); }
+    ballT -= dt; if (ballT <= 0) { ballT = .6; if (joined) flyIn(); }
     // A creature lies still until its muscles wake; then they tense over
     // TENSE seconds, so it never snaps into shape.
     crs.forEach(function (c) {
@@ -975,7 +1003,7 @@
     if (!started || shockAt) return;
     var last2 = 0, moving = false, flying = false;
     bodies.forEach(function (b) {
-      if (b.fate !== "piece") return;
+      if (b.fate !== "piece" || b.pts[0].drop) return;
       last2 = Math.max(last2, b.rel);
       if (b.state !== "ground") flying = true;
       b.pts.forEach(function (p) { if (Math.hypot(p.x - p.px, p.y - p.py) > .25) moving = true; });
@@ -995,7 +1023,7 @@
     morph();
 
     P.forEach(function (p) {
-      if (pinned(p)) { p.px = p.x; p.py = p.y; return; }
+      if (pinned(p) || p.gone) { p.px = p.x; p.py = p.y; return; }
       // The hand holds the point; it doesn't own it. The point is pulled
       // towards the pointer inside the solver, so a stick never stretches
       // to follow it: if the body is blocked, the point lags the pointer.
@@ -1056,6 +1084,10 @@
       if (p.gnd) p.px = p.x - (p.x - p.px) * (p.owner ? .6 : p.ball ? .985 : .45);
     });
 
+    // Dropped sticks stop once well below the screen (kept in the lists,
+    // whose order the plan relies on).
+    P.forEach(function (p) { if (p.drop && p.y > Hd + 200) p.gone = true; });
+
     // Drawing → creatures.
     settle();
     if (plan && !rehearsing && !joined && shockAt && clock >= shockAt) {
@@ -1075,7 +1107,7 @@
     // Each stick with its own two joints; where sticks meet, the joint of
     // the stick drawn last (on top) shows (spec §7.1).
     C.forEach(function (c) {
-      if (!c.stick) return;
+      if (!c.stick || (c.a.gone && c.b.gone)) return;
       ctx.strokeStyle = c.col; ctx.lineWidth = c.th;
       ctx.beginPath(); ctx.moveTo(c.a.x, c.a.y); ctx.lineTo(c.b.x, c.b.y); ctx.stroke();
       var r = c.th * JOINT_F / 2;
