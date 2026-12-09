@@ -1,6 +1,6 @@
 # Joints creatures: movements, not creatures
 
-Decided with Hadar in chat, 9 Dec 2026. Not built yet. Replaces the per-creature walking scripts in `js/home/joints-fall.js` (each creature's `drive()`), once the sandbox (§10) is approved.
+Decided with Hadar in chat, 9 Dec 2026 (updated 9 Dec night: bank, carve, burst leftovers). Not built yet. Replaces the per-creature walking scripts in `js/home/joints-fall.js` (each creature's `drive()`), once the sandbox (§10) is approved.
 
 Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6736 (9 Dec, evening). Not approved yet. Once approved, its code goes into the repo unchanged as the reference (working-with-hadar §3.3); where this spec and the code disagree, the code wins.
 
@@ -19,6 +19,8 @@ Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6
 | Lying/fallen out of the touch rule, so a helper can reach it | Hadar, 9 Dec evening |
 | Stuck 12 s → bursts into parts (§9.2) | Hadar, 9 Dec evening (12 s, not 10) |
 | Screen edge is an exit, not a wall | Hadar, 9 Dec evening |
+| Bank of creature shapes, each with a starting behaviour; after the fall pieces are carved into the bank (§6) | Hadar, 9 Dec night; the rule itself lives in `home-page-spec.md` §7.1 Drawing → creatures |
+| After a burst the sticks fall off the screen, the balls stay (§9.2) | Hadar, 9 Dec night |
 | Speed-up ×1.3, turn pause 1.2 s, burst after < 15 px in 12 s, retry getting up after 6 s | Sandbox, 9 Dec (×1.6 knocked the heron over: down 46% of 10 min vs 1% at ×1.3) |
 
 ## Unresolved — do not build
@@ -26,7 +28,7 @@ Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6
 - After how many falls in a row a creature takes smaller steps, and how much smaller (by eye).
 - How light a ball is against a creature's joint (§7). One value for all balls; by eye.
 - How long a fallen creature waits before kicking itself up (by eye; v4 had 10 s, Hadar 9 Dec: too long).
-- What a walking creature does when it meets a loose part on the floor. Today parts are obstacles; a creature walled in by parts bursts after 12 s, and each burst adds parts, so on a busy floor bursts cascade (sandbox, 10 min: 3 of 4 creatures burst). Tied to the ball weight question above.
+- Loose parts on the floor: mostly settled 9 Dec night. Sticks no longer stay on the floor (`home-page-spec.md` §7.1; §9.2 here), and a ball in a creature's way is kicked aside (`home-page-spec.md` §7.1 Balls), so the burst cascade (sandbox, 10 min: 3 of 4 burst) loses its cause. Left: the ball weight question above. The sandbox still keeps sticks on the floor; to be updated.
 - Edge as exit: built later with the at-most-4-on-screen rule. In the sandbox the edge is still a wall (sandbox only, does not go to the site).
 
 ---
@@ -68,6 +70,7 @@ Character = tempo, step size, arch height, step shape (e.g. the heron's holds, t
 
 - **Character acts on posture muscles too.** Every upper part is held at its angle and also moves by character: leans toward the walking direction, sways side to side, or nods once or twice per step. The feet move the creature; the upper body gives it its character.
 - Where character comes from, in order:
+  0. **Bank creature (9 Dec night):** starts with the behaviour chosen for it in the bank (tempo, step shape, what the upper parts do), applied to its own body. Sticks are all one size, so the bank behaviour is what keeps creatures apart. It is character, not a copy of a v4 creature's exact motion. After a structural change it falls to 2 below.
   1. **Original creature:** its v4 numbers, unchanged. A body identical to an approved one moves exactly as approved; checked by comparing muscle lengths over time before and after the change.
   2. **Changed creature:** keeps its own numbers, scaled to its new size (bigger body slower, longer legs bigger step). Two creatures joined become one body with the character of the bigger one.
   3. **Body built from loose pieces, no origin:** the body decides what it can (size → speed, leg length → step size, upper part leaning forward → lean and nod like the neck, upper part straight over the centre → side sway like the penguin). Tempo and step shape are random (8 Dec rule), seeded so the same body behaves the same on every visit.
@@ -79,8 +82,7 @@ Character = tempo, step size, arch height, step shape (e.g. the heron's holds, t
 - Replaces the earlier rule that a broken part goes back only to its own creature and that pieces left on the floor can't move.
 
 ## 6. The pile
-- In the pile everything lies, so §3 would read every creature as a caterpillar. In the pile a creature's body comes from the off-screen rehearsal plan: it gets up to its planned pose, then reads itself.
-- The plan lands a ball on the flat worm's end: it rises with three sticks and walks as a caterpillar.
+- Replaced 9 Dec night: there is no rehearsal plan. After the fall the pieces are carved into bank shapes (`home-page-spec.md` §7.1 Drawing → creatures). Each gets up into its bank pose and starts with its bank behaviour (§4.0); it reads itself only after a later structural change (§1).
 
 ## 7. Getting up
 - Muscles act inside the body: they can push it off the floor, never launch it.
@@ -108,11 +110,13 @@ Goal: no clutter, no rules in conflict, no body stuck lying too long. Creatures 
 
 ### 9.2 Stuck
 - A creature that has tried to walk for 12 s and moved under 15 px bursts: every stick becomes a loose stick, every large joint a ball, thrown a little up and outward.
+- After a burst the sticks fall off the screen; the balls stay, and creatures are built again from balls (a ball joins by a new stick) (Hadar, 9 Dec night).
 - Covers every case: two tangled in each other, lying and not getting up, trapped, walled in by parts.
 
 Still on the QA list: slow arrival at mid-screen.
 
 ## 10. Build order
 1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
-2. Then the six original creatures in the sandbox: each must move exactly as in v4 (§4.1 check).
-3. Only then into the home page.
+2. Bank sandbox (9 Dec night): Hadar builds about six prototype shapes; together we set each one's starting behaviour. The stick count follows from the bank, and Hadar redraws the static drawing.
+3. Air sandbox: the drawing's gentle motion in the air, the visitor playing with it, then the fall, the break and the carve into the bank.
+4. Only then into the home page.
