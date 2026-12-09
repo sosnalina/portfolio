@@ -125,45 +125,158 @@
   background: var(--primitive-white);
 }
 
-/* ---------- Previously (spec §9; no Figma template yet) ---------- */
+/* ---------- Previously (Figma main 2633:32686, Hadar 9 Dec) ---------- */
 
-.home-section--previously .home-stage {
-  display: grid;
-  place-items: center;
+/* Only main lives here; the top bar and nav are the shared fixed layer.
+   Left edge on the same line as the landing headline (--home-edge-x,
+   Hadar 9 Dec); top as in the 1440 × 900 frame. Literal px are in the
+   design's own coordinates, read from the Figma node. */
+.home-previously {
+  --home-previously-top: 204px;
+  --home-previously-height: 573px;
+  --home-previously-column-gap: 168px;
+  --home-previously-about-width: 248px;
+  --home-previously-portrait-width: 206px;
+  --home-previously-portrait-height: 200px;
+  --home-previously-contacts-width: 168px;
+  --home-previously-contact-size: 36px;
+  --home-previously-contact-radius: 7px;
+  --home-previously-icon-size: 19px;
+  --home-previously-roles-width: 505px;
+  /* Lines, rows and the resume link are spread evenly down the column. */
+  --home-previously-roles-gap: 29.93px;
+  --home-previously-years-width: 167px;
+  --home-previously-years-gap: 2px;
+  --home-previously-job-gap: 7px;
+  --home-previously-link-gap: 11px;
+
+  position: absolute;
+  left: var(--home-edge-x);
+  top: var(--home-previously-top);
+  height: var(--home-previously-height);
+  display: flex;
+  gap: var(--home-previously-column-gap);
+  align-items: stretch;
+  color: var(--primitive-black);
 }
 
-.home-previously {
-  --home-previously-width: 405px;
+/* Left column: portrait and bio at the top, contacts at the bottom. */
+.home-previously__about-column {
+  width: var(--home-previously-about-width);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 
-  width: var(--home-previously-width);
+.home-previously__intro-block {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-32);
 }
 
-.home-previously__list {
+/* Placeholder until the real portrait (also a placeholder in Figma). */
+.home-previously__portrait {
+  width: var(--home-previously-portrait-width);
+  height: var(--home-previously-portrait-height);
+  background: var(--primitive-grey-medium);
+}
+
+.home-previously__bio {
+  font: var(--text-previously-bio);
+}
+
+.home-previously__contact-block {
+  width: var(--home-previously-contacts-width);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-16);
 }
 
-.home-previously__role {
-  display: flex;
-  flex-direction: column;
+.home-previously__contact-label {
+  font: var(--text-previously-contact-label);
 }
 
-.home-previously__title {
-  font: var(--text-dossier-title);
+.home-previously__contact-row {
+  display: flex;
+  gap: var(--spacing-8);
+}
+
+.home-previously__contact {
+  width: var(--home-previously-contact-size);
+  height: var(--home-previously-contact-size);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--primitive-grey-medium);
+  border-radius: var(--home-previously-contact-radius);
   color: var(--primitive-black);
 }
 
-.home-previously__meta {
-  font: var(--text-dossier-body);
-  color: var(--primitive-grey-dark);
+.home-previously__contact-icon {
+  width: var(--home-previously-icon-size);
+  height: var(--home-previously-icon-size);
 }
 
-.home-previously__cv {
-  font: var(--text-home-nav);
+/* Right column: roles between hairlines, then the resume link. */
+.home-previously__roles-column {
+  width: var(--home-previously-roles-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-previously-roles-gap);
+}
+
+.home-previously__roles-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--primitive-grey-medium);
+}
+
+.home-previously__role-row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--home-previously-years-width) auto;
+  align-items: center;
+  border-top: 1px solid var(--primitive-grey-medium);
+  white-space: nowrap;
+}
+
+.home-previously__years {
+  display: flex;
+  gap: var(--home-previously-years-gap);
+  font: var(--text-previously-strong);
+}
+
+.home-previously__year-end {
+  color: var(--primitive-grey-dark);
+  opacity: var(--opacity-inactive);
+}
+
+.home-previously__job {
+  display: flex;
+  gap: var(--home-previously-job-gap);
+}
+
+.home-previously__company {
+  font: var(--text-previously-strong);
+}
+
+.home-previously__role {
+  font: var(--text-previously-role);
+}
+
+.home-previously__resume-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--home-previously-link-gap);
+  align-self: flex-start;
+  font: var(--text-previously-link);
+  color: var(--primitive-red-soft);
+  text-decoration: none;
+}
+
+.home-previously__resume-arrow {
+  width: var(--home-previously-icon-size);
+  height: var(--home-previously-icon-size);
   color: var(--primitive-black);
 }
 
@@ -181,7 +294,25 @@
     zoom: 0.38;
   }
 
+  /* Phones: the two columns stack. A real mobile layout is still to be
+     designed. */
   .home-previously {
+    position: static;
+    height: auto;
+    flex-direction: column;
+    gap: var(--spacing-64);
+  }
+
+  .home-previously__about-column {
+    gap: var(--spacing-32);
+  }
+
+  .home-previously__roles-column {
     width: auto;
+  }
+
+  .home-previously__role-row {
+    padding-block: var(--home-previously-roles-gap);
+    white-space: normal;
   }
 }

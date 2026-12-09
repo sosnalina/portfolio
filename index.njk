@@ -98,21 +98,61 @@ scripts:
     <div class="dossier-visual__placeholder"></div>
   {% endcall %}
 
-  {# Previously — no Figma template yet; spec §9. Roles as on the CV. #}
+  {# Previously — Figma main 2633:32686 (Hadar, 9 Dec). Only main is built
+     here: the top bar and nav are the shared fixed layer. The portrait is a
+     placeholder in Figma too. Contact links and the per-password resume
+     download are not wired yet (no addresses, no password gate). #}
   <section id="previously" class="home-section home-section--previously" data-home-section="previously">
     <div class="home-stage">
     <div class="home-previously">
-      <ul class="home-previously__list">
-        <li class="home-previously__role"><span class="home-previously__title">Principal Product Designer</span> <span class="home-previously__meta">Intuit · 2022–2024</span></li>
-        <li class="home-previously__role"><span class="home-previously__title">Senior Product &amp; HRI Designer</span> <span class="home-previously__meta">Intuition Robotics · 2021–2022</span></li>
-        <li class="home-previously__role"><span class="home-previously__title">Senior Product Designer</span> <span class="home-previously__meta">Syte · 2020–2021</span></li>
-        <li class="home-previously__role"><span class="home-previously__title">Product Design Team Lead</span> <span class="home-previously__meta">Personetics · 2016–2020</span></li>
-        <li class="home-previously__role"><span class="home-previously__title">Lead UI/UX Designer</span> <span class="home-previously__meta">UXpert · 2014–2016</span></li>
-        <li class="home-previously__role"><span class="home-previously__title">Design Lecturer &amp; Consultant</span> <span class="home-previously__meta">Mentor · 2011–2014</span></li>
-        <li class="home-previously__role"><span class="home-previously__title">Editorial Designer</span> <span class="home-previously__meta">Haaretz · 2008–2012</span></li>
-      </ul>
-      {# Per-password CV download isn't wired yet: there is no password gate. #}
-      <a class="home-previously__cv" href="#" aria-disabled="true">Full CV</a>
+      <div class="home-previously__about-column">
+        <div class="home-previously__intro-block">
+          <div class="home-previously__portrait" role="img" aria-label="Portrait placeholder"></div>
+          <p class="home-previously__bio">Bridging 0-to-1 products and scaled enterprise platforms across fintech, healthcare, and e-commerce with 10+ years of turning messy discoveries into clear product decisions, shaping user journeys, and shipping experiences with measurable impact.<br>I'm at my best when listening</p>
+        </div>
+        <div class="home-previously__contact-block">
+          <p class="home-previously__contact-label">Ways to find me :</p>
+          <ul class="home-previously__contact-row">
+            <li><a class="home-previously__contact home-previously__contact--mail" href="#" aria-label="Email" aria-disabled="true"><svg class="home-previously__contact-icon" viewBox="0 0 19 19" aria-hidden="true"><path d="M1.5835 5.54199L8.04739 10.0667C8.57082 10.4331 8.83253 10.6163 9.1172 10.6873C9.36866 10.75 9.63166 10.75 9.88312 10.6873C10.1678 10.6163 10.4295 10.4331 10.9529 10.0667L17.4168 5.54199M5.3835 15.8337H13.6168C14.947 15.8337 15.612 15.8337 16.1201 15.5748C16.5669 15.3471 16.9303 14.9838 17.158 14.5369C17.4168 14.0288 17.4168 13.3638 17.4168 12.0337V6.96699C17.4168 5.63687 17.4168 4.97181 17.158 4.46376C16.9303 4.01688 16.5669 3.65355 16.1201 3.42585C15.612 3.16699 14.947 3.16699 13.6168 3.16699H5.3835C4.05337 3.16699 3.38831 3.16699 2.88027 3.42585C2.43338 3.65355 2.07005 4.01688 1.84236 4.46376C1.5835 4.97181 1.5835 5.63687 1.5835 6.96699V12.0337C1.5835 13.3638 1.5835 14.0288 1.84236 14.5369C2.07005 14.9838 2.43338 15.3471 2.88027 15.5748C3.38831 15.8337 4.05337 15.8337 5.3835 15.8337Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+            <li><a class="home-previously__contact home-previously__contact--phone" href="#" aria-label="Phone" aria-disabled="true"><svg class="home-previously__contact-icon" viewBox="0 0 19 19" aria-hidden="true"><path d="M11.8752 1.58301V2.69134C11.8752 3.13472 11.8752 3.3564 11.7889 3.52575C11.713 3.67471 11.5919 3.79582 11.4429 3.87172C11.2736 3.95801 11.0519 3.95801 10.6085 3.95801H8.39183C7.94845 3.95801 7.72677 3.95801 7.55742 3.87172C7.40846 3.79582 7.28735 3.67471 7.21145 3.52575C7.12516 3.3564 7.12516 3.13472 7.12516 2.69134V1.58301M6.49183 17.4163H12.5085C13.3952 17.4163 13.8386 17.4163 14.1773 17.2438C14.4752 17.092 14.7175 16.8498 14.8693 16.5518C15.0418 16.2131 15.0418 15.7698 15.0418 14.883V4.11634C15.0418 3.22959 15.0418 2.78622 14.8693 2.44752C14.7175 2.1496 14.4752 1.90738 14.1773 1.75558C13.8386 1.58301 13.3952 1.58301 12.5085 1.58301H6.49183C5.60508 1.58301 5.1617 1.58301 4.82301 1.75558C4.52509 1.90738 4.28287 2.1496 4.13107 2.44752C3.9585 2.78622 3.9585 3.22959 3.9585 4.11634V14.883C3.9585 15.7698 3.9585 16.2131 4.13107 16.5518C4.28287 16.8498 4.52509 17.092 4.82301 17.2438C5.1617 17.4163 5.60508 17.4163 6.49183 17.4163Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="13.5" r="1.5" fill="currentColor"/></svg></a></li>
+            <li><a class="home-previously__contact home-previously__contact--whatsapp" href="#" aria-label="WhatsApp" aria-disabled="true"><svg class="home-previously__contact-icon" viewBox="0 0 20 20" aria-hidden="true"><mask id="previously-whatsapp-stroke" fill="white"><path d="M9.62228 1.68314C10.1992 1.62642 11.1493 1.72869 11.7087 1.84097C13.8685 2.28449 15.7629 3.56315 16.9751 5.39575C18.1799 7.22695 18.6063 9.45835 18.1609 11.6015C17.708 13.7508 16.4172 15.634 14.5712 16.8385C12.7357 18.0279 10.5023 18.4486 8.35663 18.0092C7.72238 17.8685 6.61604 17.5272 6.06814 17.181C5.04992 17.4647 3.99373 17.7013 2.97271 17.9845C2.54589 18.1029 2.08662 18.2012 1.6665 18.3337C1.77539 17.9972 1.88512 17.5439 1.98279 17.1915C2.26395 16.1428 2.55227 15.096 2.84773 14.0512C1.05979 10.8745 1.45991 7.08221 3.90583 4.36924C5.38148 2.7602 7.43558 1.79499 9.62228 1.68314Z"/></mask><path d="M9.62228 1.68314C10.1992 1.62642 11.1493 1.72869 11.7087 1.84097C13.8685 2.28449 15.7629 3.56315 16.9751 5.39575C18.1799 7.22695 18.6063 9.45835 18.1609 11.6015C17.708 13.7508 16.4172 15.634 14.5712 16.8385C12.7357 18.0279 10.5023 18.4486 8.35663 18.0092C7.72238 17.8685 6.61604 17.5272 6.06814 17.181C5.04992 17.4647 3.99373 17.7013 2.97271 17.9845C2.54589 18.1029 2.08662 18.2012 1.6665 18.3337C1.77539 17.9972 1.88512 17.5439 1.98279 17.1915C2.26395 16.1428 2.55227 15.096 2.84773 14.0512C1.05979 10.8745 1.45991 7.08221 3.90583 4.36924C5.38148 2.7602 7.43558 1.79499 9.62228 1.68314Z" fill="none" stroke="currentColor" stroke-width="4" mask="url(#previously-whatsapp-stroke)"/><path d="M6.97039 5.83643C7.19906 5.83189 7.42779 5.83187 7.65644 5.83636C7.9232 6.01097 8.08826 6.57245 8.21845 6.92946C8.32235 7.21439 8.66174 7.89886 8.61734 8.21426C8.58299 8.45839 7.90117 9.11195 7.94655 9.28328C8.06519 9.73104 8.57266 10.3424 8.86023 10.6923C9.29214 11.2023 10.4726 12.1279 11.1222 12.1358C11.3507 11.9055 11.9081 11.0811 12.0361 11.0124C12.3462 10.9651 12.9875 11.3754 13.2844 11.5204C13.4385 11.5957 14.1127 11.9201 14.1484 12.0804C14.2173 12.3901 14.0808 12.9485 13.9456 13.2322C13.6932 13.6349 13.2863 13.8742 12.8735 14.048C12.0036 14.4142 10.6843 13.8532 9.85999 13.4168C8.21149 12.4685 6.67819 10.6992 5.97242 8.84334C5.60231 7.87019 5.98406 6.18419 6.97039 5.83643Z" fill="currentColor"/></svg></a></li>
+            <li><a class="home-previously__contact home-previously__contact--linkedin" href="#" aria-label="LinkedIn" aria-disabled="true"><svg class="home-previously__contact-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M8.70605 0.00488281C13.6729 -0.157382 17.8318 3.73643 17.9961 8.70312C18.1601 13.6698 14.268 17.8296 9.30176 17.9961L8.83789 18C4.07574 17.9178 0.164059 14.112 0.00488281 9.29785C-0.159275 4.32851 3.73695 0.167434 8.70605 0.00488281ZM8.77148 2.00391C4.90657 2.13032 1.87609 5.36711 2.00391 9.23242C2.13189 13.0974 5.36948 16.1262 9.23438 15.9971C13.097 15.8677 16.1245 12.6326 15.9971 8.76953C15.8693 4.90645 12.6346 1.8777 8.77148 2.00391Z" fill="currentColor"/><path d="M10.9543 6.92976C11.0703 6.92166 11.1866 6.91811 11.3028 6.91911C13.2798 6.92038 13.1444 8.66715 13.1449 10.1195L13.1458 12.2369C12.6199 12.2296 12.081 12.2357 11.554 12.236L11.5554 10.4714C11.5554 9.95964 11.6592 8.82976 11.2246 8.48594C10.8595 8.19712 10.2461 8.29121 9.94363 8.66767C9.66657 9.08932 9.72588 9.85353 9.72588 10.3534L9.72945 12.2371C9.19391 12.2337 8.6586 12.2337 8.12322 12.2369C8.09598 10.5354 8.1202 8.743 8.12184 7.0363C8.56451 7.05386 9.22731 7.05189 9.67247 7.04001C9.67104 7.29014 9.66729 7.54025 9.66121 7.79031C9.70194 7.72718 9.7441 7.66499 9.78768 7.60377C10.0822 7.19846 10.469 7.00821 10.9543 6.92976Z" fill="currentColor"/><path d="M5.49572 7.04004C5.9239 7.06005 6.66898 7.05228 7.10104 7.04022C7.08782 8.76937 7.08811 10.4986 7.10188 12.2278C7.0067 12.258 5.66551 12.2359 5.49463 12.236L5.49572 7.04004Z" fill="currentColor"/><path d="M6.14189 4.46789C6.65139 4.38296 7.13256 4.72929 7.21378 5.23941C7.29501 5.7495 6.94522 6.22816 6.43455 6.30569C5.92909 6.38245 5.45637 6.03699 5.37597 5.53207C5.29557 5.02715 5.6376 4.55196 6.14189 4.46789Z" fill="currentColor"/></svg></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="home-previously__roles-column">
+        <ul class="home-previously__roles-list">
+          <li class="home-previously__role-row">
+            <span class="home-previously__years"><span class="home-previously__year-start">2022</span><span class="home-previously__year-end">2024</span></span>
+            <span class="home-previously__job"><span class="home-previously__company">Intuit</span><span class="home-previously__role">Principal Product Designer</span></span>
+          </li>
+          <li class="home-previously__role-row">
+            <span class="home-previously__years"><span class="home-previously__year-start">2021</span><span class="home-previously__year-end">2022</span></span>
+            <span class="home-previously__job"><span class="home-previously__company">Intuition Robotics</span><span class="home-previously__role">Senior Product &amp; HRI Designer</span></span>
+          </li>
+          <li class="home-previously__role-row">
+            <span class="home-previously__years"><span class="home-previously__year-start">2020</span><span class="home-previously__year-end">2021</span></span>
+            <span class="home-previously__job"><span class="home-previously__company">Syte</span><span class="home-previously__role">Product &amp; Experience Designer</span></span>
+          </li>
+          <li class="home-previously__role-row">
+            <span class="home-previously__years"><span class="home-previously__year-start">2016</span><span class="home-previously__year-end">2020</span></span>
+            <span class="home-previously__job"><span class="home-previously__company">Personetics</span><span class="home-previously__role">Product Design Team Lead</span></span>
+          </li>
+          <li class="home-previously__role-row">
+            <span class="home-previously__years"><span class="home-previously__year-start">2014</span><span class="home-previously__year-end">2016</span></span>
+            <span class="home-previously__job"><span class="home-previously__company">Uxpert</span><span class="home-previously__role">Design Lead</span></span>
+          </li>
+          <li class="home-previously__role-row">
+            <span class="home-previously__years"><span class="home-previously__year-start">2011</span><span class="home-previously__year-end">2014</span></span>
+            <span class="home-previously__job"><span class="home-previously__company">Mentor Academy</span><span class="home-previously__role">Design Lecturer &amp; Consultant</span></span>
+          </li>
+          <li class="home-previously__role-row">
+            <span class="home-previously__years"><span class="home-previously__year-start">2008</span><span class="home-previously__year-end">2012</span></span>
+            <span class="home-previously__job"><span class="home-previously__company">Haaretz newspaper</span><span class="home-previously__role">Editorial Designer</span></span>
+          </li>
+        </ul>
+        <a class="home-previously__resume-link" href="#" aria-disabled="true">Full resume<svg class="home-previously__resume-arrow" viewBox="0 0 19 19" aria-hidden="true"><path d="M3.9585 9.49967H15.0418M9.50016 15.0413L15.0418 9.49967L9.50016 3.95801" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
     </div>
     </div>
   </section>

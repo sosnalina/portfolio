@@ -35,6 +35,7 @@
   /* Home page (Figma 3XG9JnADI2psNR3B7TwQdx, page Main, 8 Dec). */
   --primitive-green-deep: #126f05; /* Bill Pay dossier label, node 2591:28331 */
   --primitive-blue: #456efe; /* Personetics dossier label + nav underline, node 2591:29109 */
+  --primitive-red-soft: #e45d5a; /* Previously "Full resume" link, node 2633:32671 (untokenized in Figma) */
 
   --spacing-4: 4px;
   --spacing-8: 8px;
@@ -119,6 +120,12 @@
   --text-dossier-title: var(--font-weight-regular) 20px/1.46 "Literata", Georgia, serif;
   --text-dossier-body: var(--font-weight-regular) 14px/1.61 "Literata", Georgia, serif;
   --text-dossier-role: var(--font-weight-medium) 12px/1.46 "Literata", Georgia, serif;
+  /* Previously panel, Figma main 2633:32686 (no text styles bound there). */
+  --text-previously-bio: var(--font-weight-extralight) 14px/1.83 "Literata", Georgia, serif;
+  --text-previously-contact-label: var(--font-weight-semibold) 12px/1.07 "Literata", Georgia, serif;
+  --text-previously-strong: var(--font-weight-bold) 14px/1.07 "Literata", Georgia, serif;
+  --text-previously-role: var(--font-weight-regular) 14px/1.07 "Literata", Georgia, serif;
+  --text-previously-link: var(--font-weight-medium) 14px/1.07 "Literata", Georgia, serif;
 
   /* Code-only token. No Figma text style exists; this token is the source of truth. */
   --text-scroll-cue-label: italic var(--font-weight-medium) 16px/27px "Literata", Georgia, serif;
@@ -131,10 +138,12 @@
 
   --shadow-soft: 0px 0px 30px color-mix(in srgb, var(--primitive-black) 10%, transparent);
 
+  --font-weight-extralight: 200;
   --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  --font-weight-bold: 700;
   --font-weight-extrabold: 800;
 
   --ease-section-header-entrance: cubic-bezier(0.23, 1, 0.32, 1);
