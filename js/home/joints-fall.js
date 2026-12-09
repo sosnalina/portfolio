@@ -1,85 +1,58 @@
 (function () {
-  // Landing drawing → creatures (home-page-spec §7.1). Phase 2.
-  // When Bill Pay starts to show at the right edge, the drawing comes loose:
-  // its pieces fall one after another to the floor and become the creatures
-  // that walk with the scroll. The visitor can drag, throw and build them.
+  // Landing drawing → falls; creatures walk with the scroll (home-page-spec §7.1).
   //
-  // TEMPORARY comparison (Hadar, 9 Dec): three ways a drawing stick becomes
-  // a creature stick, picked from a small panel, so Hadar can choose by eye.
-  // Once she picks, the panel and the other two ways are deleted.
-  //   fold   — a lone stick folds at its middle, like a ruler.
-  //   shrink — sticks shorten while they fall.
-  //   break  — sticks break at their middle on landing; the half holding a
-  //            hinge or a joint stays attached, the rest lies loose.
-  // In every mode some lone sticks slide over and join another piece
-  // (spec §7.1 "Creature set"). "Joined stick" starts the scene with one
-  // stick already joined, as if a visitor had dragged it.
+  // The rule above all (Hadar, 9 Dec): every motion is muscle, grip,
+  // gravity, kick or collision. Nothing is pushed or pulled into place,
+  // nothing slides by itself, nothing vanishes in view.
   //
-  // PORTED from the approved reference, briefs/home/joints-creatures-reference.md
-  // (8 Dec, "joints_creatures_help_guaranteed"): the Verlet solver, gravity,
-  // floor grip, think() (walk, pause, look, follow or flee the pointer,
-  // catch up with the scroll, fall down, get helped up or rise after 10 s),
-  // the gaits, dragging and throwing, balls joining a creature as a new
-  // limb, a hard landing breaking a part off and dragging it back, and
-  // standing on the mock. Changes in the port:
-  // - World in the landing's design px (1440 × 900); every length in the
-  //   reference is multiplied by K.
-  // - Creatures are built from the drawing; muscle lengths come from each
-  //   creature's own legs, with the reference's ratios.
-  // - Collision along the whole stick (capsules) while pieces fall.
-  // - Hop speed is capped (HOP_MAX) except right after a throw, and walking
-  //   creatures don't push each other: both flung creatures ~250px.
-  // - Catch-up is faster (Hadar, 9 Dec): a creature far behind and out of
-  //   sight comes on from the screen edge.
-  // - Balls hop now and then while they roll after the scroll (Hadar, 9 Dec).
+  // CREATURES are PORTED from the approved v4 reference,
+  // briefs/home/joints-creatures-v4.md (9 Dec): shapes, muscles, gaits,
+  // think(), getting up by kicks, helping, dragging, throwing, balls joining
+  // as a new limb, a hard landing breaking a part off. Hadar kept six of the
+  // nine (9 Dec): 9 penguin, 6 flat worm, 5 trotter, 7 heron, 1 inchworm,
+  // 4 neck. Changes in the port:
+  // - World in design px (1440 × 900). Each creature is the v4 creature
+  //   scaled as one unit by K: positions ×K, muscle and stick lengths are
+  //   kept in v4 units and multiplied by K in the solver (c.u), so every
+  //   drive() is copied unchanged.
+  // - Stick look from spec §7.1: rounded bar CRE_TH thick, a joint at each
+  //   end 0.6875 × thickness. Colours from the drawing, never Bill Pay green.
+  // - A broken-off part keeps its stick (v4 dropped the stick, which made it
+  //   vanish in view); dragging its loose end back to where it was rejoins it.
+  // - At most ON_SCREEN creatures on screen; a newcomer comes in only if
+  //   there is enough free floor (Hadar, 9 Dec). Otherwise it peeks in from
+  //   the edge, looks, and walks out again. The share of free floor it needs
+  //   is a slider in the temporary picker.
+  // - A creature left far behind out of sight is moved, still out of sight,
+  //   to just past the screen edge, and runs in from there (spec §7.1).
+  //
+  // DRAWING pieces (from joints-layout.js) fall one after another when Bill
+  // Pay starts to show, collide as whole sticks, and stay where they land.
 
-  var K = 1.94; // design px per reference px
+  var K = 1.94; // design px per v4 px (v4 stick 46 → creature stick 89.29)
   var LAND_TH = 27.128; // landing stick thickness (spec §7.1)
   var CRE_TH = 23.12; // creature stick thickness (spec §7.1)
-  var CRE_LEN = 89.29; // creature stick length (spec §7.1)
   var JOINT_F = 0.6875; // joint diameter ÷ stick thickness (spec §7.1)
-  var CAP = 6; // creatures (Hadar, 9 Dec)
-  var DEBRIS_MAX = 10; // loose pieces left on the floor (Hadar, 9 Dec)
-  var BALLS_GONE = 5; // balls that vanish in the fall (Hadar, 9 Dec)
+  var ON_SCREEN = 4; // creatures on screen at once, at most (Hadar, 9 Dec)
   var FALL_SPREAD = 1; // seconds from the first piece leaving to the last
-  var SHRINK_S = 0.9; // seconds a falling stick takes to reach creature size
-  var VANISH_S = 0.6;
   var G = 0.35 * K;
-  var HOP_MAX = 2.5 * K; // upward speed ceiling for creature points, px/step
-  var BREAK_V = 12.5 * K; // landing speed that breaks a part off (reference)
+  var BREAK_V = 12.5 * K; // landing speed that breaks a part off (v4)
   var GRAB_R = 34; // pointer reach, design px
-  var FOLD_JOINT = "#ffffff"; // joint drawn at a new fold or break point
-  var FOLD_JOINT_ON_WHITE = "#393a3d";
-  // Colours for a limb a visitor adds by dropping a ball on a creature:
-  // the drawing's stick colours (spec §7.1), never Bill Pay green.
-  var LIMB = ["#ffffff", "#393a3d", "#fccb5a", "#f7cac9", "#dccebc", "#456efe", "#e45d5a"];
+  // Drawing palette (spec §7.1). v4's sticks were greens; each v4 colour
+  // slot maps to one drawing colour.
+  var DARK = "#393a3d", WHITE = "#ffffff";
+  var GS = ["#456efe", "#dccebc", "#fccb5a", "#f7cac9", DARK, WHITE];
+  var JC = { r: "#d53753", b: "#062181", y: "#fccb5a", w: WHITE, k: DARK };
+  var LIMB = [WHITE, DARK, "#fccb5a", "#f7cac9", "#dccebc", "#456efe", "#e45d5a"];
 
-  // Creature plan, from Hadar's Bill Pay floor sketch (artboard 2591:26647,
-  // Template / Work 2591:28215). Priority order for the cap. Sticks by
-  // Figma id. join: lone sticks that slide over and join the lead piece,
-  // at its free end or at its hinge. foldInstead: in fold mode the lead
-  // folds on its own and nothing joins it.
-  var PLAN = [
-    { lead: "2634:5810", join: [{ id: "2634:5839", to: "end" }], foldInstead: true, gait: "worm" }, // beige + red, end to end
-    { lead: "2634:5833", join: [{ id: "2634:5801", to: "hinge" }], gait: "star" }, // e + yellow: three legs
-    { lead: "2634:5816", join: [{ id: "2633:32500", to: "end" }, { id: "2634:5822", to: "hinge" }], gait: "quad", joinedGait: "worm" }, // b + two: four sticks
-    { lead: "2634:5826", gait: "inch" }, // d: blue + pink ∧
-    { lead: "2634:5792", gait: "asym" }, // a: white + dark V
-    { lead: "2634:5804", join: [{ id: "2634:5798", to: "end" }], foldInstead: true, gait: "scuttle" }, // pink + white
-    { lead: "2633:32495", gait: "star" } // c, wide windows only
-  ];
-  // "Joined stick": the lone yellow stick's upper end dragged onto the free
-  // end of the blue stick in group b. That creature is a worm (Hadar, 9 Dec).
-  var JOIN = { id: "2634:5822", from: [900.55, 406.18], to: [974.97, 432.59] };
-
-  var MODES = ["fold", "shrink", "break"];
+  var ALL = ["9", "6", "5", "7", "1", "4"]; // Hadar's order, 9 Dec
   var params = new URLSearchParams(location.search);
-  var mode = MODES.indexOf(params.get("fall")) >= 0 ? params.get("fall") : "fold";
-  var joined = params.get("joined") === "1";
+  var chosen = params.get("cr") !== null ? params.get("cr").split(",").filter(function (id) { return ALL.indexOf(id) >= 0; }) : ALL.slice();
+  var need = params.get("need") !== null ? Math.max(0, Math.min(90, +params.get("need"))) / 100 : 0.35;
 
   var cv, ctx, dpr = 1, s = 1, Wd = 1440, Hd = 900, WW = 2880, releaseX = 0;
-  var cam = 0, last = 0, sv = 0, started = false, clock = 0, t0 = 0, acc = 0, prevT = 0;
-  var P = [], C = [], bodies = [], crs = [], rects = [], debris = 0;
+  var cam = 0, last = 0, sv = 0, started = false, clock = 0, acc = 0, prevT = 0, rule = 0;
+  var P = [], C = [], bodies = [], crs = [], rects = [];
   var mouse = null, drag = null, flash = [];
   var seed = 11;
   function rnd() { seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
@@ -87,51 +60,29 @@
   function floorOf(p) { return Hd - p.r; }
   function dist(a, b) { return Math.hypot(b.x - a.x, b.y - a.y); }
   function lerp(a, b, t) { return a + (b - a) * t; }
-  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function pinned(p) { return p.body && p.body.state === "pinned"; }
   function remove(arr, x) { var i = arr.indexOf(x); if (i >= 0) arr.splice(i, 1); }
+  function lenOf(c) { return c.len * (c.u || 1); }
 
   function mkpt(x, y, r) {
-    var p = { x: x, y: y, px: x, py: y, sx: x, r: r, body: null, cr: null, owner: null, gnd: false };
+    var p = { x: x, y: y, px: x, py: y, sx: x, r: r, rc: r, body: null, cr: null, owner: null, gnd: false };
     P.push(p);
     return p;
   }
 
-  function mkstick(a, b, col, j1, j2, th, after) {
-    var len = dist(a, b);
-    var c = { a: a, b: b, len: len, len0: len, lenS: Math.min(len * CRE_TH / LAND_TH, CRE_LEN), k: 1, col: col, j1: j1, j2: j2, th: th, stick: true };
-    if (after && C.indexOf(after) >= 0) C.splice(C.indexOf(after) + 1, 0, c); else C.push(c);
-    return c;
-  }
-
-  function stickPoints(sticks) {
-    var set = [];
-    sticks.forEach(function (c) { if (set.indexOf(c.a) < 0) set.push(c.a); if (set.indexOf(c.b) < 0) set.push(c.b); });
-    return set;
-  }
-
-  function degree(p, sticks) { return sticks.filter(function (c) { return c.a === p || c.b === p; }).length; }
-
-  function mkbody(sticks, fate, state) {
-    var b = { sticks: sticks, pts: stickPoints(sticks), state: state || "pinned", fate: fate, gait: null, rel: 0, landT: 0, calmT: 0, wait: 0, vanish: 0 };
-    b.pts.forEach(function (p) { p.body = b; });
+  function mkbody(pts, fate, state) {
+    var b = { pts: pts, state: state || "pinned", fate: fate, rel: 0 };
+    pts.forEach(function (p) { p.body = b; });
     bodies.push(b);
     return b;
   }
 
-  function mkdebris(sticks) {
-    var b = mkbody(sticks, "debris", "ground");
-    b.landT = clock;
-    if (++debris > DEBRIS_MAX) b.vanish = clock;
-    return b;
-  }
-
-  // ---------- Scene from the drawing ----------
+  // ---------- The drawing ----------
 
   function build() {
     var J = window.homeJoints;
-    seed = 11; P = []; C = []; bodies = []; crs = []; flash = []; debris = 0;
-    started = false; clock = 0; acc = 0; drag = null;
+    seed = 11; P = []; C = []; bodies = []; crs = []; flash = [];
+    started = false; clock = 0; acc = 0; drag = null; rule = 0;
     last = cam;
     if (!J) return;
 
@@ -141,357 +92,203 @@
       if (!at[k]) at[k] = mkpt(x + J.dx, y + J.dy, LAND_TH / 2);
       return at[k];
     }
-
-    var byId = {}, balls = [];
+    var balls = [];
     J.parts.forEach(function (p) {
       if (p.t === "stick") {
-        var x1 = p.x1, y1 = p.y1, x2 = p.x2, y2 = p.y2;
-        if (joined && p.id === JOIN.id) {
-          // Moved whole, so its upper end sits on the blue stick's end.
-          x2 += JOIN.to[0] - JOIN.from[0]; y2 += JOIN.to[1] - JOIN.from[1];
-          x1 = JOIN.to[0]; y1 = JOIN.to[1];
-        }
-        byId[p.id] = mkstick(pointAt(x1, y1), pointAt(x2, y2), p.c, p.j1, p.j2, LAND_TH);
+        var a = pointAt(p.x1, p.y1), b = pointAt(p.x2, p.y2);
+        C.push({ a: a, b: b, len: dist(a, b), k: 1, col: p.c, j1: p.j1, j2: p.j2, th: LAND_TH, stick: true });
       } else {
         var bp = mkpt(p.x + J.dx, p.y + J.dy, J.jointR);
         bp.ball = true; bp.col = p.c;
         balls.push(bp);
       }
     });
-
-    // Bodies: sticks that share a point move as one piece.
+    // Sticks that share a point fall as one piece.
     var seen = [];
     C.slice().forEach(function (c) {
       if (seen.indexOf(c) >= 0) return;
-      var group = [c], i = 0;
+      var group = [c], i = 0, pts = [];
       seen.push(c);
       while (i < group.length) {
         var g = group[i++];
+        if (pts.indexOf(g.a) < 0) pts.push(g.a);
+        if (pts.indexOf(g.b) < 0) pts.push(g.b);
         C.forEach(function (o) {
           if (seen.indexOf(o) >= 0) return;
           if (o.a === g.a || o.a === g.b || o.b === g.a || o.b === g.b) { seen.push(o); group.push(o); }
         });
       }
-      mkbody(group, null);
+      mkbody(pts, "piece");
     });
-    balls.sort(function (p, q) { return p.x - q.x; });
-    balls.forEach(function (p, i) {
-      var b = mkbody([], "ball");
-      b.pts = [p]; p.body = b;
-      // Every fourth ball, left to right, vanishes in the fall.
-      b.gone = i % 4 === 3 && Math.floor(i / 4) < BALLS_GONE;
-    });
-
-    // Fates. Bodies with none fall, break apart and stay behind.
-    function bodyOf(id) { return byId[id] ? byId[id].a.body : null; }
-    var count = 0;
-    PLAN.forEach(function (e) {
-      var lead = bodyOf(e.lead);
-      if (!lead || lead.fate || count >= CAP) return;
-      count++;
-      lead.gait = e.gait;
-      // With the joined stick the b creature is the worm, so the beige + red
-      // one walks another way (no two creatures alike, Hadar, 9 Dec).
-      if (joined && e.gait === "worm" && bodyOf(JOIN.id) !== lead) lead.gait = "lope";
-      if (joined && e.joinedGait && bodyOf(JOIN.id) === lead) { lead.fate = "creature"; lead.gait = e.joinedGait; return; }
-      if (mode === "fold" && e.foldInstead && lead.sticks.length === 1) { lead.fate = "fold"; return; }
-      lead.fate = "creature";
-      (e.join || []).forEach(function (j) {
-        var part = bodyOf(j.id);
-        if (!part || part === lead || part.fate || part.sticks.length !== 1) return;
-        part.fate = "join"; part.target = lead; part.attach = j.to;
-        lead.wait++;
-      });
-    });
-    bodies.forEach(function (b) { if (!b.fate) b.fate = "break"; });
+    balls.forEach(function (p) { mkbody([p], "ball"); });
     if (J.svg) J.svg.style.visibility = "hidden";
   }
 
   // The fall: one piece first, the rest one after another (Hadar, 9 Dec).
   function release() {
-    started = true; t0 = clock;
+    started = true;
     var order = bodies.slice();
     for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
     order.forEach(function (b, i) {
-      b.rel = clock + (i === 0 ? 0 : .15 + (FALL_SPREAD - .15) * i / (order.length - 1)) + rnd() * .04;
-      if (b.sticks.length) {
-        // A small spin, so a stick tumbles as it falls instead of dropping flat.
-        var w = (rnd() < .5 ? -1 : 1) * (.5 + rnd()) * K;
-        b.sticks.forEach(function (c) { c.a.spin = w; c.b.spin = -w; });
-      }
+      b.rel = clock + (i === 0 ? 0 : .15 + (FALL_SPREAD - .15) * i / Math.max(1, order.length - 1)) + rnd() * .04;
+      // A small spin, so a stick tumbles as it falls instead of dropping flat.
+      if (b.pts.length > 1) { var w = (rnd() < .5 ? -1 : 1) * (.5 + rnd()) * K; b.pts.forEach(function (p, k) { p.spin = k % 2 ? -w : w; }); }
     });
+    // The creatures start just past the right edge and come in one after
+    // another as the floor allows.
+    chosen.forEach(function (id, i) { spawn(id, cam + Wd + (140 + i * 110) * K, i); });
   }
 
-  // ---------- Landing: fold, break, join ----------
+  // ---------- Creatures (v4, scaled by K) ----------
 
-  function jointOn(col) { return col.toLowerCase() === "#ffffff" ? FOLD_JOINT_ON_WHITE : FOLD_JOINT; }
+  // Each maker builds in v4 units around (0, floor 0); finishCreature()
+  // places it in the world. Bodies, muscles and drive() are v4 verbatim.
+  var MAKERS = {
+    "1": function (pt, con) {
+      var a = pt(-40, 0, 4, "k"), m = pt(0, -28, 7, "r"), b = pt(40, 0, 4, "b");
+      con(a, m, 48, 1, GS[0]); con(m, b, 48, 1, GS[3]); var mu = con(a, b, 80, .35, null);
+      return { name: "1 inchworm", tem: 2.2, pts: [a, m, b], feet: [a, b], curious: 1, f: .8, drive: function (c, ph, amp) { mu.len = 80 - amp * 48 * (.5 - .5 * Math.cos(ph * 6.283)) + c.look * 1.5; } };
+    },
+    "4": function (pt, con) {
+      var p0 = pt(-28, 0, 4, "k"), p1 = pt(0, -36, 7, "w"), p2 = pt(28, 0, 4, "k"), p3 = pt(22, -75, 7, "r");
+      con(p0, p1, 46, 1, GS[3]); con(p1, p2, 46, 1, GS[2]); con(p1, p3, 44, 1, GS[1]);
+      var mu = con(p0, p2, 56, .4, null), n0 = con(p3, p0, 90, .25, null), n2 = con(p3, p2, 75, .25, null);
+      return { name: "4 neck", tem: 2.4, pts: [p0, p1, p2, p3], feet: [p0, p2], curious: 1, f: 1, face: 1, drive: function (c, ph, amp) { var a = ph * 6.283; mu.len = 56 + amp * 20 * Math.sin(a); c.face += (c.dir - c.face) * .04; var t = (c.face + 1) / 2, bob = amp * 3 * Math.sin(2 * a) + c.look; n2.len = 90 - 15 * t + bob; n0.len = 75 + 15 * t - bob; } };
+    },
+    "5": function (pt, con) {
+      var rf = pt(-30, 0, 4, "k"), A = pt(-22, -32, 6, "y"), H = pt(20, -32, 7, "w"), ff = pt(28, 0, 4, "k"), hd = pt(40, -56, 6, "r");
+      function hy(p, q) { return Math.hypot(q.x - p.x, q.y - p.y); }
+      con(A, H, 42, 1, GS[1]); con(A, rf, 33, 1, GS[3]); con(H, ff, 33, 1, GS[0]); con(H, hd, 31, 1, GS[2]);
+      con(A, ff, hy(A, ff), .3, null); con(H, rf, hy(H, rf), .3, null);
+      var nk = con(hd, A, hy(hd, A), .5, null), nk0 = nk.len; con(hd, rf, hy(hd, rf), .25, null); var mu = con(rf, ff, 58, .4, null);
+      return { name: "5 trotter", tem: 2.6, pts: [rf, A, H, ff, hd], feet: [rf, ff], curious: 1, f: 1.25, drive: function (c, ph, amp) { var a = ph * 6.283; mu.len = 58 + amp * 16 * Math.sin(a) + c.look; nk.len = nk0 + amp * 3 * Math.sin(2 * a); } };
+    },
+    "6": function (pt, con) {
+      var a = pt(-40, 0, 4, "y"), m = pt(0, -3, 6, "w"), b = pt(40, 0, 4, "b");
+      con(a, m, 40, 1, "#e45d5a"); con(m, b, 40, 1, "#dccebc"); var mu = con(a, b, 79, .3, null);
+      return { name: "6 flat worm", tem: 1.4, flat: 1, pts: [a, m, b], feet: [a, b], curious: 1, f: .6, drive: function (c, ph, amp) { mu.len = 79 * (1 - .22 * amp * (.5 - .5 * Math.cos(ph * 6.283))) + c.look; } };
+    },
+    "7": function (pt, con) {
+      var f1 = pt(-22, 0, 4, "k"), f2 = pt(22, 0, 4, "k"), h = pt(0, -48, 7, "w"), hd = pt(22, -72, 6, "r");
+      con(f1, h, 52, 1, GS[0]); con(f2, h, 52, 1, GS[2]); con(h, hd, 33, 1, GS[1]); con(hd, f2, Math.hypot(hd.x - f2.x, hd.y - f2.y), .12, null); var mu = con(f1, f2, 44, .4, null);
+      return { name: "7 heron", tem: 1.5, pts: [f1, f2, h, hd], feet: [f1, f2], shy: 1, f: .32, drive: function (c, ph, amp) {
+        var u = ph % 1, v;
+        if (u < .3) v = u / .3; else if (u < .5) v = 1; else if (u < .8) v = 1 - (u - .5) / .3; else v = 0;
+        v = v * v * (3 - 2 * v);
+        mu.len = 44 * (1 + amp * .5 * (2 * v - 1)) + c.look;
+      } };
+    },
+    "9": function (pt, con) {
+      var f1 = pt(-17, 0, 4, "k"), f2 = pt(17, 0, 4, "k"), h = pt(0, -16, 6, "w"), hd = pt(0, -52, 8, "k");
+      con(f1, h, 23.3, 1, GS[1]); con(f2, h, 23.3, 1, GS[1]); con(h, hd, 36, 1, GS[2]);
+      var n1 = con(hd, f1, 54.7, .5, null), n2 = con(hd, f2, 54.7, .5, null), mu = con(f1, f2, 34, .5, null);
+      return { name: "9 penguin", tem: 1.6, pts: [f1, f2, h, hd], feet: [f1, f2], curious: 1, f: 1.5, drive: function (c, ph, amp) { var a = ph * 6.283, w = amp * 4 * Math.sin(a); n1.len = 54.7 + w + c.look * .3; n2.len = 54.7 - w - c.look * .3; mu.len = 34 + amp * 6 * Math.sin(a + 1.57); } };
+    }
+  };
 
-  function fold(b) {
-    var c = b.sticks[0];
-    var m = mkpt((c.a.x + c.b.x) / 2, (c.a.y + c.b.y) / 2, c.a.r);
-    m.px = (c.a.px + c.b.px) / 2; m.py = (c.a.py + c.b.py) / 2;
-    var j = jointOn(c.col);
-    var s1 = mkstick(c.a, m, c.col, c.j1, j, c.th, c);
-    var s2 = mkstick(m, c.b, c.col, j, c.j2, c.th, s1);
-    s1.lenS = s2.lenS = c.lenS / 2; s1.len0 = s2.len0 = c.len0 / 2;
-    remove(C, c);
-    b.sticks = [s1, s2];
-    b.pts = stickPoints(b.sticks);
-    m.body = b;
-    b.fate = "creature";
+  // A joint the same colour as its stick would disappear: show it dark
+  // (white on a dark stick).
+  function jointCol(j, stick) { return j.toLowerCase() !== stick.toLowerCase() ? j : (stick.toLowerCase() === DARK ? WHITE : DARK); }
+
+  function spawn(id, x0, i) {
+    var local = [], made = [];
+    function pt(x, y, r, j) { var p = mkpt(x, y, CRE_TH / 2); p.r0 = r; p.col = JC[j]; local.push(p); return p; }
+    function con(a, b, len, k, col) {
+      var c = { a: a, b: b, len: len, k: k, u: K, col: col, th: CRE_TH, stick: !!col };
+      if (col) { c.j1 = jointCol(a.col, col); c.j2 = jointCol(b.col, col); }
+      C.push(c); made.push(c); return c;
+    }
+    var o = MAKERS[id](pt, con);
+    var fy = Hd - CRE_TH / 2;
+    local.forEach(function (p) { p.x = p.sx = p.px = x0 + p.x * K; p.y = p.py = fy + p.y * K; p.rc = p.r0 * K; });
+    var b = mkbody(o.pts.slice(), "creature", "creature");
+    o.body = b;
+    o.id = id;
+    Object.assign(o, { dir: -1, state: "walk", t: 1 + rnd() * 3, ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1, hurry: .75 + rnd() * .5, hur: 0, sep: 0, bk: 0, cx: x0, downT: 0, lowT: 0, rock: 0, help: null, helper: null, thrown: 0,
+      adm: false, side: 1, retry: .4 + i * 1.3, peek: 0, peekT: 0, admT: 0, slot: 0 });
+    o.feet.forEach(function (f) { f.owner = o; });
+    o.pts.forEach(function (p) { p.cr = o; });
+    crs.push(o);
   }
 
-  // Every stick splits at its middle. A half keeps an end that is shared
-  // (hinge or joint) and stays with it; a half with a free end is loose.
-  // Returns the kept groups and the loose halves.
-  function breakApart(b) {
-    var keep = [], loose = [];
-    b.sticks.slice().forEach(function (c) {
-      var mx = (c.a.x + c.b.x) / 2, my = (c.a.y + c.b.y) / 2;
-      var j = jointOn(c.col);
-      var m1 = mkpt(mx, my, c.a.r), m2 = mkpt(mx, my, c.a.r);
-      var nx = -(c.b.y - c.a.y), nl = Math.hypot(nx, c.b.x - c.a.x) || 1;
-      var kick = 2.2 * K * (rnd() < .5 ? 1 : -1);
-      m1.px = m1.x - (c.a.x - mx) / 60 + nx / nl * kick * .3; m1.py = m1.y + 1.5 * K;
-      m2.px = m2.x - (c.b.x - mx) / 60 - nx / nl * kick * .3; m2.py = m2.y + 1.5 * K;
-      var h1 = mkstick(c.a, m1, c.col, c.j1, j, c.th, c);
-      var h2 = mkstick(m2, c.b, c.col, j, c.j2, c.th, h1);
-      h1.lenS = h2.lenS = c.lenS / 2; h1.len0 = h2.len0 = c.len0 / 2;
-      (degree(c.a, b.sticks) > 1 ? keep : loose).push(h1);
-      (degree(c.b, b.sticks) > 1 ? keep : loose).push(h2);
-      remove(C, c);
+  function spanOf(c) { var lo = 1e9, hi = -1e9; c.pts.forEach(function (p) { lo = Math.min(lo, p.x); hi = Math.max(hi, p.x); }); return { lo: lo - CRE_TH / 2, hi: hi + CRE_TH / 2 }; }
+  function inView(c) { return c.cx > cam && c.cx < cam + Wd; }
+
+  // ---------- How many on screen (Hadar, 9 Dec) ----------
+
+  // Share of the visible floor nothing stands or lies on. Creatures count
+  // only once let in (the others are on their way out).
+  function freeFloor(skip) {
+    var iv = [], pad = 20 * K, L = cam, R = cam + Wd;
+    var arriving = 0;
+    crs.forEach(function (c) { if (c === skip) return; var e = spanOf(c); if (!c.adm) return; if (inView(c)) iv.push([e.lo - pad, e.hi + pad]); else arriving += e.hi - e.lo + 2 * pad; });
+    bodies.forEach(function (b) {
+      if (b.fate !== "piece" && b.fate !== "part" && b.fate !== "ball") return;
+      if (b.state === "pinned" || !b.pts.some(function (p) { return p.gnd; })) return;
+      var lo = 1e9, hi = -1e9; b.pts.forEach(function (p) { lo = Math.min(lo, p.x - p.r); hi = Math.max(hi, p.x + p.r); });
+      iv.push([lo, hi]);
     });
-    remove(bodies, b);
-    // Kept halves regroup by shared points (a chain can split in two).
-    var made = [];
-    keep.forEach(function (h) {
-      var home = made.filter(function (g) { return g.some(function (o) { return o.a === h.a || o.a === h.b || o.b === h.a || o.b === h.b; }); });
-      if (!home.length) made.push([h]);
-      else { home[0].push(h); for (var i = 1; i < home.length; i++) { home[0].push.apply(home[0], home[i]); remove(made, home[i]); } }
-    });
-    return { made: made, loose: loose };
+    iv = iv.map(function (v) { return [Math.max(L, v[0]), Math.min(R, v[1])]; }).filter(function (v) { return v[1] > v[0]; }).sort(function (a, b) { return a[0] - b[0]; });
+    var occ = 0, cur = null;
+    iv.forEach(function (v) { if (!cur || v[0] > cur[1]) { if (cur) occ += cur[1] - cur[0]; cur = v.slice(); } else cur[1] = Math.max(cur[1], v[1]); });
+    if (cur) occ += cur[1] - cur[0];
+    return 1 - (occ + arriving) / Wd;
   }
 
-  function mid(c) { return { x: (c.a.x + c.b.x) / 2, y: (c.a.y + c.b.y) / 2 }; }
+  // Let-in creatures count even before they reach the screen.
+  function onScreen(skip) { return crs.filter(function (o) { return o !== skip && o.adm; }); }
 
-  function onLand(b) {
-    if (b.fate === "fold") return fold(b);
-    if (b.fate === "break") {
-      var r = breakApart(b);
-      r.made.concat(r.loose.map(function (h) { return [h]; })).forEach(mkdebris);
-      return;
-    }
-    if (mode !== "break") return;
-    if (b.fate === "creature" && b.sticks.length > 1) {
-      var rc = breakApart(b);
-      // The biggest kept group is the creature; partners join it.
-      rc.made.sort(function (x, y) { return y.length - x.length; });
-      var nb = rc.made.length ? mkbody(rc.made[0], "creature", "ground") : null;
-      if (nb) {
-        nb.gait = b.gait; nb.landT = clock; nb.wait = b.wait;
-        bodies.forEach(function (o) { if (o.target === b) o.target = nb; });
-      }
-      rc.made.slice(1).concat(rc.loose.map(function (h) { return [h]; })).forEach(mkdebris);
-    } else if (b.fate === "join") {
-      // A partner breaks too; its half nearest the creature joins.
-      var rj = breakApart(b), T = b.target;
-      var tc = T.pts.reduce(function (a, p) { return { x: a.x + p.x / T.pts.length, y: a.y + p.y / T.pts.length }; }, { x: 0, y: 0 });
-      rj.loose.sort(function (x, y) { return dist(tc, mid(x)) - dist(tc, mid(y)); });
-      var half = mkbody([rj.loose[0]], "join", "ground");
-      half.target = T; half.attach = b.attach; half.landT = clock;
-      rj.loose.slice(1).forEach(function (h) { mkdebris([h]); });
-    }
+  function room(c) {
+    if (onScreen(c).length >= ON_SCREEN) return false;
+    var e = spanOf(c);
+    return freeFloor(c) - (e.hi - e.lo + 40 * K) / Wd >= need;
   }
 
-  // A lone stick slides to the piece it belongs to and joins it.
-  function joinStep(b) {
-    var T = b.target;
-    if (!b.landT || !T.landT || clock < Math.max(b.landT, T.landT) + .35) return;
-    if (clock > Math.max(b.landT, T.landT) + 4) {
-      // Never reached it (stuck under the pile): stays behind instead.
-      if (b.joint) remove(C, b.joint);
-      remove(bodies, b); mkdebris(b.sticks); T.wait--;
-      return;
-    }
-    if (!b.joint) {
-      var tps = T.pts.filter(function (p) { var d = degree(p, T.sticks); return b.attach === "hinge" ? d > 1 : d === 1; });
-      var best = null, bd = 1e9;
-      b.pts.forEach(function (p) { tps.forEach(function (q) { var dd = dist(p, q); if (dd < bd) { bd = dd; best = [p, q]; } }); });
-      if (!best) return;
-      // Pulls only the joining stick; the piece it joins stays put.
-      b.joint = { a: best[0], b: best[1], len: bd, k: .5, col: null, oneWay: true };
-      C.push(b.joint);
-    }
-    b.joint.len = Math.max(0, b.joint.len - 6 * K);
-    if (dist(b.joint.a, b.joint.b) > 3) return;
-    var from = b.joint.a, to = b.joint.b;
-    remove(C, b.joint);
-    b.sticks.forEach(function (c) { if (c.a === from) c.a = to; if (c.b === from) c.b = to; });
-    remove(P, from);
-    T.sticks = T.sticks.concat(b.sticks);
-    T.pts = stickPoints(T.sticks);
-    T.pts.forEach(function (p) { p.body = T; });
-    T.wait--; T.calmT = 0;
-    remove(bodies, b);
+  var SLOTS = [-.3, -.1, .1, .3];
+  function admit(c) {
+    c.adm = true; c.admT = clock; c.peek = 0;
+    var taken = crs.filter(function (o) { return o !== c && o.adm; }).map(function (o) { return o.slot; });
+    var free = SLOTS.map(function (v) { return v * Wd; }).filter(function (v) { return taken.indexOf(v) < 0; });
+    if (!free.length) free = [0];
+    free.sort(function (a, b) { return c.side > 0 ? b - a : a - b; });
+    c.slot = free[0];
   }
 
-  // ---------- Creatures (gaits from the reference) ----------
-
-  function con(a, b, len, k) { var c = { a: a, b: b, len: len, k: k, col: null }; C.push(c); return c; }
-
-  // Apex of a triangle on base (-g/2, 0)–(g/2, 0) with sides la, lb, above it.
-  function apex(g, la, lb) {
-    var x = (la * la - lb * lb) / (2 * g);
-    return { x: x, y: -Math.sqrt(Math.max(1, la * la - Math.pow(x + g / 2, 2))) };
+  function leave(c) {
+    c.adm = false; c.peek = 0;
+    c.side = c.cx > cam + Wd / 2 ? 1 : -1;
+    c.retry = 6 + rnd() * 4;
   }
 
-  function form(b) {
-    var sticks = b.sticks, pts = b.pts, gait = b.gait || "inch";
-    function deg(p) { return degree(p, sticks); }
-    function len(p, q) { var c = sticks.filter(function (k) { return (k.a === p && k.b === q) || (k.a === q && k.b === p); })[0]; return c ? c.len : 0; }
-    function other(c, p) { return c.a === p ? c.b : c.a; }
-    var ends = pts.filter(function (p) { return deg(p) === 1; });
-    var hubs = pts.filter(function (p) { return deg(p) === 3; });
-    var mids = pts.filter(function (p) { return deg(p) === 2; });
-    var pose, feet, drive;
-
-    if (sticks.length === 3 && hubs.length === 1 && gait !== "worm") {
-      // Three legs on a head (reference creature 3).
-      var hub = hubs[0];
-      ends.sort(function (p, q) { return p.x - q.x; });
-      var h = Math.min.apply(null, ends.map(function (f) { return len(hub, f); })) * .82;
-      var xs = ends.map(function (f, i) { return (i - 1) * Math.sqrt(Math.max(1, Math.pow(len(hub, f), 2) - h * h)); });
-      pose = new Map([[hub, { x: 0, y: -h }]].concat(ends.map(function (f, i) { return [f, { x: xs[i], y: 0 }]; })));
-      feet = ends;
-      var r1 = xs[1] - xs[0], r2 = xs[2] - xs[1];
-      var m1 = con(ends[0], ends[1], r1, .4), m2 = con(ends[1], ends[2], r2, .4);
-      drive = function (c, ph, amp) { var a = ph * 6.283; m1.len = r1 + amp * r1 * .39 * Math.sin(a) + c.look; m2.len = r2 + amp * r2 * .39 * Math.sin(a + 1.57) - c.look; };
-      gait = "star";
-    } else if (sticks.length === 4 && hubs.length === 1 && mids.length === 1 && gait !== "worm") {
-      // Four sticks: a back between two hips, a leg at each hip, a neck.
-      var H = hubs[0], A = mids[0];
-      var atA = sticks.filter(function (k) { return k.a === A || k.b === A; });
-      var back = atA.filter(function (k) { return other(k, A) === H; })[0];
-      if (!back) return formChain(b);
-      var RF = other(atA.filter(function (k) { return k !== back; })[0], A);
-      var atH = sticks.filter(function (k) { return (k.a === H || k.b === H) && k !== back; });
-      var FF = other(atH[0], H), HD = other(atH[1], H);
-      var Lb = back.len, Lr = len(A, RF), Lf = len(H, FF), Ln = len(H, HD);
-      pose = new Map([
-        [RF, { x: -Lb / 2 - .25 * Lr, y: 0 }], [A, { x: -Lb / 2, y: -.97 * Lr }],
-        [H, { x: Lb / 2, y: -.97 * Lf }], [FF, { x: Lb / 2 + .25 * Lf, y: 0 }],
-        [HD, { x: Lb / 2 + .57 * Ln, y: -.97 * Lf - .82 * Ln }]
-      ]);
-      feet = [RF, FF];
-      var hold = function (p, q, k) { var u = pose.get(p), v = pose.get(q); return con(p, q, Math.hypot(v.x - u.x, v.y - u.y), k); };
-      hold(A, FF, .3); hold(H, RF, .3);
-      var neck = hold(HD, A, .2), neck0 = neck.len;
-      var gq = pose.get(FF).x - pose.get(RF).x, mq = con(RF, FF, gq, .4);
-      drive = function (c, ph, amp) { var a = ph * 6.283; mq.len = gq + amp * gq * .22 * Math.sin(a) + c.look; neck.len = neck0 + amp * 4 * K * Math.sin(2 * a) - c.look * .5; };
-      gait = "quad";
-    } else if (sticks.length === 2 && mids.length === 1) {
-      var m = mids[0];
-      ends.sort(function (p, q) { return p.x - q.x; });
-      var la = len(ends[0], m), lb = len(m, ends[1]);
-      var ratio = { worm: .97, asym: .66, scuttle: .5, inch: .8, lope: .72 }[gait] || .8;
-      var g = (la + lb) * ratio;
-      pose = new Map([[ends[0], { x: -g / 2, y: 0 }], [m, apex(g, la, lb)], [ends[1], { x: g / 2, y: 0 }]]);
-      feet = ends;
-      var mu = con(ends[0], ends[1], g, gait === "asym" ? .5 : .35);
-      if (gait === "worm") {
-        // Worm: lies low; a hump rises and falls as it squeezes along.
-        drive = function (c, ph, amp) { mu.len = g * (1 - .2 * amp * (.5 - .5 * Math.cos(ph * 6.283))) + c.look; };
-      } else if (gait === "asym") {
-        // Reference creature 2: slow squeeze, quick release.
-        drive = function (c, ph, amp) { var u = ph % 1, v = u < .78 ? u / .78 : 1 - (u - .78) / .22; mu.len = g - amp * g * .53 * v + c.look * 1.2; };
-      } else if (gait === "lope") {
-        // A quick stride, then a rest for half the cycle.
-        drive = function (c, ph, amp) { mu.len = g - amp * g * .45 * Math.max(0, Math.sin(ph * 6.283)) + c.look; };
-      } else if (gait === "scuttle") {
-        // Tall and quick: short fast steps.
-        drive = function (c, ph, amp) { mu.len = g - amp * g * .3 * (.5 - .5 * Math.cos(ph * 6.283)) + c.look; };
-      } else {
-        // Reference creature 1: inchworm.
-        drive = function (c, ph, amp) { mu.len = g - amp * g * .6 * (.5 - .5 * Math.cos(ph * 6.283)) + c.look * 1.5; };
-      }
-    } else {
-      return formChain(b);
-    }
-    finish(b, pose, feet, drive, gait);
+  // Twice a second: too many on screen, or too little floor left → the
+  // last one to come in walks out again.
+  function crowd() {
+    var on = onScreen(null).filter(function (o) { return o.pts.indexOf(drag) < 0 && !o.down && !o.air && !o.help; });
+    on.sort(function (a, b) { return a.admT - b.admT; });
+    var all = onScreen(null).length;
+    if (on.length && (all > ON_SCREEN || (all > 1 && freeFloor(null) < need - .1))) leave(on[on.length - 1]);
   }
 
-  // A chain lies flat as a worm; anything else a visitor built walks on its
-  // two lowest points (spec §7.1 "Gait for user-built structures").
-  function formChain(b) {
-    var pts = b.pts, sticks = b.sticks, gait;
-    var ends = pts.filter(function (p) { return degree(p, sticks) === 1; });
-    var chain = ends.length === 2 ? orderChain(ends[0], sticks) : null;
-    var pose, feet;
-    if (chain) {
-      if (chain[0].x > chain[chain.length - 1].x) chain.reverse();
-      var x = 0; pose = new Map([[chain[0], { x: 0, y: 0 }]]);
-      for (var i = 1; i < chain.length; i++) { x += dist(chain[i - 1], chain[i]) * .97; pose.set(chain[i], { x: x, y: 0 }); }
-      pose.forEach(function (v) { v.x -= x / 2; });
-      for (var k = 0; k + 2 < chain.length; k++) con(chain[k], chain[k + 2], dist(chain[k], chain[k + 1]) + dist(chain[k + 1], chain[k + 2]), .04);
-      feet = [chain[0], chain[chain.length - 1]];
-      gait = "worm";
-    } else {
-      var cx0 = pts.reduce(function (a, p) { return a + p.x; }, 0) / pts.length;
-      pose = new Map(pts.map(function (p) { return [p, { x: p.x - cx0, y: p.y - floorOf(p) }]; }));
-      feet = pts.slice().sort(function (p, q) { return q.y - p.y; }).slice(0, 2).sort(function (p, q) { return p.x - q.x; });
-      gait = "chain";
-    }
-    var f0 = pose.get(feet[0]), f1 = pose.get(feet[1]);
-    var gg = Math.abs(f1.x - f0.x) || 40 * K, mc = con(feet[0], feet[1], gg, .35);
-    var drive = gait === "worm"
-      ? function (c, ph, amp) { mc.len = gg * (1 - .18 * amp * (.5 - .5 * Math.cos(ph * 6.283))) + c.look; }
-      : function (c, ph, amp) { mc.len = gg + amp * gg * .3 * Math.sin(ph * 6.283) + c.look; };
-    finish(b, pose, feet, drive, gait);
+  // Out of sight both before and after: move it to just past the edge it
+  // is heading for, so it runs in from there (unseen, spec §7.1).
+  function bringNear(c, toRight) {
+    var e = spanOf(c), half = (e.hi - e.lo) / 2;
+    if (e.hi > cam && e.lo < cam + Wd) return;
+    var goal = toRight ? cam + Wd + half + 30 * K : cam - half - 30 * K, shift = goal - c.cx;
+    if (Math.abs(shift) < 40 * K) return;
+    c.pts.forEach(function (p) { p.x += shift; p.px += shift; p.sx += shift; });
+    c.cx += shift;
   }
 
-  function orderChain(start, sticks) {
-    var out = [start], prev = null, cur = start;
-    for (var i = 0; i < sticks.length; i++) {
-      var next = null;
-      sticks.forEach(function (k) {
-        if (next) return;
-        if (k.a === cur && k.b !== prev) next = k.b;
-        else if (k.b === cur && k.a !== prev) next = k.a;
-      });
-      if (!next) return null;
-      prev = cur; cur = next; out.push(cur);
-    }
-    return out.length === sticks.length + 1 ? out : null;
-  }
-
-  var FREQ = { star: 1.3, worm: .55, asym: .7, scuttle: 1.7, quad: .9, inch: .8, lope: 1.1, chain: .8 };
-  var SLOT = [-.32, -.19, -.06, .07, .2, .33, .43];
-
-  function finish(b, pose, feet, drive, gait) {
-    var pts = b.pts;
-    pts.forEach(function (p) { var v = pose.get(p); p.ox = v.x; p.oy = v.y; });
-    var c = {
-      body: b, pts: pts, feet: feet.slice(), drive: drive, gait: gait, worm: gait === "worm",
-      dir: rnd() < .5 ? 1 : -1, state: "walk", t: 1 + rnd() * 3, ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1,
-      hurry: .75 + rnd() * .5, hur: 0, sep: 0, bk: 0, cx: 0, downT: 0, lowT: 0, rock: 0, rise: .9, help: null, helper: null, thrown: 0,
-      f: FREQ[gait] * (.85 + rnd() * .3), curious: gait !== "asym", shy: gait === "asym", gy: Hd - pts[0].r
-    };
-    c.feet.forEach(function (f) { f.owner = c; });
-    pts.forEach(function (p) { p.cr = c; });
-    crs.push(c);
-    crs.forEach(function (o, i) { o.slot = SLOT[i % SLOT.length] * Wd; });
-    b.state = "creature";
-  }
-
-  // ---------- Pointer (ported from the reference) ----------
+  // ---------- Pointer (v4) ----------
 
   function near(m) {
     var best = null, bd = GRAB_R;
-    P.forEach(function (p) { if (pinned(p) || p.body.vanish) return; var dd = dist(p, m); if (dd < bd) { bd = dd; best = p; } });
+    P.forEach(function (p) { if (pinned(p)) return; var dd = dist(p, m); if (dd < bd) { bd = dd; best = p; } });
     return best;
   }
   function target(b) {
-    var best = null, bd = 40;
+    var best = null, bd = 30 * K;
     P.forEach(function (p) { if (p === b || !p.cr) return; var dd = dist(p, b); if (dd < bd) { bd = dd; best = p; } });
     return best;
   }
@@ -500,96 +297,148 @@
     var b = drag; drag = null;
     document.documentElement.removeAttribute("data-joints-cursor");
     if (!b) return;
-    if (b.cr) { b.cr.thrown = clock + 1.2; return; }
+    if (b.cr) { b.cr.thrown = clock + 1.5; if (!b.cr.adm && inView(b.cr)) admit(b.cr); return; }
+    // A broken-off part: its loose end back where it was → it rejoins.
+    var pb = b.body;
+    if (pb && pb.fate === "part") {
+      if (dist(pb.end, pb.anchor) < 30 * K) rejoin(pb);
+      return;
+    }
     if (!b.ball) return;
     var p = target(b);
     if (!p) return;
-    var c = p.cr, th = c.body.sticks.length ? c.body.sticks[0].th : CRE_TH;
-    if (b.home === c && b.saved) {
-      var back = b.saved.filter(function (k) { var o = k.a === b ? k.b : k.a; return c.pts.indexOf(o) >= 0; });
-      C.push.apply(C, back);
-      back.forEach(function (k) { if (k.stick) c.body.sticks.push(k); });
-      if (b.wasFoot) { b.owner = c; c.feet.push(b); }
-      b.home = null; b.saved = null;
-    } else {
-      var L = Math.max(32 * K, Math.min(50 * K, dist(b, p)));
-      var col = LIMB[C.length % LIMB.length];
-      if (col === b.col) col = LIMB[(C.length + 1) % LIMB.length];
-      var nk = mkstick(p, b, col, FOLD_JOINT, b.col, th);
-      nk.len = nk.len0 = nk.lenS = L; nk.added = true;
-      c.body.sticks.push(nk);
-    }
+    var c = p.cr;
+    var L = Math.max(32, Math.min(50, dist(b, p) / K));
+    var col = LIMB[C.length % LIMB.length];
+    if (col === b.col) col = LIMB[(C.length + 1) % LIMB.length];
+    C.push({ a: p, b: b, len: L, k: 1, u: K, col: col, th: CRE_TH, stick: true, j1: jointCol(p.col, col), j2: jointCol(b.col, col) });
     remove(bodies, b.body);
-    b.ball = false; b.cr = c; b.body = c.body; b.r = th / 2;
+    b.ball = false; b.cr = c; b.body = c.body; b.r = CRE_TH / 2; b.rc = 4 * K;
     c.pts.push(b); c.body.pts.push(b);
     flash.push({ p: b, t: 1 });
   }
 
+  // A hard landing breaks a limb off: the stick and its outer joint come
+  // away whole from the joint it hung on.
   function breakOff(p) {
     var c = p.cr;
     if (!c || c.pts.length < 3 || c.bk > 0) return;
+    var own = C.filter(function (k) { return k.col && (k.a === p || k.b === p); });
+    if (own.length !== 1) return;
+    var s0 = own[0], q = s0.a === p ? s0.b : s0.a;
+    if (C.filter(function (k) { return k.col && (k.a === q || k.b === q); }).length < 2) return;
     c.bk = 1.2;
-    p.saved = C.filter(function (k) { return k.a === p || k.b === p; });
-    p.saved.forEach(function (k) { remove(C, k); remove(c.body.sticks, k); });
-    var s0 = p.saved.filter(function (k) { return k.stick; })[0];
-    p.col = s0 ? (s0.a === p ? s0.j1 : s0.j2) : FOLD_JOINT;
-    p.home = c; p.wasFoot = c.feet.indexOf(p) >= 0;
-    if (p.wasFoot) { remove(c.feet, p); p.owner = null; }
-    remove(c.pts, p); remove(c.body.pts, p);
-    p.cr = null; p.ball = true; p.r = window.homeJoints.jointR;
-    var bb = mkbody([], "ball", "ground"); bb.pts = [p]; p.body = bb;
-    p.py = p.y + 5; p.px = p.x - (rnd() - .5) * 8;
-    flash.push({ p: p, t: 1 });
+    var mus = C.filter(function (k) { return !k.col && (k.a === p || k.b === p); });
+    mus.forEach(function (k) { remove(C, k); });
+    var q2 = mkpt(q.x, q.y, CRE_TH / 2); q2.px = q.px; q2.py = q.py; q2.rc = 4 * K; q2.col = q.col;
+    if (s0.a === q) s0.a = q2; else s0.b = q2;
+    var wasFoot = c.feet.indexOf(p) >= 0;
+    if (wasFoot) { remove(c.feet, p); p.owner = null; }
+    remove(c.pts, p); remove(c.body.pts, p); p.cr = null;
+    var piece = mkbody([p, q2], "part", "ground");
+    piece.home = c; piece.anchor = q; piece.end = q2; piece.stick = s0; piece.mus = mus; piece.p = p; piece.wasFoot = wasFoot;
+    // The impact throws it a little (v4).
+    p.py = p.y + 5 * K; p.px = p.x - (rnd() - .5) * 8 * K;
+    flash.push({ p: q2, t: 1 });
   }
 
+  function rejoin(pb) {
+    var c = pb.home;
+    if (crs.indexOf(c) < 0 || c.pts.indexOf(pb.anchor) < 0) return;
+    var s0 = pb.stick;
+    if (s0.a === pb.end) s0.a = pb.anchor; else s0.b = pb.anchor;
+    remove(P, pb.end); remove(bodies, pb);
+    C.push.apply(C, pb.mus);
+    var p = pb.p;
+    p.cr = c; p.body = c.body; c.pts.push(p); c.body.pts.push(p);
+    if (pb.wasFoot) { c.feet.push(p); p.owner = c; }
+    flash.push({ p: pb.anchor, t: 1 });
+  }
+
+  // ---------- Think (v4, plus coming in and going out) ----------
+
   function rock(c, v, side) { c.pts.forEach(function (p) { if (p === drag) return; if (c.feet.indexOf(p) >= 0) { p.py -= K; } else { p.py += v; p.px -= side * 1.5 * K; } }); }
-  function getUp(c) { c.rise = .7; c.downT = 0; c.lowT = 0; c.down = false; if (c.helper) { c.helper.help = null; c.helper = null; } }
+  function kick(c, v, side) { c.pts.forEach(function (p) { if (p === drag) return; if (c.feet.indexOf(p) >= 0) { p.py -= K; } else { p.py += v; p.px -= side * 2.2 * K; } }); }
+  function getUp(c, side) { kick(c, 7.5 * K, side || (rnd() < .5 ? 1 : -1)); c.lowT = 0; if (c.helper) { c.helper.help = null; c.helper = null; } }
+
+  function move(c, dt) {
+    c.amp += ((c.state === "walk" ? 1 : 0) - c.amp) * .08;
+    c.lt -= dt; if (c.state === "look") { if (c.lt <= 0) { c.lookT = (rnd() * 2 - 1) * 12; c.lt = .25 + rnd() * .7; } } else c.lookT = 0;
+    c.look += (c.lookT - c.look) * .25; c.ph += dt * c.f * c.boost; c.drive(c, c.ph, c.amp);
+  }
+
+  // Not let in yet: wait just past an edge, now and then peek in.
+  function waiting(c, dt) {
+    c.retry -= dt;
+    // The scroll caught up with it: in if there is room, else out by the
+    // nearer edge.
+    if (!c.peek && inView(c)) {
+      if (room(c)) { admit(c); move(c, dt); return; }
+      c.side = c.cx > cam + Wd / 2 ? 1 : -1;
+    }
+    var e = spanOf(c), half = (e.hi - e.lo) / 2;
+    var out = c.side > 0 ? cam + Wd + half + 30 * K : cam - half - 30 * K;
+    // The screen moved on while it was peeking: give up and wait again.
+    if (c.peek && Math.abs((c.side > 0 ? cam + Wd : cam) - c.cx) > .5 * Wd) { c.peek = 0; c.retry = 2 + rnd() * 2; }
+    if (!c.peek) bringNear(c, c.side > 0);
+    var goal = c.peek ? (c.side > 0 ? cam + Wd - half - 30 * K : cam + half + 30 * K) : out;
+    var dx = goal - c.cx;
+    if (c.peek === 2) {
+      // Looking at the crowd, then turning back.
+      c.peekT -= dt; c.state = "look";
+      if (c.peekT <= 0) { c.peek = 0; c.retry = 5 + rnd() * 4; c.dir = c.side; c.state = "walk"; }
+    } else if (Math.abs(dx) > 14 * K) {
+      c.dir = dx > 0 ? 1 : -1; c.state = "walk"; c.t = .3; c.boost = Math.min(c.tem, 1 + Math.min(2.6, Math.abs(dx) / Wd * 7));
+    } else if (c.peek === 1) {
+      c.peek = 2; c.peekT = 1.2 + rnd() * .8; c.state = "look"; c.lt = 0;
+    } else {
+      c.state = "pause";
+      if (c.retry <= 0) { if (room(c)) admit(c); else { c.peek = 1; c.retry = 99; } }
+    }
+    move(c, dt);
+  }
 
   function think(c, dt) {
     var cx = c.pts.reduce(function (a, p) { return a + p.x; }, 0) / c.pts.length; c.cx = cx; c.t -= dt; c.boost = 1; c.sep -= dt; c.bk -= dt;
-    c.air = c.pts.indexOf(drag) >= 0 || !c.feet.some(function (f) { return f.gnd; });
-    if (c.rise > 0) { c.rise -= dt; c.state = "pause"; c.amp += (0 - c.amp) * .1; c.drive(c, c.ph, c.amp); return; }
+    c.air = c.pts.indexOf(drag) >= 0 || !c.pts.some(function (p) { return p.gnd; });
     var top = 1e9, base = -1e9;
     c.pts.forEach(function (p) { if (c.feet.indexOf(p) < 0) top = Math.min(top, p.y); base = Math.max(base, p.y); });
-    c.gy = base; var low = !c.worm && !c.air && c.feet.length > 0 && (base - top) < 14 * K; c.lowT = low ? c.lowT + dt : 0; c.down = c.lowT > .5;
+    c.gy = base;
+    var fy = -1e9; c.feet.forEach(function (f) { fy = Math.max(fy, f.y); });
+    var flip = c.feet.length > 0 && base > fy + 6 * K;
+    var low = !c.flat && !c.air && c.feet.length > 0 && ((base - top) < 14 * K || flip);
+    c.lowT = low ? c.lowT + dt : 0; c.down = c.lowT > .5;
     if (c.down) {
       c.downT += dt; c.state = "pause"; c.lookT = 0; c.amp += (0 - c.amp) * .08;
       c.rock -= dt; if (c.rock <= 0) { c.rock = .35 + rnd() * .25; rock(c, 2.2 * K, rnd() < .5 ? 1 : -1); }
-      if (c.downT > 1 && !c.helper) { var best = null, bd = 1e9; crs.forEach(function (o) { if (o === c || o.down || o.air || o.help || o.rise > 0) return; var dd = Math.abs(o.cx - cx); if (dd < bd) { bd = dd; best = o; } }); if (best) { best.help = c; c.helper = best; } }
-      if (c.downT > 10) getUp(c);
+      if (c.downT > 1 && !c.helper) { var best = null, bd = 1e9; crs.forEach(function (o) { if (o === c || o.down || o.air || o.help || !o.adm) return; var dd = Math.abs(o.cx - cx); if (dd < bd) { bd = dd; best = o; } }); if (best) { best.help = c; c.helper = best; } }
+      if (c.downT > 10) { getUp(c); c.downT = 7; }
       c.look += (c.lookT - c.look) * .25; c.drive(c, c.ph, c.amp); return;
     }
     c.downT = 0; if (c.helper) { c.helper.help = null; c.helper = null; }
     if (c.help) {
       var fr = c.help;
       if (!fr.down) { c.help = null; } else {
-        var dx = fr.cx - cx;
-        if (Math.abs(dx) > 60 * K) { c.dir = dx > 0 ? 1 : -1; c.state = "walk"; c.t = .3; c.boost = 1.8 * c.hurry; }
-        else { getUp(fr); c.help = null; c.state = "look"; c.t = 1.2; c.lt = 0; }
-        c.amp += ((c.state === "walk" ? 1 : 0) - c.amp) * .08; c.look += (c.lookT - c.look) * .25; c.ph += dt * c.f * c.boost; c.drive(c, c.ph, c.amp); return;
+        var hx = fr.cx - cx;
+        if (Math.abs(hx) > 60 * K) { c.dir = hx > 0 ? 1 : -1; c.state = "walk"; c.t = .3; c.boost = Math.min(c.tem, 1.8 * c.hurry); }
+        else { getUp(fr, hx > 0 ? -1 : 1); fr.downT = 0; c.help = null; c.state = "look"; c.t = 1.2; c.lt = 0; }
+        move(c, dt); return;
       }
     }
-    var off = cam + Wd / 2 + c.slot - cx, far = Math.abs(off) - .22 * Wd;
-    // Left far behind and out of sight: it comes on from just past the
-    // screen edge and runs in from there (spec §7.1 "runs in").
-    if (Math.abs(off) > .85 * Wd && c.pts.indexOf(drag) < 0) {
-      var edge = off > 0 ? cam - 60 * K : cam + Wd + 60 * K, shift = edge - cx;
-      var span = c.pts.reduce(function (m, p) { return Math.max(m, Math.abs(p.x - cx)); }, 0);
-      if ((off > 0 && cx + span < cam) || (off < 0 && cx - span > cam + Wd)) {
-        c.pts.forEach(function (p) { p.x += shift; p.px += shift; p.sx += shift; });
-        cx += shift; c.cx = cx; off -= shift; far = Math.abs(off) - .22 * Wd;
-      }
-    }
-    // Catch-up: faster than the reference (Hadar, 9 Dec).
-    if (far > 0) { c.dir = off > 0 ? 1 : -1; c.state = "walk"; c.t = Math.max(c.t, .3); c.hur = 1; c.boost = 1 + Math.min(4.5, far / Wd * 10) * c.hurry; }
+    if (!c.adm) { waiting(c, dt); return; }
+
+    var off = cam + Wd / 2 + c.slot - cx;
+    var far = Math.abs(off) - .22 * Wd;
+    if (far > 0 && c.pts.indexOf(drag) < 0) { bringNear(c, off < 0); cx = c.cx; off = cam + Wd / 2 + c.slot - cx; far = Math.abs(off) - .22 * Wd; }
+    if (far > 0) { c.dir = off > 0 ? 1 : -1; c.state = "walk"; c.t = Math.max(c.t, .3); c.hur = 1; c.boost = Math.min(c.tem, 1 + Math.min(2.6, far / Wd * 7) * c.hurry); }
     else {
       if (c.hur) { c.hur = 0; c.state = "pause"; c.t = .6 + rnd() * .7; }
       if (c.sep <= 0) for (var i = 0; i < crs.length; i++) { var o = crs[i]; if (o === c) continue; var d2 = cx - o.cx; if (Math.abs(d2) < 55 * K && rnd() < .03) { c.dir = d2 > 0 ? 1 : -1; c.state = "walk"; c.t = .9; c.sep = 2.5; break; } }
-      if (c.sep > 1.5) { /* keep the separation step */ }
-      else if (c.state !== "pause" && Math.abs(sv) > .3 * K) { c.dir = sv > 0 ? 1 : -1; c.state = "walk"; c.t = Math.max(c.t, .4); c.boost = 1 + Math.min(1.6, Math.abs(sv) / K * .08); }
+      if (c.sep > 1.5) { /* keep the separation step (v4) */ }
+      else if (c.state !== "pause" && Math.abs(sv) / K > .3) { c.dir = sv > 0 ? 1 : -1; c.state = "walk"; c.t = Math.max(c.t, .4); c.boost = Math.min(c.tem, 1 + Math.min(1.6, Math.abs(sv) / K * .08)); }
       else if (mouse && !c.hur) {
         var mdx = mouse.x + c.slot * .35 - cx;
-        if (c.shy && Math.abs(mouse.x - cx) < 140 * K) { c.dir = mouse.x > cx ? -1 : 1; c.state = "walk"; c.t = Math.max(c.t, .6); c.boost = 1.9; }
+        if (c.shy && Math.abs(mouse.x - cx) < 140 * K) { c.dir = mouse.x > cx ? -1 : 1; c.state = "walk"; c.t = Math.max(c.t, .6); c.boost = Math.min(c.tem, 1.9); }
         else if (c.curious && Math.abs(mdx) > 70 * K) { c.dir = mdx > 0 ? 1 : -1; if (c.state !== "walk" && c.t <= 0) { c.state = "walk"; c.t = 1 + rnd() * 2; } }
         else if (c.curious && c.state === "walk") { c.state = "look"; c.t = .8 + rnd() * 1.5; }
       }
@@ -598,10 +447,20 @@
       if (c.state === "walk") { c.state = rnd() < .5 ? "pause" : "look"; c.t = .6 + rnd() * 1.8; }
       else { c.state = "walk"; c.t = 1.5 + rnd() * 4; if (!mouse && rnd() < .3) c.dir *= -1; }
     }
+    // Meeting, not tangling (spec §7.1): standing inside another's space,
+    // it steps out; walking into one, it stops and looks. Only a creature
+    // hurrying to catch up passes another.
+    var e = spanOf(c), w = e.hi - e.lo, away = 0, ahead = false;
+    crs.forEach(function (o) {
+      if (o === c || !o.adm || o.air || !inView(o)) return;
+      var oe = spanOf(o), gap = (w + oe.hi - oe.lo) / 2 + 10 * K, d = cx - o.cx;
+      if (Math.abs(d) < gap) away += d >= 0 ? 1 : -1;
+      else if (Math.abs(d) < gap + 25 * K && d * c.dir < 0) ahead = true;
+    });
+    if (!c.hur && away) { c.dir = away > 0 ? 1 : -1; c.state = "walk"; c.t = Math.max(c.t, .5); }
+    else if (!c.hur && ahead && c.state === "walk") { c.state = rnd() < .5 ? "look" : "pause"; c.t = .6 + rnd() * 1.2; c.dir *= -1; }
     if (cx < 40 * K) c.dir = 1; if (cx > WW - 40 * K) c.dir = -1;
-    c.amp += ((c.state === "walk" ? 1 : 0) - c.amp) * .08;
-    c.lt -= dt; if (c.state === "look") { if (c.lt <= 0) { c.lookT = (rnd() * 2 - 1) * 12 * K; c.lt = .25 + rnd() * .7; } } else c.lookT = 0;
-    c.look += (c.lookT - c.look) * .25; c.ph += dt * c.f * c.boost; c.drive(c, c.ph, c.amp);
+    move(c, dt);
   }
 
   // ---------- Solver ----------
@@ -626,21 +485,21 @@
     return [s1, t1];
   }
 
-  // Pieces collide while one of them is in the air, and loose pieces keep
-  // colliding as they settle into a pile. Walking creatures and rolling
-  // balls pass over the pile without pushing it (debris stays behind).
+  // Drawing pieces, broken-off parts and balls collide as whole sticks while
+  // falling and as they settle into a pile. Creatures don't take part yet
+  // (climbing the pile is the next step).
   function collides(A, B) {
-    if (A.target === B || B.target === A) return false; // joining
     if (A.state === "pinned" && B.state === "pinned") return false;
+    if (A.fate === "creature" || B.fate === "creature") return false;
     if (A.state === "fall" || B.state === "fall") return true;
     if (A.fate === "ball" || B.fate === "ball") return false;
-    return A.state !== "creature" && B.state !== "creature";
+    return true;
   }
 
   function capsules() {
     var caps = [];
-    C.forEach(function (c) { if (c.stick && !c.a.body.vanish) caps.push({ a: c.a, b: c.b, r: c.th / 2, body: c.a.body }); });
-    P.forEach(function (p) { if (p.ball && !p.body.vanish) caps.push({ a: p, b: p, r: p.r, body: p.body }); });
+    C.forEach(function (c) { if (c.stick) caps.push({ a: c.a, b: c.b, r: c.th / 2, body: c.a.body }); });
+    P.forEach(function (p) { if (p.ball) caps.push({ a: p, b: p, r: p.r, body: p.body }); });
     for (var i = 0; i < caps.length; i++) for (var j = i + 1; j < caps.length; j++) {
       var A = caps[i], B = caps[j];
       if (A.body === B.body || !collides(A.body, B.body)) continue;
@@ -659,7 +518,7 @@
   }
 
   // The dossier visuals are surfaces: a creature can stand on a mock and
-  // fall off it (reference: solid()).
+  // fall off it (v4 solid()).
   function solid(p) {
     p.gnd = p.y >= floorOf(p) - .5;
     var r = p.r;
@@ -676,101 +535,62 @@
     clock += dt; sv = cam - last; last = cam;
     if (!started && cam + Wd > releaseX) release();
 
-    if (mode === "shrink" && started) {
-      var u = ease(Math.min(1, (clock - t0) / SHRINK_S));
-      C.forEach(function (c) { if (!c.stick || c.added) return; c.len = lerp(c.len0, c.lenS, u); c.th = lerp(LAND_TH, CRE_TH, u); c.a.r = c.b.r = c.th / 2; });
-    }
-
-    bodies.slice().forEach(function (b) {
+    bodies.forEach(function (b) {
       if (b.state === "pinned" && started && clock > b.rel) {
         b.state = "fall";
         b.pts.forEach(function (p) { if (p.spin) p.px = p.x - p.spin; });
-        if (b.gone) b.vanish = clock;
-      }
-      if (b.fate === "join") joinStep(b);
-      if (b.vanish && clock - b.vanish > VANISH_S) {
-        b.sticks.forEach(function (c) { remove(C, c); });
-        b.pts.forEach(function (p) { if (p !== drag) remove(P, p); });
-        remove(bodies, b);
       }
     });
+    rule -= dt; if (rule <= 0) { rule = .5; crowd(); }
     crs.forEach(function (c) { think(c, dt); });
 
     P.forEach(function (p) {
       if (pinned(p)) { p.px = p.x; p.py = p.y; return; }
       if (p === drag) { p.px = p.x; p.py = p.y; p.x = mouse.x; p.y = mouse.y; p.sx = p.x; return; }
       var vx = (p.x - p.px) * .995, vy = (p.y - p.py) * .995;
-      if (p.cr && !(p.cr.thrown > clock) && vy < -HOP_MAX) vy = -HOP_MAX;
       p.px = p.x; p.py = p.y; p.sx = p.x; p.x += vx; p.y += vy + G; p.vy = vy + G;
-      if (p.ball && p.gnd && Math.abs(sv) > .2 * K) {
-        p.x += sv * .05;
-        // Now and then a ball hops as it rolls (Hadar, 9 Dec).
-        if (rnd() < .012) p.py = p.y + (2.5 + rnd() * 2.5) * K;
-      }
     });
 
     for (var it = 0; it < 8; it++) {
       C.forEach(function (c) {
-        var dx = c.b.x - c.a.x, dy = c.b.y - c.a.y, dd = Math.hypot(dx, dy) || .001, df = (dd - c.len) / dd * c.k;
+        if (!c.k) return;
+        var dx = c.b.x - c.a.x, dy = c.b.y - c.a.y, dd = Math.hypot(dx, dy) || .001, df = (dd - lenOf(c)) / dd * c.k;
         var wa = .5, wb = .5;
-        if (c.a === drag || pinned(c.a)) { wa = 0; wb = 1; } else if (c.b === drag || pinned(c.b) || c.oneWay) { wa = 1; wb = 0; }
+        if (c.a === drag || pinned(c.a)) { wa = 0; wb = 1; } else if (c.b === drag || pinned(c.b)) { wa = 1; wb = 0; }
         c.a.x += dx * df * wa; c.a.y += dy * df * wa; c.b.x -= dx * df * wb; c.b.y -= dy * df * wb;
       });
-      // Reference point collisions (balls with each other and with creatures).
+      // v4 point collisions: balls with each other and with creatures; a
+      // thrown creature with the others. Walking creatures don't push.
       for (var a = 0; a < P.length; a++) for (var b = a + 1; b < P.length; b++) {
         var A = P[a], B = P[b];
-        if (A.body === B.body || pinned(A) || pinned(B)) continue;
-        if (!(A.cr || A.ball) || !(B.cr || B.ball) || (A.cr && B.cr)) continue;
-        var dx2 = B.x - A.x, dy2 = B.y - A.y, d2 = Math.hypot(dx2, dy2), R2 = A.r + B.r + 2 * K;
+        if (pinned(A) || pinned(B) || (A.cr && A.cr === B.cr)) continue;
+        if (!(A.cr || A.ball) || !(B.cr || B.ball)) continue;
+        if (A.cr && B.cr && !(A.cr.thrown > clock || B.cr.thrown > clock)) continue;
+        var dx2 = B.x - A.x, dy2 = B.y - A.y, d2 = Math.hypot(dx2, dy2), R2 = A.rc + B.rc + 2 * K;
         if (d2 > 0 && d2 < R2) {
           var kk = (R2 - d2) / d2 * .5, wa2 = A === drag ? 0 : B === drag ? 1 : .5, wb2 = 1 - wa2;
           A.x -= dx2 * kk * wa2 * 2; A.y -= dy2 * kk * wa2 * 2; B.x += dx2 * kk * wb2 * 2; B.y += dy2 * kk * wb2 * 2;
         }
       }
       capsules();
-      crs.forEach(function (c) {
-        if (c.rise <= 0) return;
-        c.pts.forEach(function (p) { if (p.ox === undefined || p === drag) return; p.x += (c.cx + p.ox - p.x) * .12; p.y += (c.gy + p.oy - p.y) * .12; p.px = p.x; p.py = p.y; });
-      });
       P.forEach(function (p) {
         if (pinned(p) || p === drag) return;
         if (p.y > floorOf(p)) p.y = floorOf(p);
         p.x = Math.max(p.r, Math.min(WW - p.r, p.x));
         solid(p);
+        // Grip: a planted foot doesn't slide back (v4).
         if (p.owner && p.gnd && (p.x - p.sx) * p.owner.dir < 0) p.x = p.sx;
       });
     }
 
-    // A hard landing breaks a part off a creature (reference).
+    // A hard landing breaks a part off a creature (v4).
     var hits = [];
     P.forEach(function (p) { if (p.cr && p.gnd && !p.wasG && p.vy > BREAK_V && p !== drag) hits.push(p); p.wasG = p.gnd; });
     hits.forEach(breakOff);
 
-    // A loose stick can't balance on its end: tip it over.
-    C.forEach(function (c) {
-      if (!c.stick || c.a.cr) return;
-      var lo = c.a.y > c.b.y ? c.a : c.b, hi = lo === c.a ? c.b : c.a;
-      if (lo.gnd && Math.abs(hi.x - lo.x) < .3 * c.len) hi.x += (hi.x >= lo.x ? 1 : -1) * .12 * K;
-    });
+    bodies.forEach(function (b) { if (b.state === "fall" && b.pts.some(function (p) { return p.gnd; })) b.state = "ground"; });
 
-    // Landing and settling.
-    bodies.slice().forEach(function (b) {
-      if (b.state === "fall") {
-        // Landed: on the floor, or come to rest on top of the pile.
-        var vf = b.pts.reduce(function (m, p) { return Math.max(m, Math.hypot(p.x - p.px, p.y - p.py)); }, 0);
-        b.calmT = vf < .4 * K ? b.calmT + dt : 0;
-        if (b.pts.some(function (p) { return p.gnd; }) || b.calmT > .3) {
-          b.state = "ground"; b.landT = clock; b.calmT = 0;
-          onLand(b);
-        }
-      }
-      if (b.state === "ground" && b.fate === "creature" && b.wait <= 0 && bodies.indexOf(b) >= 0) {
-        var v = b.pts.reduce(function (m, p) { return Math.max(m, Math.hypot(p.x - p.px, p.y - p.py)); }, 0);
-        b.calmT = v < .6 * K ? b.calmT + dt : 0;
-        if (b.calmT > .25 || clock - b.landT > 1.6) form(b);
-      }
-    });
-
+    // Floor friction (v4).
     P.forEach(function (p) {
       if (pinned(p) || p === drag) return;
       if (p.gnd) p.px = p.x - (p.x - p.px) * (p.owner ? .6 : p.ball ? .985 : .45);
@@ -779,16 +599,15 @@
 
   // ---------- Drawing ----------
 
-  function alphaOf(b) { return b && b.vanish ? Math.max(0, 1 - (clock - b.vanish) / VANISH_S) : 1; }
-
   function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(dpr * s, 0, 0, dpr * s, -cam * s * dpr, 0);
     ctx.lineCap = "round";
+    // Each stick with its own two joints; where sticks meet, the joint of
+    // the stick drawn last (on top) shows (spec §7.1).
     C.forEach(function (c) {
       if (!c.stick) return;
-      ctx.globalAlpha = alphaOf(c.a.body);
       ctx.strokeStyle = c.col; ctx.lineWidth = c.th;
       ctx.beginPath(); ctx.moveTo(c.a.x, c.a.y); ctx.lineTo(c.b.x, c.b.y); ctx.stroke();
       var r = c.th * JOINT_F / 2;
@@ -797,18 +616,20 @@
     });
     P.forEach(function (p) {
       if (!p.ball) return;
-      ctx.globalAlpha = alphaOf(p.body);
       ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
     });
-    ctx.globalAlpha = 1;
-    // Reference: a ring on the joint a dragged ball will join, and a ring
-    // that spreads where a part joins or breaks off.
+    // v4: a ring on the joint a dragged ball will join, and a ring that
+    // spreads where a part joins or breaks off.
     if (drag && drag.ball) {
       var tp = target(drag);
-      if (tp) { ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(tp.x, tp.y, tp.r + 7 * K, 0, 6.283); ctx.stroke(); }
+      if (tp) { ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(tp.x, tp.y, CRE_TH / 2 + 7 * K, 0, 6.283); ctx.stroke(); }
     }
     flash = flash.filter(function (f) { return (f.t -= .03) > 0; });
     flash.forEach(function (f) { ctx.strokeStyle = "rgba(0,0,0," + f.t * .4 + ")"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(f.p.x, f.p.y, f.p.r + (4 + (1 - f.t) * 14) * K, 0, 6.283); ctx.stroke(); });
+    // TEMPORARY: names, so Hadar can tell them apart while picking.
+    ctx.font = "13px sans-serif"; ctx.fillStyle = "rgba(57,58,61,.75)"; ctx.textAlign = "center";
+    crs.forEach(function (c) { var top = 1e9; c.pts.forEach(function (p) { top = Math.min(top, p.y); }); ctx.fillText(c.name, c.cx, top - 22); });
+    ctx.textAlign = "left";
   }
 
   function measure() {
@@ -865,11 +686,14 @@
     window.addEventListener("blur", function () { mouse = null; drop(); });
   }
 
-  // ---------- Temporary comparison panel ----------
+  // ---------- TEMPORARY picker (Hadar, 9 Dec) ----------
+  // Switch each creature on or off, and set how much free floor a newcomer
+  // needs. Deleted once Hadar has picked.
 
   function restart() {
     var q = new URLSearchParams(location.search);
-    q.set("fall", mode); if (joined) q.set("joined", "1"); else q.delete("joined");
+    q.set("cr", chosen.join(",")); q.set("need", Math.round(need * 100));
+    q.delete("fall"); q.delete("joined");
     history.replaceState(null, "", location.pathname + "?" + q.toString());
     if (window.siteLenis) window.siteLenis.scrollTo(0, { immediate: true }); else window.scrollTo(0, 0);
     measure(); build();
@@ -878,35 +702,43 @@
 
   var panel;
   function panelState() {
-    panel.querySelectorAll("[data-fall-mode]").forEach(function (btn) { btn.setAttribute("aria-pressed", btn.dataset.fallMode === mode ? "true" : "false"); });
-    panel.querySelector("[data-fall-joined]").checked = joined;
+    panel.querySelectorAll("[data-creature]").forEach(function (btn) { btn.setAttribute("aria-pressed", chosen.indexOf(btn.dataset.creature) >= 0 ? "true" : "false"); });
+    panel.querySelector("[data-need]").value = Math.round(need * 100);
+    panel.querySelector("[data-need-out]").textContent = Math.round(need * 100) + "%";
   }
 
   function makePanel() {
     panel = document.createElement("div");
     panel.className = "joints-fall-panel";
-    panel.innerHTML =
-      '<button type="button" data-fall-mode="fold">Fold</button>' +
-      '<button type="button" data-fall-mode="shrink">Shrink</button>' +
-      '<button type="button" data-fall-mode="break">Break</button>' +
-      '<label><input type="checkbox" data-fall-joined> Joined stick</label>' +
+    var names = { "9": "Penguin", "6": "Flat worm", "5": "Trotter", "7": "Heron", "1": "Inchworm", "4": "Neck" };
+    panel.innerHTML = ALL.map(function (id) { return '<button type="button" data-creature="' + id + '">' + id + " " + names[id] + "</button>"; }).join("") +
+      '<label>Free floor <input type="range" min="10" max="90" step="5" data-need aria-label="Free floor a newcomer needs"> <span data-need-out></span></label>' +
       '<button type="button" data-fall-restart>Start over</button>';
     document.body.appendChild(panel);
     panel.addEventListener("click", function (e) {
-      var m = e.target.closest("[data-fall-mode]");
-      if (m) { mode = m.dataset.fallMode; restart(); }
+      var m = e.target.closest("[data-creature]");
+      if (m) {
+        var id = m.dataset.creature;
+        if (chosen.indexOf(id) >= 0) remove(chosen, id); else chosen = ALL.filter(function (x) { return x === id || chosen.indexOf(x) >= 0; });
+        restart();
+      }
       if (e.target.closest("[data-fall-restart]")) restart();
     });
-    panel.querySelector("[data-fall-joined]").addEventListener("change", function (e) { joined = e.target.checked; restart(); });
+    // The slider takes effect at once; it doesn't restart the scene.
+    panel.querySelector("[data-need]").addEventListener("input", function (e) {
+      need = +e.target.value / 100;
+      panel.querySelector("[data-need-out]").textContent = e.target.value + "%";
+      var q = new URLSearchParams(location.search); q.set("need", e.target.value);
+      history.replaceState(null, "", location.pathname + "?" + q.toString());
+    });
     panelState();
   }
 
-  // TEMPORARY: read-only state for checking the sketch from the console.
+  // TEMPORARY: read-only state for checking from the console.
   window.homeFall = function () {
-    return { cam: cam, debris: bodies.filter(function (b) { return b.fate === "debris"; }).length, balls: P.filter(function (p) { return p.ball; }).length,
-      crs: crs.map(function (c) { return { gait: c.gait, cx: Math.round(c.cx), state: c.state, down: !!c.down, air: c.air, n: c.pts.length, sticks: c.body.sticks.length, xs: c.pts.map(function (p) { return Math.round(p.x); }), ys: c.pts.map(function (p) { return Math.round(p.y); }) }; }),
-      ballsAt: P.filter(function (p) { return p.ball; }).map(function (p) { return [Math.round(p.x), Math.round(p.y)]; }),
-      bodies: bodies.map(function (b) { return { fate: b.fate, state: b.state, n: b.sticks.length, x: Math.round(b.pts.reduce(function (a, p) { return a + p.x; }, 0) / Math.max(1, b.pts.length)) }; }) };
+    return { cam: Math.round(cam), free: Math.round(freeFloor(null) * 100), balls: P.filter(function (p) { return p.ball; }).length,
+      crs: crs.map(function (c) { return { name: c.name, adm: c.adm, peek: c.peek, cx: Math.round(c.cx), inView: inView(c), state: c.state, dir: c.dir, hur: c.hur, slot: Math.round(c.slot), down: !!c.down, air: c.air, n: c.pts.length, ys: c.pts.map(function (p) { return Math.round(p.y); }) }; }),
+      pieces: bodies.filter(function (b) { return b.fate === "piece"; }).map(function (b) { return { state: b.state, x: Math.round(b.pts.reduce(function (a, p) { return a + p.x; }, 0) / b.pts.length) }; }) };
   };
 
   // ---------- Start ----------

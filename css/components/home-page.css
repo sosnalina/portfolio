@@ -297,8 +297,8 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
   cursor: grabbing;
 }
 
-/* TEMPORARY (Hadar, 9 Dec): picker for fold / shrink / break. Deleted
-   with the two ways she doesn't pick. */
+/* TEMPORARY (Hadar, 9 Dec): creature picker and free-floor slider.
+   Deleted once she has picked. */
 .joints-fall-panel {
   position: fixed;
   top: var(--spacing-16);
@@ -317,6 +317,7 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
 }
 
 .joints-fall-panel button {
+  white-space: nowrap;
   padding: var(--spacing-4) var(--spacing-12);
   border: none;
   border-radius: var(--spacing-32);
