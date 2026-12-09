@@ -639,7 +639,9 @@
     Wd = window.innerWidth / s; Hd = window.innerHeight / s;
     WW = document.documentElement.scrollWidth / s;
     cv.width = Math.round(window.innerWidth * dpr); cv.height = Math.round(window.innerHeight * dpr);
-    rects = Array.prototype.map.call(document.querySelectorAll(".dossier-unit__visual"), function (el) {
+    // Only what is seen is a surface: the mock (or its placeholder), not the
+    // larger visual box around it, whose top edge is invisible.
+    rects = Array.prototype.map.call(document.querySelectorAll(".dossier-visual__mock, .dossier-visual__placeholder"), function (el) {
       var r = el.getBoundingClientRect();
       return { x: r.left / s + cam, y: r.top / s, w: r.width / s, h: r.height / s };
     });
@@ -678,6 +680,8 @@
       window.homeFallDragged = true;
       document.documentElement.setAttribute("data-joints-cursor", "grabbing");
     });
+    // Dragging a creature must not select the page's text on the way.
+    window.addEventListener("mousedown", function (e) { if (drag) e.preventDefault(); });
     window.addEventListener("pointerup", function () {
       drop();
       setTimeout(function () { window.homeFallDragged = false; }, 0);
