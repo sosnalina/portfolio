@@ -18,7 +18,6 @@ Decided with Hadar in chat, 9 Dec 2026. Not built yet. Replaces the per-creature
 - After how many falls in a row a creature takes smaller steps, and how much smaller (by eye).
 - How light a ball is against a creature's joint (§7). One value for all balls; by eye.
 - How long a fallen creature waits before kicking itself up (by eye; v4 had 10 s, Hadar 9 Dec: too long).
-- Can a lying body stand up when its structure allows it (e.g. a joint where three sticks meet)? Parked 9 Dec; revisit in step 2 with the neck and penguin in the sandbox.
 
 ---
 
@@ -45,6 +44,7 @@ Describe a body by what connects to what first, then by pose.
 | Three or more feet | Pincers between neighbouring feet, one after another | Spider (v4) |
 | All on the floor, not a chain | The two points farthest apart are the feet, pincer between them, the rest rides on top (§7.1, 8 Dec rule) | A structure the user built |
 | One stick or one ball alone | Lies still until something is joined to it | |
+| Lying, with a joint where three or more sticks meet | Stands up first: the two branches whose ends lie farthest apart become legs, the rest rises above the joint; then reads itself standing (two feet → pincer) | Flat worm with a stick on its middle joint (Hadar, 9 Dec) |
 
 Two feet plus a top bar (a table shape, the trotter) needs no extra rule: the bar is rigid, so the legs swing about its ends like scissors when the feet close and open.
 
