@@ -11,6 +11,8 @@ Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 
 | Landing concept, joints, byline, Dossiers, Previously panel | Hadar, chat "מפרקים אינטראקטיביים בפורטפוליו", 7 Dec |
 | Horizontal scroll, fixed layer, weather, colour change, progress | Hadar, chat 8 Dec |
 | Behaviour reference | patrickheng.com (behaviour only, not look) |
+| Layout update | Hadar, artboard `2591:26647`, 9 Dec: nav and top bar on one top line, headline centred, Bill Pay unit re-laid. Where 9 Dec and 8 Dec disagree, 9 Dec wins. |
+| Landing composition | Figma frame "מסגרת" `2624:31508` on the artboard (Hadar, 9 Dec): the drawing, copied 1:1. |
 | Templates | Figma `3XG9JnADI2psNR3B7TwQdx`, page Main: Top bar `2590:3008`. Hadar's working artboard `2591:26647` (8 Dec) is current: Template / Landing `2591:30681`, Template / Work `2591:28215` (Bill Pay), `2591:28981` (Personetics), `2591:29758` (CP). The older templates `2590:3018` / `2590:3162` are superseded. |
 | Joints placeholder picture | Figma `2591:31427` ("image 16") |
 | Section and accent colours | Hadar, 8 Dec, and the artboard `2591:26647` |
@@ -45,13 +47,11 @@ VP Product / VP Product Design hiring for a PM–designer hybrid role, arriving 
 
 ## 3. Fixed layer (never scrolls)
 ### 3.1 Top bar — component `Top bar` (`2590:3008`)
-- Row 1: `HERZLIYA / [local time] / [date]`, Literata, uppercase, letter-spaced.
-- Row 2: temperature + weather icon.
+- One line (Hadar, 9 Dec): `HERZLIYA / [temperature + weather icon] / [local time] / [date]`, Literata, uppercase, letter-spaced.
 - Time and date: Hadar's local time, computed in the browser for `Asia/Jerusalem` (`Intl.DateTimeFormat`), no external service.
 - Weather: Open-Meteo, current temperature and WMO weather code for Herzliya's coordinates; no API key. Code → icon mapping (icons by Hadar).
-- If the weather request fails, is blocked or is slow: the weather row is not shown. The row never shows an empty value or "Loading".
-- Position: **100px from the top**, 140px from the left (Hadar, 8 Dec; locked).
-- The landing joints start below the top bar's bottom edge (weather row included), never at its height (Hadar, 8 Dec QA; replaces "fine to pass under the weather line").
+- If the weather request fails, is blocked or is slow: the weather part and its separator are not shown. Never an empty value or "Loading".
+- Position (Hadar, 9 Dec; replaces 8 Dec): top right. Its right edge sits as far from the right screen edge as the nav and headline sit from the left (140px), and its text line is aligned with the nav's text line, 100px from the top.
 
 #### Weather icon states
 Open-Meteo returns one WMO code for "now". Each code maps to one state; `js/home/top-bar.js` (`WMO_STATES`) sets it on the icon as `data-weather-state`. Icon size: 12 × 12px (Figma `2590:3017`). Any other code shows the placeholder circle.
@@ -79,7 +79,7 @@ Realistic in Herzliya: 1–4, 6, 8, 11, 13. States 7, 9, 10, 12 and 14 could sha
 - Two items: **Dossiers**, **Previously**. Literata Medium Italic 15px, `#393A3D`. Existing Figma group `2572:13041`.
 - The red wavy underline marks the active item: Dossiers while on landing and dossiers, Previously while on the Previously section. The wavy underline is deliberate.
 - Fixed, so it's reachable from every point of the scroll.
-- Position: 100px from the bottom; text left edge at 140px, on one line with the top bar and the landing text (Hadar, 8 Dec; locked).
+- Position (Hadar, 9 Dec; replaces 8 Dec): top left, 100px from the top; the wavy underline starts at 140px, the headline's left edge.
 - The wavy underline's colour changes with scroll in exactly the same way as the background (§6): each section has its own underline colour (Hadar, 8 Dec).
 
 ### 3.3 Progress indicator
@@ -119,10 +119,9 @@ function bgAt(x,W,count){
 
 ## 7. Landing
 - **Text block (locked):** headline "Notes on problem framing, product decisions, and building things that scale" — Literata Regular 26px, line height 146%. Byline "Hadar Sosna · Product & UX Specialist" — Literata Light 18px, 152%. Spacing between them as in `2585:25990`. Name appears as an author byline, not a logo.
-- Position: left, on the 140px line, anchored to the nav: the block's bottom sits **70px above the nav's top** (Hadar, 8 Dec).
+- Position (Hadar, 9 Dec; replaces 8 Dec): left, on the 140px line. The **headline** is centred on the screen's height; the byline sits 32px below it (Figma `2624:31608`).
 - Text styles exactly as in Figma `2591:30810` (Hadar, 8 Dec). Figma now has the byline at Literata Light **16px**, 152%, letter-spacing 0.5px (this spec said 18px before).
-- **Joints area:** 100px from the top and 100px from the bottom, like the other parts (Hadar, 8 Dec). 8 Dec QA: the top of the band is the top bar's bottom edge, not 100px. Holds at every viewport height: the drawing shrinks to fit the band (Hadar: smaller is fine), it never spills past it.
-- **For now:** Hadar's joints picture (`2591:31427`) is placed as a static image, in the same place as on the artboard; it gets replaced later (Hadar, 8 Dec).
+- **Joints drawing (Hadar, 9 Dec; replaces the 8 Dec picture and layout rule):** the composition in frame `2624:31508`, copied 1:1: 946 × 590 at x 624, y 155 on the 1440 × 900 landing, so it is centred on the screen's height and cut by the right screen edge. Joints of sticks that meet sit exactly on one point, like a hinge (Hadar: Figma is not precise there). Smaller screens: the drawing shrinks to fit the height (Hadar, 8 Dec: smaller is fine).
 - **Joints:** coloured sticks and circle joints on the right. Hadar draws them. The user drags a free stick end to a point and a new joint forms there. The scene carries a cue that invites touch, as in Bill Pay and Personetics. Joints may spill into the next section. Physics: see §7.1 (the approved reference uses a small custom solver, not Matter.js).
 
 ### 7.1 Joints creatures (Hadar, 8 Dec; behaviour approved)
@@ -145,12 +144,14 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
   - Working rule: an untouched lone stick folds; a stick the user joined shrinks or breaks.
   - **Gait for user-built structures:** on landing, the two lowest points become feet and an invisible muscle between them contracts and extends (the gait of the first creature in the reference). Everything else rides along and sways. Speed and rhythm per creature are random. After a fall, feet are picked again.
 - **Stick and joint look (Hadar, Figma, 8 Dec; locked).** Landing stick `2612:31457`, creature `2612:31468`.
-  - Stick: a fully rounded bar, opaque fill, no stroke. Landing stick 25.84 thick, 193 long. Creature sticks 23.12 thick, 89.29 long.
+  - Stick: a fully rounded bar, opaque fill, no stroke. Landing sticks (frame `2624:31508`, 9 Dec): 27.13 thick; lengths 135.31, 119.68, 96.33, 84.53, 82.94. Creature sticks 23.12 thick, 89.29 long.
   - Joint: a circle centred on each end of the stick, inside it, 0.6875 of the stick's thickness across (17.77 on the landing, 15.89 on the creature).
   - Every stick carries its own two joints. Where two sticks meet, the joint of the stick on top shows.
   - Loose circles in the static drawing are joint-sized.
   - No black lines or dotted marks in the static drawing.
-  - Colours seen: white stick with grey `#D9D9D9` joints; creature of a white stick (grey and yellow `#EFC945` joints) and a sage `#9FB998` stick (blue `#4971CB` and beige `#DDCDB2` joints). Palette is a start, not locked.
+  - Colours (frame `2624:31508`, 9 Dec): sticks white `#FFFFFF`, dark `#393A3D`, yellow `#FCCB5A`, pink `#F7CAC9`, beige `#DCCEBC`, blue `#456EFE`, red `#E45D5A`; joints and loose circles add sage `#99AB84`, navy `#062181`, crimson `#D53753`, light green `#CFE8D1`.
+  - No stick in the Bill Pay green (Hadar, 9 Dec): it would vanish on the Bill Pay section.
+- **Creature set (Hadar, 9 Dec, Bill Pay floor sketch on the artboard):** about 5 creatures, one more is possible. Some fall as they are; some sticks shorten so they can join another piece. Not all creatures alike. Each has its own way of moving; at least one moves like a worm.
 - **Dossier panels are teasers** (Hadar, 8 Dec): the creatures moving across them is fine; the reading happens in the article.
 - **Joints layout on any screen size** (Hadar, 8 Dec). The problem: the text pinned left and the joints pinned right left a wide empty gap in the middle on wide screens.
   - The scene is a list of structures, not one fixed picture. A structure (sticks with their joints, or a small cluster of circles) is placed whole or not at all; its own geometry never changes.
@@ -158,13 +159,14 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
   - **Width (Hadar, 8 Dec, second QA; replaces the first QA's narrower width):** the right edge stays where it is, cut by the screen edge. The drawing fills leftwards, towards the headline, up to 100px after the landing text block: more drawing, not the same drawing moved. Landing section stays one viewport wide.
   - Wider screens fit more structures and smaller ones fit fewer, so the free space is filled without stretching anything.
   - Resizing the window rebuilds the scene from scratch; joints the user made are reset. Hadar is fine with that.
-  - A static simulation of this rule is on `feature/home-page` (`js/home/joints-layout.js`), traced from `2591:31427`; its numbers (scale range, columns) are not decided.
+  - Superseded 9 Dec by the composition frame (§7 "Joints drawing"); the extension columns are gone.
 - Background grid locked (see Unresolved for its spacing).
 
 ## 8. Dossier sections
 - One unit per case study: image and text read as one piece (the illustration overflows behind the mock). Unit **centred in the section, horizontally and vertically** (Hadar, 8 Dec).
 - Two templates in total: Landing (once) and Work (repeated per case study, only content and colour change) (Hadar, 8 Dec).
-- Text column: label, headline, body, role. Text styles exactly as in Figma `2591:28329`.
+- Text column (Hadar, 9 Dec; the template for every case study): label, headline, body, role, one column 405 wide, 32px between each. Text styles exactly as in Figma `2591:28329`.
+- Bill Pay unit (Figma `2591:28223`, 9 Dec): mock 414.28 × 287.69 at (-18, 63) in the unit, text column at (475.24, 63); mock and text share top and height; the unit is centred on the screen, both axes.
 - Texts that don't exist yet are placeholders: "Headline" and lorem ipsum, including the role on Personetics and CP (Hadar, 8 Dec).
 - **Bill Pay:** the article's opening mock, unchanged. The orbit and the blob are removed (Hadar, 8 Dec: no longer needed). Label "QuickBooks Bill Pay · Intuit"; "Role: Principal product designer".
 - Bill Pay placement (Hadar, 8 Dec): the opening mock is shrunk and placed where the Figma screen is.
