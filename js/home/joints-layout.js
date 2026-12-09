@@ -1,9 +1,10 @@
 (function () {
   // Landing joints drawing — static (phase 1). Hadar's composition, Figma
-  // frame "מסגרת" (2624:31508), copied 1:1 (home-page-spec §7, 9 Dec).
+  // frame "מסגרת" (2634:5791, 1100 wide, 9 Dec), copied 1:1
+  // (home-page-spec §7). The parts lie on the page over that frame.
   //
-  // Coordinates are the landing's (1440 × 900); the frame is 946 × 590 at
-  // x 624, y 155.
+  // Coordinates are the landing's (1440 × 900): the frame is 1100 × 590 at
+  // x 624, y 155, so its first 946px are what a 1440 × 900 window shows.
   //
   // Placement rule (Hadar, 9 Dec). All in the design's own px: the page is
   // scaled to the window as one piece (home-page.js), so the drawing keeps
@@ -17,16 +18,16 @@
   //   wider windows more of the drawing fits, up to its full width (Hadar
   //   caps it at 1100); past that the side margins grow (home-page.css).
   //
-  // Hinges: where two sticks meet, Figma has the two joints a few px apart;
-  // Hadar wants them on one point, like a hinge (9 Dec). The shared points
-  // below are the midpoint of the two Figma joint centres.
+  // Hinges: where sticks meet, Figma has the joints a few px apart; Hadar
+  // wants them on one point, like a hinge (9 Dec). The shared points below
+  // are the midpoint of the Figma joint centres.
   //
   // Stick look (spec §7.1, locked 8 Dec): a fully rounded bar, opaque, no
   // stroke; a joint centred on each end, 0.6875 of the thickness across.
   // Drawing order = Figma layer order, so where two sticks meet, the joint
   // of the stick on top shows.
 
-  var FRAME = { x: 624, y: 155, w: 945.89, h: 590 };
+  var FRAME = { x: 624, y: 155, w: 1100, h: 590 };
   var TEXT_GAP = 68;
   var OVERHANG = 130;
   var STICK_W = 27.128;
@@ -42,23 +43,28 @@
   function dot(x, y, color) { return { t: "circle", x: x, y: y, c: color }; }
 
   var PARTS = [
-    stick(663.51, 285.51, 757.66, 338.91, "#ffffff", "#e45d5a", "#99ab84", "a"), // 2624:31510
-    stick(785.75, 288.36, 757.66, 338.91, "#393a3d", "#ffffff", "#99ab84", "a"), // 2624:31521
-    stick(880.65, 541.65, 972.91, 598.14, "#ffffff", "#e45d5a", "#99ab84"), // 2624:31524
-    stick(1166.88, 230.88, 1255.64, 292.74, "#fccb5a", "#ffffff", "#456efe"), // 2624:31527
-    stick(881.75, 214.81, 987.57, 192.32, "#f7cac9", "#ffffff", "#99ab84"), // 2624:31545
-    stick(1382.56, 292.56, 1490.75, 292.56, "#ffffff", "#e45d5a", "#99ab84"), // 2624:31568
-    stick(759.39, 671.17, 865.93, 689.96, "#dccebc", "#e45d5a", "#062181"), // 2624:31551
-    stick(974.97, 432.59, 1080.06, 400.00, "#456efe", "#f7cac9", "#99ab84", "b"), // 2624:31533
-    stick(1080.06, 400.00, 1081.80, 343.56, "#393a3d", "#fccb5a", "#99ab84", "b"), // 2624:31536
-    stick(900.55, 406.18, 860.18, 444.70, "#fccb5a", "#ffffff", "#cfe8d1"), // 2624:31604
-    stick(1245.83, 665.27, 1282.81, 706.80, "#456efe", "#ffffff", "#cfe8d1", "c"), // 2624:31557
-    stick(1245.83, 665.27, 1285.86, 626.36, "#f7cac9", "#ffffff", "#393a3d", "c"), // 2624:31564
-    stick(1218.63, 470.82, 1170.83, 520.92, "#dccebc", "#ffffff", "#99ab84", "d"), // 2624:31539
-    stick(1260.28, 545.22, 1170.83, 520.92, "#393a3d", "#f7cac9", "#99ab84", "d"), // 2624:31542
-    stick(1295.10, 429.24, 1364.33, 346.10, "#e45d5a", "#fccb5a", "#cfe8d1"), // 2624:31530
+    stick(663.51, 285.51, 757.66, 338.91, "#ffffff", "#e45d5a", "#99ab84", "a"), // 2634:5792
+    stick(785.75, 288.36, 757.66, 338.91, "#393a3d", "#ffffff", "#99ab84", "a"), // 2634:5795
+    stick(880.65, 541.65, 972.91, 598.14, "#ffffff", "#e45d5a", "#99ab84"), // 2634:5798
+    stick(1166.88, 230.88, 1255.64, 292.74, "#fccb5a", "#ffffff", "#456efe"), // 2634:5801
+    stick(881.75, 214.81, 987.57, 192.32, "#f7cac9", "#ffffff", "#99ab84"), // 2634:5804
+    stick(1382.56, 292.56, 1490.75, 292.56, "#ffffff", "#e45d5a", "#99ab84"), // 2634:5807
+    stick(759.39, 671.17, 865.93, 689.96, "#dccebc", "#e45d5a", "#062181"), // 2634:5810
+    stick(974.97, 432.59, 1080.06, 400.00, "#456efe", "#f7cac9", "#99ab84", "b"), // 2634:5816
+    stick(1080.06, 400.00, 1081.80, 343.56, "#393a3d", "#fccb5a", "#99ab84", "b"), // 2634:5819
+    stick(900.55, 406.18, 860.18, 444.70, "#fccb5a", "#ffffff", "#cfe8d1"), // 2634:5822
+    stick(1516.61, 634.41, 1461.41, 642.60, "#ffffff", "#393a3d", "#cfe8d1"), // 2633:32500
+    stick(1594.16, 378.45, 1551.17, 338.17, "#99ab84", "#ffffff", "#cfe8d1", "c"), // 2633:32495
+    stick(1245.83, 665.27, 1282.81, 706.80, "#456efe", "#ffffff", "#cfe8d1", "d"), // 2634:5826
+    stick(1245.83, 665.27, 1285.86, 626.36, "#f7cac9", "#ffffff", "#393a3d", "d"), // 2634:5829
+    stick(1218.63, 470.82, 1170.83, 520.92, "#dccebc", "#ffffff", "#99ab84", "e"), // 2634:5833
+    stick(1260.28, 545.22, 1170.83, 520.92, "#393a3d", "#f7cac9", "#99ab84", "e"), // 2634:5836
+    stick(1295.10, 429.24, 1364.33, 346.10, "#e45d5a", "#fccb5a", "#cfe8d1"), // 2634:5839
+    stick(1548.89, 429.84, 1594.16, 378.45, "#f7cac9", "#ffffff", "#456efe", "c"), // 2634:5889
+    stick(1594.16, 378.45, 1612.24, 434.89, "#393a3d", "#ffffff", "#99ab84", "c"), // 2634:5892
     // Loose circles (joint-sized).
     dot(948.33, 271.33, "#062181"), dot(885.28, 336.50, "#d53753"),
+    dot(1446.33, 422.33, "#062181"), dot(1689.33, 545.33, "#d53753"),
     dot(723.61, 421.53, "#dccebc"), dot(1011.26, 478.22, "#fccb5a"),
     dot(1503.63, 510.77, "#393a3d"), dot(1275.33, 377.33, "#99ab84"),
     dot(1049.33, 497.33, "#dccebc"), dot(1118.33, 563.33, "#456efe"),
@@ -66,7 +72,11 @@
     dot(1127.79, 314.45, "#99ab84"), dot(1340.33, 260.33, "#393a3d"),
     dot(1227.52, 408.93, "#ffffff"), dot(1410.33, 362.33, "#f7cac9"),
     dot(777.33, 495.33, "#ffffff"), dot(1360.33, 526.33, "#d53753"),
-    dot(637.33, 552.33, "#393a3d"), dot(791.33, 546.33, "#456efe")
+    dot(637.33, 552.33, "#393a3d"), dot(791.33, 546.33, "#456efe"),
+    dot(1589.20, 589.20, "#456efe"), dot(1702.87, 226.98, "#062181"),
+    dot(1650.41, 189.37, "#d53753"), dot(1700.49, 291.77, "#99ab84"),
+    dot(1408.33, 607.33, "#456efe"), dot(1657.08, 308.79, "#456efe"),
+    dot(1670.19, 670.81, "#dccebc")
   ];
 
   var NS = "http://www.w3.org/2000/svg";
