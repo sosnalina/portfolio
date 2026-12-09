@@ -30,6 +30,9 @@ Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 
 - Previously bio text in Figma frame 18 is placeholder copied from someone else's portfolio.
 - Minimum viewport height (work unit collides with nav below ~700px at current sizes).
 - **The added stick is in code only.** `joints-layout.js` has one stick (blue, 659,666 → 710,594 on the artboard) that is not in Figma frame `2634:5791` (Hadar, 9 Dec: Claude picks the place). Figma needs it, or the code drops it.
+- **9 Dec QA, still to fix (Hadar):** creatures somersault into the air while getting up from the pile (see below); they get stuck in each other on the way; the flat worm should walk like a caterpillar (arching), not slide flat, and must not tremble when it meets another; a worm given a ball stops walking, slides and heads the wrong way; the trotter trembles; creatures are slow to reach mid-screen. Penguin and neck walk well.
+- **Somersault, findings so far (9 Dec, not fixed):** no launch follows a get-up kick. Launches follow (a) v4 rocking while lying, including after the muscles are at full strength, and (b) a ball touching a creature that is lying or rising. Tried and not enough: no rocking while muscles tense; balls pass a creature until it first stands. Next: rethink the approach, not a third patch.
+- **Mouse at rest (Claude's proposal, not approved):** after ~1.5 s of a still pointer, creatures stop watching it and go about their own life: slow walks, pauses, kicking balls in their way.
 - The site is circular (Hadar, 8 Dec): after the last section the scroll returns to the landing. What happens to the creatures when they arrive back at the empty grid is not decided yet; to be taken into account while building.
 
 ---
