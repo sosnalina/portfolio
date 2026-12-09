@@ -2,6 +2,8 @@
 
 Decided with Hadar in chat, 9 Dec 2026. Not built yet. Replaces the per-creature walking scripts in `js/home/joints-fall.js` (each creature's `drive()`), once the sandbox (§10) is approved.
 
+Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6736 (9 Dec, evening). Not approved yet. Once approved, its code goes into the repo unchanged as the reference (working-with-hadar §3.3); where this spec and the code disagree, the code wins.
+
 ## Sources
 | Element | Source |
 |---|---|
@@ -12,12 +14,20 @@ Decided with Hadar in chat, 9 Dec 2026. Not built yet. Replaces the per-creature
 | Original gaits, muscles, grip (a foot slides only forward) | `briefs/home/joints-creatures-v4.md` (code wins) |
 | "Two lowest points become feet, a muscle between them; speed and rhythm random" | Spec §7.1, 8 Dec (user-built structures) |
 | Physics rule: muscle, grip, gravity, kick, collision only | Spec §7.1, 9 Dec |
+| Goal of §9: no clutter, no conflicting rules, no body stuck lying too long | Hadar, 9 Dec evening |
+| Touch rules (§9.1), one turns face to face, the one behind turns, the one in front speeds up | Hadar, 9 Dec evening |
+| Lying/fallen out of the touch rule, so a helper can reach it | Hadar, 9 Dec evening |
+| Stuck 12 s → bursts into parts (§9.2) | Hadar, 9 Dec evening (12 s, not 10) |
+| Screen edge is an exit, not a wall | Hadar, 9 Dec evening |
+| Speed-up ×1.3, turn pause 1.2 s, burst after < 15 px in 12 s, retry getting up after 6 s | Sandbox, 9 Dec (×1.6 knocked the heron over: down 46% of 10 min vs 1% at ×1.3) |
 
 ## Unresolved — do not build
 - How high the flat worm arches (Hadar picks by eye in the sandbox).
 - After how many falls in a row a creature takes smaller steps, and how much smaller (by eye).
 - How light a ball is against a creature's joint (§7). One value for all balls; by eye.
 - How long a fallen creature waits before kicking itself up (by eye; v4 had 10 s, Hadar 9 Dec: too long).
+- What a walking creature does when it meets a loose part on the floor. Today parts are obstacles; a creature walled in by parts bursts after 12 s, and each burst adds parts, so on a busy floor bursts cascade (sandbox, 10 min: 3 of 4 creatures burst). Tied to the ball weight question above.
+- Edge as exit: built later with the at-most-4-on-screen rule. In the sandbox the edge is still a wall (sandbox only, does not go to the site).
 
 ---
 
@@ -28,6 +38,9 @@ Decided with Hadar in chat, 9 Dec 2026. Not built yet. Replaces the per-creature
 - While lying (fallen, upside down, being helped): it first gets up to its last standing pose (minus any broken part), then reads.
 - **A fall is not a change.** Landing, even upside down, without breaking: it gets up to the pose it stood in and walks as before.
 - The decision holds until the next structural change. It never changes mid-walk.
+- **Fallen** = any joint other than a foot touching the floor (9 Dec: a heron on its side kept its height and never counted as fallen).
+- **Lying** (when reading) uses the same test: more joints on the floor than two legs need.
+- Posture muscles hold each upper joint to its nearest foot only, so the distance between the feet stays free for the walking muscle.
 
 ## 2. Feet and direction
 - Feet are the points touching the floor (or the mock; the mock is a floor) when the body is at rest.
@@ -76,12 +89,28 @@ Character = tempo, step size, arch height, step shape (e.g. the heron's holds, t
 - The gentle kick stays (it never launched anyone). A creature no gentle kick can lift waits for help.
 - A creature that falls again and again takes smaller steps (values: Unresolved).
 - **Giving up (Hadar, 9 Dec):** a creature that tries to get up twice and fails reads its body as it lies and walks that way (e.g. a trotter on its back crawls). Picked up and put down again, it reads itself afresh.
+- Giving up is not forever: after 6 s moving as it lies, it tries to get up again (9 Dec evening: a heron that gave up stayed down for good).
+- Getting up from lying (§3, last row) also gets two tries before it reads itself as it lies.
 
 ## 8. Picked by eye, not computed
 See Unresolved.
 
-## 9. Not solved by this
-Creatures getting stuck in each other, trembling when two meet, slow arrival at mid-screen. These are collision and navigation, not walking. They stay on the spec's QA list.
+## 9. Meeting each other (Hadar, 9 Dec evening)
+Goal: no clutter, no rules in conflict, no body stuck lying too long. Creatures have no eyes; they know only what touches them.
+
+### 9.1 Touch
+- Applies only between two walking creatures. One that is lying, getting up or failing to get up is out of it, so a helper can reach it (the helper rule stays).
+- Bodies are solid: walking creatures no longer pass through each other (v4 let them).
+- **Face to face:** only one turns: the smaller; same size → the slower; same tempo → a coin from the creature's own seed.
+- **One behind the other:** the one behind turns; the one in front speeds up (×1.3 for 2.5 s).
+- **Touched on both sides:** stops and waits until a side clears; the one facing it turns away.
+- **After a turn:** no new turn for 1.2 s. A creature that must turn in that time waits instead of pushing, so nothing climbs onto anything.
+
+### 9.2 Stuck
+- A creature that has tried to walk for 12 s and moved under 15 px bursts: every stick becomes a loose stick, every large joint a ball, thrown a little up and outward.
+- Covers every case: two tangled in each other, lying and not getting up, trapped, walled in by parts.
+
+Still on the QA list: slow arrival at mid-screen.
 
 ## 10. Build order
 1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
