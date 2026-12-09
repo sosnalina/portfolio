@@ -151,6 +151,8 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
   - No black lines or dotted marks in the static drawing.
   - Colours (frame `2624:31508`, 9 Dec): sticks white `#FFFFFF`, dark `#393A3D`, yellow `#FCCB5A`, pink `#F7CAC9`, beige `#DCCEBC`, blue `#456EFE`, red `#E45D5A`; joints and loose circles add sage `#99AB84`, navy `#062181`, crimson `#D53753`, light green `#CFE8D1`.
   - No stick in the Bill Pay green (Hadar, 9 Dec): it would vanish on the Bill Pay section.
+- **Wide screens (Hadar, 9 Dec):** sticks keep their size relative to the text, no gap between headline and drawing, the right edge stays cut, the drawing never covers the text. So wider screens show more drawing, not a bigger one: the composition is a wide strip (Figma copy "מסגרת — רחב (עותק)" `2634:5789`, 2000 wide, still to be checked by Hadar) that starts 68px after the text block and is cut wherever the screen ends.
+- **Creature cap (Hadar, 9 Dec; number not set):** a fixed number of creatures. Pieces beyond it (wide screens) fall to the floor, break apart and stay behind: they can't move.
 - **Creature set (Hadar, 9 Dec, Bill Pay floor sketch on the artboard):** about 5 creatures, one more is possible. Some fall as they are; some sticks shorten so they can join another piece. Not all creatures alike. Each has its own way of moving; at least one moves like a worm.
 - **Dossier panels are teasers** (Hadar, 8 Dec): the creatures moving across them is fine; the reading happens in the article.
 - **Joints layout on any screen size** (Hadar, 8 Dec). The problem: the text pinned left and the joints pinned right left a wide empty gap in the middle on wide screens.
