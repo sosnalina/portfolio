@@ -152,6 +152,42 @@
     else { setState(c, "walk", 1.5 + rnd() * 4); if (rnd() < .3) c.dir = -c.dir; }
   }
 
+  // Coming in after being left behind: from the screen edge nearer its
+  // place (Hadar, 10 Dec: from the edge it left by, a creature whose place
+  // was across the screen took up to 13 s). Several waiting at one edge
+  // line up out of sight in the order of their places, so none has to pass
+  // another: from the left, the one whose place is furthest right is
+  // nearest the edge; from the right, the reverse. A creature already
+  // walking in from near the edge is left alone, and nobody waiting is
+  // ever moved further out, so the line only moves in.
+  function arrive(c) {
+    var side = c.home < env.cam + env.Wd / 2 ? -1 : 1, edge = side < 0 ? env.cam : env.cam + env.Wd, s = span(c);
+    var wrongSide = side < 0 ? s.lo >= env.cam + env.Wd : s.hi <= env.cam;
+    var far = side < 0 ? edge - s.hi > EDGE_PAD + 400 : s.lo - edge > EDGE_PAD + 400;
+    if (!wrongSide && !far) return;
+    var q = crs.filter(function (o) {
+      if (o === c || !o.adm || inView(o)) return false;
+      var os = span(o); return side < 0 ? os.hi <= edge && edge - os.hi < env.Wd : os.lo >= edge && os.lo - edge < env.Wd;
+    });
+    q.push(c);
+    q.sort(function (a, b) { return side < 0 ? (b.home - a.home || a.idx - b.idx) : (a.home - b.home || a.idx - b.idx); });
+    var x = edge;
+    q.forEach(function (o) {
+      var w = width(o), goal = side < 0 ? x - EDGE_PAD - w / 2 : x + EDGE_PAD + w / 2, dx = goal - o.cx;
+      var outward = side < 0 ? dx < 0 : dx > 0;
+      if (o === c || (!outward && Math.abs(dx) > 1)) moveBy(o, dx); else goal = o.cx;
+      x = side < 0 ? goal - w / 2 : goal + w / 2;
+    });
+    c.runIn = true;
+  }
+  // The whole body moves as it is, speeds included: nothing is flung.
+  function moveBy(c, dx) {
+    if (inView(c)) { c.badMoves++; return; } // never in sight (TEMPORARY count, must stay 0)
+    c.e.P.forEach(function (q) { q.x += dx; q.px += dx; });
+    c.cx += dx; c.moves++;
+    if (inView(c)) c.badMoves++;
+  }
+
   // Let in: lives around its place. Nobody runs to keep up with the
   // scroll (Hadar, 10 Dec): what happens out of sight doesn't matter. Once
   // a creature is wholly off screen and its place is on screen, it is moved,
@@ -160,7 +196,7 @@
   // at its place it stops a moment, then lives at its own pace.
   function admitted(c) {
     var placeOn = c.home > env.cam && c.home < env.cam + env.Wd;
-    if (!inView(c) && placeOn && bringNear(c, c.cx < env.cam ? -1 : 1)) c.runIn = true;
+    if (!inView(c) && placeOn) arrive(c);
     var d = c.home - c.cx;
     if (Math.abs(d) > c.reach) {
       steer(c, c.home);
