@@ -30,7 +30,7 @@
   var STICKS = ["#ffffff", "#393a3d", "#fccb5a", "#f7cac9", "#dccebc", "#456efe", "#e45d5a"];
   var JOINTS = ["#456efe", "#dccebc", "#fccb5a", "#f7cac9", "#393a3d", "#ffffff"];
 
-  var crs = [], clock = 0, env = null, scrollDir = 1, scrolledT = -9;
+  var made = 0, crs = [], clock = 0, env = null, scrollDir = 1, scrolledT = -9;
   // Nobody is moved out of sight while the screen moves (Hadar, 10 Dec): only
   // once the scroll has been still this long.
   var STILL = .25;
@@ -43,6 +43,7 @@
 
   function make(bi, x) {
     var b = JB.BANK[bi], ch = JB.character(bi + 1);
+    if (b.ch) ch = Object.assign({}, ch, b.ch); // Hadar set this shape's values by eye
     // A lying chain walks as a wave (spec §3): the caterpillar's limits.
     var wave = b.nodes.every(function (n) { return n.y === b.nodes[0].y; }) && b.edges.length >= 3;
     if (wave) ch = Object.assign({}, ch, { tempo: WAVE.tmin + rnd() * (WAVE.tmax - WAVE.tmin), step: WAVE.step, squeeze: WAVE.squeeze, hold: WAVE.hold });
@@ -51,14 +52,14 @@
     var e = r.w, cx0 = e.P.reduce(function (a, q) { return a + q.x; }, 0) / e.P.length;
     e.P.forEach(function (q) { q.x += x - cx0; q.px = q.x; q.py = q.y; q.s = JB.FLOOR - T / 2; });
     var c = {
-      name: b.name, idx: crs.length, size: r.edges.length, ch: ch, e: e, edges: r.edges,
+      name: b.name, idx: made++, size: r.edges.length, ch: ch, e: e, edges: r.edges,
       cols: r.edges.map(function (_, i) { return STICKS[(bi * 3 + i) % STICKS.length]; }),
       jcols: e.P.map(function (_, i) { return JOINTS[(bi * 2 + i) % JOINTS.length]; }),
       tmax: wave ? WAVE.tmax : Infinity, runIn: false, moves: 0, badMoves: 0,
       coin: rnd(), dir: rnd() < .5 ? 1 : -1, state: "stand", t: 1 + rnd() * 2,
       ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1,
       turnT: -9, fastT: -9, hold: false, fallen: false,
-      adm: true, peek: 0, peekT: 0, retry: 0, side: 1, home: x, cx: x
+      adm: true, inAt: 0, lookUntil: 0, awayT: -9, awayDir: 1, peek: 0, peekT: 0, retry: 0, side: 1, home: x, cx: x
     };
     c.wdir = c.dir;
     crs.push(c);
@@ -67,6 +68,9 @@
   function spawn(en) {
     env = en; crs = [];
     [.3, .5, .7].forEach(function (f, i) { make(i, env.cam + env.Wd * f); });
+    // The rest of the bank waits backstage and takes turns (at most 4 on screen).
+    back = [];
+    for (var i = 3; i < JB.BANK.length; i++) { var n = crs.length; make(i, env.cam - 5000); if (crs.length > n) back.push(crs.pop()); }
   }
 
   // ---------- Reading the body ----------
@@ -106,44 +110,22 @@
     if (cur) occ += cur[1] - cur[0];
     return 1 - occ / env.Wd;
   }
-  function room(c) {
-    var n = crs.filter(function (o) { return o !== c && o.adm; }).length;
-    return n < ON_SCREEN && freeShare(c) - (width(c) + 80) / env.Wd >= NEED;
-  }
-  // Out of sight both before and after: moved, unseen, to just past the
-  // edge it walks in from (home spec §7.1).
-  function bringNear(c, side) {
-    if (inView(c)) return false;
-    var s = span(c), half = (s.hi - s.lo) / 2;
-    var goal = side > 0 ? env.cam + env.Wd + half + EDGE_PAD : env.cam - half - EDGE_PAD;
-    // Others already waiting there: it queues behind them, never on top.
-    for (var moved = true, n = 0; moved && n < crs.length; n++) {
-      moved = false;
-      crs.forEach(function (o) {
-        if (o === c) return;
-        var os = span(o);
-        if (os.hi + 20 > goal - half && os.lo - 20 < goal + half) { goal = side > 0 ? os.hi + 20 + half : os.lo - 20 - half; moved = true; }
-      });
-    }
-    var dx = goal - c.cx;
-    if (Math.abs(dx) < 60) return false;
-    // The whole body moves as it is, speeds included: nothing is flung.
-    c.e.P.forEach(function (q) { q.x += dx; q.px += dx; });
-    c.cx += dx;
-    c.moves++; if (inView(c)) c.badMoves++; // TEMPORARY check: must stay 0
-    return true;
-  }
-  // Too crowded: the last one in walks out by the nearer edge.
+  // Too crowded: whoever can, leaves (Hadar, 10 Dec). No creature is ever
+  // given a goal past another one (solid bodies can't pass: that is what
+  // jams), so the one that leaves stands at an end of the row and walks out
+  // by its own edge, the end nearer its edge first. A newcomer stops at the
+  // edge and looks first; nothing is decided while anyone is still looking.
   function crowd() {
-    var on = crs.filter(function (c) { return c.adm && !c.fallen; });
+    var on = crs.filter(function (c) { return c.adm && !c.fallen; }).sort(function (a, b) { return a.cx - b.cx; });
     if (on.length <= 1) return;
+    if (on.some(function (c) { return c.runIn || clock < c.lookUntil; })) return;
     if (crs.filter(function (c) { return c.adm; }).length > ON_SCREEN || freeShare(null) < NEED - .1) {
-      var last = on.reduce(function (a, c) { return c.idx > a.idx ? c : a; });
-      last.adm = false; last.peek = 0; last.retry = 6 + rnd() * 4;
-      last.side = last.cx > env.cam + env.Wd / 2 ? 1 : -1;
+      var l = on[0], r = on[on.length - 1];
+      var go = (l.cx - env.cam) <= (env.cam + env.Wd - r.cx) ? l : r;
+      go.adm = false; go.peek = 0; go.retry = 6 + rnd() * 4;
+      go.side = go === l ? -1 : 1;
     }
   }
-
   // ---------- Life ----------
 
   function setState(c, s, t) { c.state = s; c.t = t; }
@@ -215,46 +197,48 @@
       c.t = Math.max(c.t, .3);
       // The run ends once it is wholly on screen; from there it walks to its
       // place at its own pace.
-      if (c.runIn && wholeIn(c)) { c.runIn = false; setState(c, "stand", .6 + rnd() * .7); }
+      if (c.runIn && wholeIn(c)) { c.runIn = false; setState(c, "look", .8 + rnd() * .6); c.inAt = clock; c.lookUntil = clock + c.t; }
       if (c.runIn) c.boost = FAST;
     } else {
-      if (c.runIn) { c.runIn = false; setState(c, "stand", .6 + rnd() * .7); }
+      if (c.runIn) { c.runIn = false; setState(c, "look", .8 + rnd() * .6); c.inAt = clock; c.lookUntil = clock + c.t; }
       wander(c);
     }
   }
 
-  // Not let in: waits out of sight just past the edge behind the visitor.
-  // Now and then it peeks: walks in until it stands wholly inside at the
-  // corner (only if that corner is free), stops, looks, and walks back out
-  // (home spec §7.1). Room after all → it comes in.
-  function waiting(c, dt) {
-    c.retry -= dt;
+  // Not let in (Hadar, 10 Dec): it leaves by its own edge, and once out of
+  // sight it goes backstage, off the floor: nothing can bump into it, and
+  // the screen can't come over it. No waiting at the edge, no peeking.
+  function waiting(c) {
     var s = span(c), half = (s.hi - s.lo) / 2;
-    if (!c.peek) c.side = -scrollDir;
+    if (!inView(c)) { toBack(c); return; }
     var outX = c.side > 0 ? env.cam + env.Wd + half + EDGE_PAD : env.cam - half - EDGE_PAD;
-    var cornerX = c.side > 0 ? env.cam + env.Wd - half - 10 : env.cam + half + 10;
-    if (!c.peek && still()) bringNear(c, c.side);
-    if (c.peek === 2) {
-      setState(c, "look", c.t);
-      if (room(c)) { c.adm = true; c.peek = 0; return; }
-      c.peekT -= dt;
-      if (c.peekT <= 0) { c.peek = 3; c.dir = c.side; }
-    }
-    var goal = c.peek === 1 ? cornerX : outX;
-    if (c.peek !== 2) {
-      if (Math.abs(goal - c.cx) > 14) { steer(c, goal); setState(c, "walk", .3); }
-      else if (c.peek === 1) { c.peek = 2; c.peekT = 1.2 + rnd() * .8; setState(c, "look", 1); }
-      else { c.peek = 0; setState(c, "stand", .5); }
-    }
-    if (!c.peek && c.retry <= 0) {
-      if (room(c)) c.adm = true;
-      else if (cornerFree(c)) { c.peek = 1; c.retry = 8 + rnd() * 5; }
-      else c.retry = 1 + rnd();
-    }
+    steer(c, outX); setState(c, "walk", .3);
   }
-  function cornerFree(c) {
-    var lo = c.side > 0 ? env.cam + env.Wd - width(c) - 60 : env.cam, hi = lo + width(c) + 60;
-    return !crs.some(function (o) { if (o === c || !inView(o)) return false; var s = span(o); return s.hi > lo && s.lo < hi; });
+
+  // ---------- Backstage: taking turns ----------
+  // More bodies than floor: the rest wait backstage, in a queue. One comes
+  // on only when there is room, nobody is on the way out, nobody is running
+  // in, and the screen has been still: placed, unseen, just past a clear
+  // edge (the one behind the visitor first), and it runs in from there.
+  var back = [];
+  function toBack(c) { crs.splice(crs.indexOf(c), 1); c.runIn = false; c.hold = false; back.push(c); }
+  function onStage() {
+    if (!back.length || !still()) return;
+    if (crs.some(function (o) { return !o.adm || o.runIn; })) return;
+    var c = back[0];
+    if (crs.length >= ON_SCREEN || freeShare(null) - (width(c) + 80) / env.Wd < NEED) return;
+    var w = width(c);
+    var side = [-scrollDir, scrollDir].find(function (sd) {
+      var edge = sd < 0 ? env.cam : env.cam + env.Wd, lo = sd < 0 ? edge - w - 2 * EDGE_PAD - 40 : edge - w - 40, hi = lo + 2 * w + 2 * EDGE_PAD + 80;
+      return !crs.some(function (o) { var os = span(o); return os.hi > lo && os.lo < hi; });
+    });
+    if (!side) return;
+    var goal = side < 0 ? env.cam - w / 2 - EDGE_PAD : env.cam + env.Wd + w / 2 + EDGE_PAD, dx = goal - centre(c);
+    c.e.P.forEach(function (q) { q.x += dx; q.px = q.x; q.py = q.y; });
+    c.cx = centre(c);
+    if (inView(c)) c.badMoves++; // TEMPORARY check: must stay 0
+    back.shift(); crs.push(c);
+    c.adm = true; c.runIn = true; c.inAt = clock; c.lookUntil = 0; c.dir = c.wdir = -side; c.state = "walk"; c.t = .5;
   }
 
   // ---------- Touch (joints-movements-spec §9.1) ----------
@@ -297,10 +281,17 @@
     c.hold = false;
     if (c.fallen) return;
     if (clock < c.turnT + TURN_T) c.dir = c.turnDir; // a turn holds; nothing turns it back
+    // Asked to make room (one beside it is boxed in): walks off, away from it.
+    if (clock < c.awayT + .1) { if (c.dir !== c.awayDir) turn(c); if (c.dir === c.awayDir) c.fastT = clock; }
     var t = contacts(c);
     if (!t.length) return;
     var R = t.some(function (x) { return x.side > 0; }), L = t.some(function (x) { return x.side < 0; });
-    if (R && L) { wait(c); return; } // touched on both sides: waits until a side clears
+    if (R && L) {                                       // touched on both sides: waits until a side clears,
+      t.forEach(function (x) {                          // and a neighbour free on its far side walks off
+        if (!contacts(x.o).some(function (y) { return y.side === x.side; })) { x.o.awayT = clock; x.o.awayDir = x.side; }
+      });
+      wait(c); return;
+    }
     var n = t.reduce(function (a, x) { return x.gap < a.gap || (x.gap === a.gap && x.o.idx < a.o.idx) ? x : a; });
     var o = n.o, faces = c.dir === n.side, oFaces = o.dir === -n.side;
     var oBoxed = contacts(o).some(function (x) { return x.side === n.side; });
@@ -344,14 +335,15 @@
     crs.forEach(function (c) { c.cx = centre(c); c.fallen = isFallen(c); c.boost = 1; c.t -= dt; });
     crowdT -= dt; if (crowdT <= 0) { crowdT = .5; crowd(); }
     places();
-    crs.forEach(function (c) {
+    crs.slice().forEach(function (c) {
       if (c.fallen) setState(c, "stand", 1);
       else if (c.adm) admitted(c);
-      else waiting(c, dt);
+      else waiting(c);
       // The page's ends: turn back.
       var s = span(c);
       if (s.lo < 20) c.dir = 1; else if (s.hi > env.WW - 20) c.dir = -1;
     });
+    onStage();
     crs.forEach(touch);
     crs.forEach(function (c) { move(c, dt); });
   }
