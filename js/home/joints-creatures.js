@@ -18,6 +18,11 @@
   var ON_SCREEN = 4;     // at most, on screen at once (Hadar, 9 Dec)
   var NEED = .35;        // free floor a newcomer needs (home spec, start value)
   var FAST = 1.3;        // speed-up: in front at a touch, or running in (spec §9.1; ×1.6 knocked a body over)
+  // The caterpillar's wave breaks at speed (Hadar, sandbox, 10 Dec). Its
+  // walk is at most what she set by eye: tempo 1.45, step 24%, squeeze 50%,
+  // hold 10% (126 px/s). Tempo is drawn below that, and nothing, no
+  // speed-up of any kind, takes it past 1.45.
+  var WAVE = { tmax: 1.45, tmin: .8, step: .24, squeeze: .5, hold: .1 };
   var FAST_T = 2.5;      // seconds the touch speed-up lasts (spec §9.1)
   var TURN_T = 1.2;      // no new turn this long after one (spec §9.1)
   var EDGE_PAD = 30;     // px past the screen edge where a creature waits out of sight
@@ -33,7 +38,11 @@
   // ---------- Making one ----------
 
   function make(bi, x) {
-    var b = JB.BANK[bi], ch = JB.character(bi + 1), r = JB.engine(b, ch);
+    var b = JB.BANK[bi], ch = JB.character(bi + 1);
+    // A lying chain walks as a wave (spec §3): the caterpillar's limits.
+    var wave = b.nodes.every(function (n) { return n.y === b.nodes[0].y; }) && b.edges.length >= 3;
+    if (wave) ch = Object.assign({}, ch, { tempo: WAVE.tmin + rnd() * (WAVE.tmax - WAVE.tmin), step: WAVE.step, squeeze: WAVE.squeeze, hold: WAVE.hold });
+    var r = JB.engine(b, ch);
     if (r.still) return;
     var e = r.w, cx0 = e.P.reduce(function (a, q) { return a + q.x; }, 0) / e.P.length;
     e.P.forEach(function (q) { q.x += x - cx0; q.px = q.x; q.py = q.y; q.s = JB.FLOOR - T / 2; });
@@ -41,6 +50,7 @@
       name: b.name, idx: crs.length, size: r.edges.length, ch: ch, e: e, edges: r.edges,
       cols: r.edges.map(function (_, i) { return STICKS[(bi * 3 + i) % STICKS.length]; }),
       jcols: e.P.map(function (_, i) { return JOINTS[(bi * 2 + i) % JOINTS.length]; }),
+      tmax: wave ? WAVE.tmax : Infinity, runIn: false, moves: 0, badMoves: 0,
       coin: rnd(), dir: rnd() < .5 ? 1 : -1, state: "stand", t: 1 + rnd() * 2,
       ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1,
       turnT: -9, fastT: -9, hold: false, fallen: false,
@@ -99,7 +109,7 @@
   // Out of sight both before and after: moved, unseen, to just past the
   // edge it walks in from (home spec §7.1).
   function bringNear(c, side) {
-    if (inView(c)) return;
+    if (inView(c)) return false;
     var s = span(c), half = (s.hi - s.lo) / 2;
     var goal = side > 0 ? env.cam + env.Wd + half + EDGE_PAD : env.cam - half - EDGE_PAD;
     // Others already waiting there: it queues behind them, never on top.
@@ -112,9 +122,12 @@
       });
     }
     var dx = goal - c.cx;
-    if (Math.abs(dx) < 60) return;
+    if (Math.abs(dx) < 60) return false;
+    // The whole body moves as it is, speeds included: nothing is flung.
     c.e.P.forEach(function (q) { q.x += dx; q.px += dx; });
     c.cx += dx;
+    c.moves++; if (inView(c)) c.badMoves++; // TEMPORARY check: must stay 0
+    return true;
   }
   // Too crowded: the last one in walks out by the nearer edge.
   function crowd() {
@@ -139,19 +152,23 @@
     else { setState(c, "walk", 1.5 + rnd() * 4); if (rnd() < .3) c.dir = -c.dir; }
   }
 
-  // Let in: lives around its place. Far from it (left behind by the
-  // scroll) it runs in at ×1.3, then stops a moment and goes back to its
-  // own pace (home spec §7.1 Scroll).
+  // Let in: lives around its place. Nobody runs to keep up with the
+  // scroll (Hadar, 10 Dec): what happens out of sight doesn't matter. Once
+  // a creature is wholly off screen and its place is on screen, it is moved,
+  // unseen, to just past the edge it left by (so the order on the floor
+  // holds), and comes in from there at ×1.3 as if it had run to catch up;
+  // at its place it stops a moment, then lives at its own pace.
   function admitted(c) {
-    if (!inView(c) && Math.abs(c.home - c.cx) > env.Wd * .6) bringNear(c, c.home > c.cx ? -1 : 1);
+    var placeOn = c.home > env.cam && c.home < env.cam + env.Wd;
+    if (!inView(c) && placeOn && bringNear(c, c.cx < env.cam ? -1 : 1)) c.runIn = true;
     var d = c.home - c.cx;
     if (Math.abs(d) > c.reach) {
       steer(c, c.home);
       if (c.state !== "walk") setState(c, "walk", .5);
       c.t = Math.max(c.t, .3);
-      if (Math.abs(d) > env.Wd * .25) { c.boost = FAST; c.running = true; }
+      if (c.runIn) c.boost = FAST;
     } else {
-      if (c.running) { c.running = false; setState(c, "stand", .6 + rnd() * .7); }
+      if (c.runIn) { c.runIn = false; setState(c, "stand", .6 + rnd() * .7); }
       wander(c);
     }
   }
@@ -252,7 +269,7 @@
     var want = c.state === "walk" && c.wdir === c.dir && !c.fallen ? 1 : 0;
     // Waiting at a touch it holds still mid-step: letting go would push its
     // front foot on, into the other one.
-    if (!c.hold) { c.amp += (want - c.amp) * .08; c.ph += dt * c.ch.tempo * c.boost; }
+    if (!c.hold) { c.amp += (want - c.amp) * .08; c.ph += dt * Math.min(c.ch.tempo * c.boost, c.tmax); }
     // Looking around: small, slow turns of the loose parts.
     c.lt -= dt;
     if (c.state === "look") { if (c.lt <= 0) { c.lookT = (rnd() * 2 - 1) * 5; c.lt = .7 + rnd() * 1.1; } } else c.lookT = 0;
@@ -312,7 +329,7 @@
 
   // TEMPORARY: state for checking from the console.
   function debug() {
-    return crs.map(function (c) { var s = span(c); return { name: c.name, cx: Math.round(c.cx), lo: Math.round(s.lo), hi: Math.round(s.hi), home: Math.round(c.home), state: c.state, dir: c.dir, wait: c.hold, fallen: c.fallen, adm: c.adm, peek: c.peek, inView: inView(c) }; });
+    return crs.map(function (c) { var s = span(c); return { name: c.name, cx: Math.round(c.cx), lo: Math.round(s.lo), hi: Math.round(s.hi), home: Math.round(c.home), state: c.state, dir: c.dir, wait: c.hold, moves: c.moves, badMoves: c.badMoves, run: c.runIn, tempo: Math.round(c.ch.tempo * 100) / 100, fallen: c.fallen, adm: c.adm, peek: c.peek, inView: inView(c) }; });
   }
 
   window.homeCreatures = { spawn: spawn, step: step, draw: draw, debug: debug };
