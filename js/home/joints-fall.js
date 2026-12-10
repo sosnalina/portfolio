@@ -274,6 +274,91 @@
     return true;
   }
 
+
+  // ---------- Bank creatures (joints-movements-spec §11) ----------
+  // TEMPORARY (Hadar, 10 Dec): the three bank shapes are born straight on
+  // the floor, without the drawing and the fall, so their behaviour can be
+  // played with on the canvas. The birth from the drawing replaces
+  // spawnBank() later; bankCreature() and its muscles stay.
+  var BANK_DIRECT = true;
+  var JB = window.homeJointsBody;
+  var SBF = 46 * K / JB.L; // world px per sandbox px (sandbox stick 83 → creature stick)
+
+  function toSandbox(c) {
+    var fy = Hd - CRE_TH / 2, idx = new Map();
+    var nodes = c.pts.map(function (p, i) { idx.set(p, i); var y = JB.FLOOR - JB.T / 2 + (p.y - fy) / SBF; return { x: p.x / SBF, y: y > JB.FLOOR - JB.T / 2 - 6 ? JB.FLOOR - JB.T / 2 : y }; });
+    var edges = C.filter(function (k) { return k.stick && idx.has(k.a) && idx.has(k.b); }).map(function (k) { return { a: idx.get(k.a), b: idx.get(k.b) }; });
+    return { nodes: nodes, edges: edges };
+  }
+
+  // Muscles from the body reading: walk muscles between soles, posture holds
+  // from each upper joint to its nearest foot, and for each loose part two
+  // muscles to the outer feet that place its tip at the part's angle.
+  function bankMuscles(c, r) {
+    c.muscles.forEach(function (m) { remove(C, m); });
+    c.muscles = []; c.walkM = []; c.looseM = [];
+    function mus(a, b, len, k) { var m = { a: c.pts[a], b: c.pts[b], len: len / K, k: k, k0: k, u: K, th: CRE_TH }; C.push(m); c.muscles.push(m); return m; }
+    var fs = (r.feet || []).slice().sort(function (a, b) { return c.pts[a].x - c.pts[b].x; });
+    c.feet.forEach(function (f) { f.owner = null; });
+    c.feet = fs.map(function (i) { return c.pts[i]; });
+    c.feet.forEach(function (f) { f.owner = c; });
+    (r.mus || []).forEach(function (m) { c.walkM.push({ m: m, mu: mus(m.a, m.b, m.d0 * SBF, .4) }); });
+    (r.post || []).forEach(function (q) {
+      if (q.u === undefined) { mus(q.a, q.b, q.d0 * SBF, .15); return; }
+      var fa = fs[0], fb = fs[fs.length - 1];
+      c.looseM.push({ q: Object.assign({}, q), m1: mus(q.u, fa, dist(c.pts[q.u], c.pts[fa]), q.k), m2: mus(q.u, fb, dist(c.pts[q.u], c.pts[fb]), q.k), fa: fa, fb: fb });
+    });
+    c.flat = r.lying ? 1 : 0;
+  }
+
+  function bankDrive(c, ph, amp) {
+    var k = c.ch, dt = 1 / 60;
+    c.walkT = (c.walkT || 0) + dt;
+    c.walkM.forEach(function (w) { var cc = JB.contract(w.m, ph, k, c.dir); w.mu.len = w.m.d0 * SBF / K * (1 - k.step * (cc > 0 ? cc : 0) * amp); });
+    c.looseM.forEach(function (l) {
+      var q = l.q, Qw = c.pts[q.q], Uw = c.pts[q.u];
+      // The part's angle follows where it actually is (the sandbox resync).
+      var d = Math.atan2(Uw.x - Qw.x, Qw.y - Uw.y) - q.th; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); q.th += d; if (Math.abs(d) > .05) q.om *= .5;
+      var kl = Object.assign({}, k, { look: k.look + c.look });
+      JB.loose(q, { x: Qw.x / SBF, y: Qw.y / SBF, px: Qw.px / SBF, py: Qw.py / SBF }, kl, c.walkT, c.dir, dt);
+      var tx = Qw.x + q.d0 * SBF * Math.sin(q.th), ty = Qw.y - q.d0 * SBF * Math.cos(q.th);
+      l.m1.len = Math.hypot(tx - c.pts[l.fa].x, ty - c.pts[l.fa].y) / K;
+      l.m2.len = Math.hypot(tx - c.pts[l.fb].x, ty - c.pts[l.fb].y) / K;
+    });
+  }
+
+  function bankCreature(bi, x) {
+    var b = JB.BANK[bi], ch = JB.character(bi + 1), r = JB.read(b, ch, true);
+    var cx0 = r.nodes.reduce(function (a, n) { return a + n.x; }, 0) / r.nodes.length, fy = Hd - CRE_TH / 2;
+    var pts = r.nodes.map(function (n, i) { var p = mkpt(x + (n.x - cx0) * SBF, fy + (n.y - (JB.FLOOR - JB.T / 2)) * SBF, CRE_TH / 2); p.rc = 4 * K; p.col = GS[(bi * 2 + i) % GS.length]; return p; });
+    r.edges.forEach(function (e, i) {
+      var col = LIMB[(bi * 3 + i) % LIMB.length];
+      C.push({ a: pts[e.a], b: pts[e.b], len: 46, k: 1, u: K, col: col, th: CRE_TH, stick: true, j1: jointCol(pts[e.a].col, col), j2: jointCol(pts[e.b].col, col) });
+    });
+    var o = { name: b.name, tem: 1.8, f: ch.tempo, curious: 1, ch: ch, pts: pts, feet: [], muscles: [], drive: bankDrive };
+    o.body = mkbody(pts.slice(), "creature", "creature");
+    o.rebuild = function () { bankMuscles(o, JB.read(toSandbox(o), o.ch, false)); };
+    bankMuscles(o, r);
+    Object.assign(o, { dir: rnd() < .5 ? 1 : -1, state: "pause", t: 1 + rnd() * 2, ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1, hurry: .75 + rnd() * .5, hur: 0, sep: 0, bk: 0, cx: x, downT: 0, lowT: 0, rock: 0, help: null, helper: null, thrown: 0,
+      adm: false, side: 1, retry: 1, peek: 0, peekT: 0, admT: 0, slot: 0, stood: true, wake: clock + .1 });
+    pts.forEach(function (p) { p.cr = o; });
+    crs.push(o);
+    admit(o);
+  }
+
+  function spawnBank() {
+    started = true; joined = true;
+    // The drawing's pieces are not used: they go; the balls fall.
+    bodies.slice().forEach(function (b) {
+      if (b.fate === "ball") { b.state = "fall"; b.rel = clock; return; }
+      if (b.fate !== "piece") return;
+      b.pts.forEach(function (p) { remove(P, p); });
+      C = C.filter(function (k) { return b.pts.indexOf(k.a) < 0 && b.pts.indexOf(k.b) < 0; });
+      remove(bodies, b);
+    });
+    [.3, .5, .7].forEach(function (f, i) { bankCreature(i, cam + Wd * f); });
+  }
+
   // ---------- The plan: which stick becomes which creature part ----------
 
   // Ends of the drawing sticks where they lie: end k of stick si is
@@ -617,6 +702,7 @@
     remove(bodies, b.body);
     b.ball = false; b.cr = c; b.body = c.body; b.r = CRE_TH / 2; b.rc = 4 * K;
     c.pts.push(b); c.body.pts.push(b);
+    if (c.rebuild) c.rebuild();
     flash.push({ p: b, t: 1 });
   }
 
@@ -641,6 +727,7 @@
     piece.home = c; piece.anchor = q; piece.end = q2; piece.stick = s0; piece.mus = mus; piece.p = p; piece.wasFoot = wasFoot;
     // The impact throws it a little (v4).
     p.py = p.y + 5 * K; p.px = p.x - (rnd() - .5) * 8 * K;
+    if (c.rebuild) c.rebuild();
     flash.push({ p: q2, t: 1 });
   }
 
@@ -650,10 +737,11 @@
     var s0 = pb.stick;
     if (s0.a === pb.end) s0.a = pb.anchor; else s0.b = pb.anchor;
     remove(P, pb.end); remove(bodies, pb);
-    C.push.apply(C, pb.mus);
+    if (!c.rebuild) C.push.apply(C, pb.mus);
     var p = pb.p;
     p.cr = c; p.body = c.body; c.pts.push(p); c.body.pts.push(p);
     if (pb.wasFoot) { c.feet.push(p); p.owner = c; }
+    if (c.rebuild) c.rebuild();
     flash.push({ p: pb.anchor, t: 1 });
   }
 
@@ -962,7 +1050,8 @@
     var dt = 1 / 60;
     sv = cam - last; last = cam;
     if (Math.abs(sv) > .5) scrollDir = sv > 0 ? 1 : -1;
-    if (!started && cam + Wd > releaseX) {
+    if (!started && BANK_DIRECT) spawnBank();
+    else if (!started && cam + Wd > releaseX) {
       if (!planned) { clearTimeout(planTimer); prepare(); planned = true; }
       release();
     }
@@ -1260,7 +1349,7 @@
   function later() {
     planned = false; clearTimeout(planTimer);
     build();
-    planTimer = setTimeout(function () { if (!started) { prepare(); planned = true; } }, 400);
+    planTimer = setTimeout(function () { if (!started && !BANK_DIRECT) { prepare(); planned = true; } }, 400);
   }
 
   var ready = false;
