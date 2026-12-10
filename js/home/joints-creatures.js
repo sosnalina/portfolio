@@ -174,7 +174,15 @@
     });
     q.push(c);
     q.sort(function (a, b) { return side < 0 ? (b.home - a.home || a.idx - b.idx) : (a.home - b.home || a.idx - b.idx); });
+    // Anyone still crossing that edge (walking in, half seen) is in front of
+    // the line: the line starts past it, never on top of it (QA, 10 Dec).
     var x = edge;
+    crs.forEach(function (o) {
+      if (o === c || q.indexOf(o) >= 0) return;
+      var os = span(o);
+      if (side < 0 && os.lo < edge && os.hi > edge) x = Math.min(x, os.lo);
+      if (side > 0 && os.hi > edge && os.lo < edge) x = Math.max(x, os.hi);
+    });
     q.forEach(function (o) {
       var w = width(o), goal = side < 0 ? x - EDGE_PAD - w / 2 : x + EDGE_PAD + w / 2, dx = goal - o.cx;
       var outward = side < 0 ? dx < 0 : dx > 0;
@@ -277,8 +285,11 @@
     return c.idx > o.idx;
   }
   function wait(c) { c.hold = true; }
+  // Half in at a screen edge, a turn would walk it back out and then in
+  // again (QA, 10 Dec): it waits instead until the way clears.
+  function canTurn(c) { return !inView(c) || wholeIn(c); }
   function turn(c) {
-    if (clock < c.turnT + TURN_T) { wait(c); return; } // must turn, can't yet: waits, never pushes
+    if (clock < c.turnT + TURN_T || !canTurn(c)) { wait(c); return; } // must turn, can't yet: waits, never pushes
     c.dir = -c.dir; c.turnT = clock; c.turnDir = c.dir;
     if (c.state !== "walk") setState(c, "walk", .8);
   }
@@ -294,7 +305,7 @@
     var o = n.o, faces = c.dir === n.side, oFaces = o.dir === -n.side;
     var oBoxed = contacts(o).some(function (x) { return x.side === n.side; });
     if (oBoxed) { if (faces) turn(c); return; }          // it waits; the one facing it turns away
-    if (faces && oFaces) { if (yields(c, o)) turn(c); else wait(c); return; }
+    if (faces && oFaces) { if (canTurn(c) && (yields(c, o) || !canTurn(o))) turn(c); else wait(c); return; }
     // Behind: turns; but if the one in front has just turned, it was the
     // face-to-face winner's partner walking off: wait for it to go.
     if (faces) { if (clock < o.turnT + TURN_T) wait(c); else turn(c); return; }
