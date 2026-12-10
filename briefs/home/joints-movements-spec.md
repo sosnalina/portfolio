@@ -170,7 +170,7 @@ Parts that don't carry the walk get a small set of behaviours, each with its own
   - Step size and tempo go opposite ways: a small step (around 19%) with a high tempo gives a cute, penguin-like walk.
   - Twitch: stays in the sandbox, not used on the site.
   - Nods per step: not used on the site; always one nod per step.
-  - Hold and floppiness: no range given yet.
+  - Hold 50%–100%, floppiness 20%–70%: Claude's starting pick (Hadar had no view by eye), to check when creatures are on the page.
 
 ## 10. Build order
 1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
