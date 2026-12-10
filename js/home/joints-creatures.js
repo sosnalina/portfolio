@@ -31,7 +31,10 @@
   var RETRY_UP = 6;      // seconds before a failed get-up tries again (spec, sandbox)
   var UP_TRIES = 2;      // then it bursts (Hadar, 10 Dec: a body that can't get up bursts, another comes on)
   // Breaking (spec §9.2, build step 7).
-  var STALL_T = 12, STALL_PX = 15 * JB.L / 83; // tried to walk 12 s, moved under 15 px at stick 83 (scaled): bursts (spec §9.2)
+  // Stuck (Hadar, 10 Dec): moving at all is not walking. Over 8 s of walking
+  // in sight, a body whose forward progress averages under JB.WALKS px/s (the
+  // engine's own "walks" line, 25 at stick 83, scaled) bursts. Start values, by eye.
+  var STALL_T = 8, STALL_V = JB.WALKS;
   var BURST_WAIT = 1;    // lies still this long after its last failed try, then bursts (start value, by eye)
   var BURST_UP = [260, 420], BURST_OUT = [60, 180], BURST_SPIN = 6; // the throw: px/s up, px/s outward, rad/s at most (start values, by eye)
   var GRAV = 1800;       // px/s², the engine's own gravity
@@ -76,7 +79,7 @@
       ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1,
       turnT: -9, fastT: -9, hold: false, fallen: false,
       held: -1, fly: false, freeT: -9, restT: 0, tries: 0, upAt: 0, upT: 0,
-      stallX: x, stallT: 0, helper: null, helpee: null, helpReady: false,
+      fwd: 0, stallT: 0, helper: null, helpee: null, helpReady: false,
       adm: true, inAt: 0, lookUntil: 0, awayT: -9, awayDir: 1, peek: 0, peekT: 0, retry: 0, side: 1, home: x, cx: x
     };
     c.wdir = c.dir;
@@ -200,7 +203,7 @@
     if (busy(c) || c.reading || c.ease) return; // a body still taking its new shape is left where it is
     if (inView(c)) { c.badMoves++; return; } // never in sight (TEMPORARY count, must stay 0)
     c.e.P.forEach(function (q) { q.x += dx; q.px += dx; });
-    c.cx += dx; c.moves++; c.stallX = c.cx; c.stallT = 0;
+    c.cx += dx; c.moves++; c.lastCx = c.cx; c.fwd = 0; c.stallT = 0;
     if (inView(c)) c.badMoves++;
   }
 
@@ -259,7 +262,7 @@
     if (!side) return;
     var goal = side < 0 ? env.cam - w / 2 - EDGE_PAD : env.cam + env.Wd + w / 2 + EDGE_PAD, dx = goal - centre(c);
     c.e.P.forEach(function (q) { q.x += dx; q.px = q.x; q.py = q.y; });
-    c.cx = centre(c); c.stallX = c.cx; c.stallT = 0;
+    c.cx = centre(c); c.lastCx = c.cx; c.fwd = 0; c.stallT = 0;
     if (inView(c)) c.badMoves++; // TEMPORARY check: must stay 0
     back.shift(); crs.push(c);
     c.adm = true; c.runIn = true; c.inAt = clock; c.lookUntil = 0; c.dir = c.wdir = -side; c.state = "walk"; c.t = .5;
@@ -518,13 +521,20 @@
     if (c.helpee) c.helpee.helper = null;
     crs.splice(crs.indexOf(c), 1);
   }
-  // Stuck (spec §9.2): walking time, in sight, since it last moved 15 px.
+  // Stuck (spec §9.2, Hadar 10 Dec): forward progress, in the direction it is
+  // walking, over its walking time in sight. Rocking in place adds up to
+  // nothing; a turn doesn't count against it.
   function stuck(c, dt) {
-    if (c.fallen || busy(c)) { c.stallX = c.cx; c.stallT = 0; return false; }
-    if (c.state !== "walk" || !inView(c)) return false;
-    if (Math.abs(c.cx - c.stallX) >= STALL_PX) { c.stallX = c.cx; c.stallT = 0; return false; }
-    c.stallT += dt;
-    return c.stallT >= STALL_T;
+    var dx = c.cx - (c.lastCx === undefined ? c.cx : c.lastCx); c.lastCx = c.cx;
+    if (c.fallen || busy(c)) { c.fwd = 0; c.stallT = 0; return false; }
+    // Only time it is walking at full strength counts: starting, stopping and
+    // turning are not slowness.
+    if (c.state !== "walk" || c.hold || c.amp < .8 || c.wdir !== c.dir || !inView(c)) return false;
+    c.fwd = (c.fwd || 0) + dx * c.wdir; c.stallT += dt;
+    if (c.stallT < STALL_T) return false;
+    var slow = c.fwd / c.stallT < STALL_V;
+    c.fwd = 0; c.stallT = 0;
+    return slow;
   }
   function stepBits(dt) {
     var below = env.Hd + T; // page y past the bottom of the screen
@@ -635,7 +645,7 @@
     c.edges = c.edges.concat([{ a: i, b: n }]); c.size = c.edges.length;
     c.cols.push(STICKS[(c.cols.length * 3 + c.idx) % STICKS.length]);
     c.jcols.push(b.col);
-    c.amp = 0; c.tries = 0; c.stallX = centre(c); c.stallT = 0; c.reading = true;
+    c.amp = 0; c.tries = 0; c.fwd = 0; c.stallT = 0; c.reading = true;
     setState(c, "stand", 1.2); // after a change it stops, then walks (spec §1)
     var ver = c.ver = (c.ver || 0) + 1;
     var body = { nodes: P.map(function (q) { return { x: q.x, y: q.y }; }), edges: c.edges.map(function (e) { return { a: e.a, b: e.b }; }) };
@@ -645,7 +655,7 @@
   // is now.
   function read(c, r) {
     c.reading = false;
-    if (r.still) { burst(c); return; } // a body that can't walk at all: no clutter
+    if (r.still || r.v < JB.WALKS) { burst(c); return; } // a body that can't walk, or only crawls: no clutter (Hadar, 10 Dec)
     var w = r.w, P = c.e.P;
     w.P.forEach(function (q, k) { var o = P[k]; q.x = o.x; q.y = o.y; q.px = o.px; q.py = o.py; q.s = o.s; });
     w.dir = c.dir; w.wdir = c.wdir; w.last = 0;
@@ -665,7 +675,7 @@
     w.post.forEach(function (q) { if (q.u !== undefined) { var U = w.P[q.u], Q = w.P[q.q]; q.th = Math.atan2(U.x - Q.x, Q.y - U.y); q.om = 0; } });
     c.e = w; c.edges = r.edges; c.size = r.edges.length;
     c.tmax = w.lying ? Math.min(c.tmax, WAVE.tmax) : c.tmax;
-    c.ph0 = undefined; c.amp = 0; c.tries = 0; c.stallX = centre(c); c.stallT = 0;
+    c.ph0 = undefined; c.amp = 0; c.tries = 0; c.fwd = 0; c.stallT = 0;
     setState(c, "stand", .8);
   }
 
@@ -716,10 +726,6 @@
           ctx.fillStyle = col; ctx.beginPath(); ctx.arc(P[j].x, P[j].y + o, T * JOINT_F / 2, 0, 6.283); ctx.fill();
         });
       });
-      // TEMPORARY: names, so Hadar can tell them apart.
-      var top = 1e9; P.forEach(function (q) { top = Math.min(top, q.y + o); });
-      ctx.font = "13px sans-serif"; ctx.fillStyle = "rgba(57,58,61,.75)"; ctx.textAlign = "center";
-      ctx.fillText(c.name, c.cx, top - 22); ctx.textAlign = "left";
     });
     // A burst body's parts: sticks on their way off the screen; balls only
     // once SHOW_BALLS is on (step 6).

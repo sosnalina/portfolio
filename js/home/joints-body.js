@@ -162,7 +162,9 @@
   // 11.7). Returns the sandbox walk state the page runs with live().
   function engine(body,k){CH=k;const c={nodes:body.nodes.map(n=>({x:n.x,y:n.y})),edges:body.edges.map(e=>({a:e.a,b:e.b}))};
     settle(c,true);const phase=chooseGait(c),w=buildWalk(c,phase);
-    if(typeof w==='string')return{nodes:c.nodes,edges:c.edges,still:w};w.phase=phase;return{nodes:c.nodes,edges:c.edges,w}}
+    if(typeof w==='string')return{nodes:c.nodes,edges:c.edges,still:w};w.phase=phase;
+    // How fast its best walk goes on its own (px/s): under WALKS it can't really walk.
+    const v=trial(c,phase);return{nodes:c.nodes,edges:c.edges,w,v}}
 
   // Muscle contraction 0..1 for one walk muscle at walk phase ph (cycles),
   // as the sandbox computes it; -1 when a lying chain's muscle rests. At
@@ -213,5 +215,5 @@
     for(const p of w.P)if(p.y>=p.s-1.5){p.px=p.x-(p.x-p.px)*.3;p.py=p.y}
     for(const q of w.post)if(q.u!==undefined){const U=w.P[q.u],Q=w.P[q.q];let d=Math.atan2(U.x-Q.x,Q.y-U.y)-q.th;d-=2*Math.PI*Math.round(d/(2*Math.PI));q.th+=d;if(Math.abs(d)>.05)q.om*=.5}}
 
-  window.homeJointsBody={L,FLOOR,T,BANK,character,engine,live};
+  window.homeJointsBody={L,FLOOR,T,BANK,WALKS,character,engine,live};
 })();

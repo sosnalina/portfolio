@@ -1159,10 +1159,6 @@
     flash = flash.filter(function (f) { return (f.t -= .03) > 0; });
     flash.forEach(function (f) { ctx.strokeStyle = "rgba(0,0,0," + f.t * .4 + ")"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(f.p.x, f.p.y, f.p.r + (4 + (1 - f.t) * 14) * K, 0, 6.283); ctx.stroke(); });
     if (BANK_DIRECT) window.homeCreatures.draw(ctx);
-    // TEMPORARY: names, so Hadar can tell them apart while picking.
-    ctx.font = "13px sans-serif"; ctx.fillStyle = "rgba(57,58,61,.75)"; ctx.textAlign = "center";
-    crs.forEach(function (c) { var top = 1e9; c.pts.forEach(function (p) { top = Math.min(top, p.y); }); ctx.fillText(c.name, c.cx, top - 22); });
-    ctx.textAlign = "left";
   }
 
   function measure() {
