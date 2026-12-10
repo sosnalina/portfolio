@@ -30,7 +30,11 @@
   var STICKS = ["#ffffff", "#393a3d", "#fccb5a", "#f7cac9", "#dccebc", "#456efe", "#e45d5a"];
   var JOINTS = ["#456efe", "#dccebc", "#fccb5a", "#f7cac9", "#393a3d", "#ffffff"];
 
-  var crs = [], clock = 0, env = null, scrollDir = 1;
+  var crs = [], clock = 0, env = null, scrollDir = 1, scrolledT = -9;
+  // Nobody is moved out of sight while the screen moves (Hadar, 10 Dec): only
+  // once the scroll has been still this long.
+  var STILL = .25;
+  function still() { return clock - scrolledT > STILL; }
   var seed = 7;
   function rnd() { seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   function off() { return env.Hd - JB.FLOOR; } // engine y → page y
@@ -196,7 +200,7 @@
   // at its place it stops a moment, then lives at its own pace.
   function admitted(c) {
     var placeOn = c.home > env.cam && c.home < env.cam + env.Wd;
-    if (!inView(c) && placeOn) arrive(c);
+    if (!inView(c) && placeOn && still()) arrive(c);
     var d = c.home - c.cx;
     if (Math.abs(d) > c.reach) {
       steer(c, c.home);
@@ -219,7 +223,7 @@
     if (!c.peek) c.side = -scrollDir;
     var outX = c.side > 0 ? env.cam + env.Wd + half + EDGE_PAD : env.cam - half - EDGE_PAD;
     var cornerX = c.side > 0 ? env.cam + env.Wd - half - 10 : env.cam + half + 10;
-    if (!c.peek) bringNear(c, c.side);
+    if (!c.peek && still()) bringNear(c, c.side);
     if (c.peek === 2) {
       setState(c, "look", c.t);
       if (room(c)) { c.adm = true; c.peek = 0; return; }
@@ -323,7 +327,7 @@
   var crowdT = 0;
   function step(en, dt) {
     env = en; clock += dt;
-    if (Math.abs(env.sv) > .5) scrollDir = env.sv > 0 ? 1 : -1;
+    if (Math.abs(env.sv) > .5) { scrollDir = env.sv > 0 ? 1 : -1; scrolledT = clock; }
     crs.forEach(function (c) { c.cx = centre(c); c.fallen = isFallen(c); c.boost = 1; c.t -= dt; });
     crowdT -= dt; if (crowdT <= 0) { crowdT = .5; crowd(); }
     places();
