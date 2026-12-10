@@ -24,7 +24,11 @@ Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6
 | Speed-up ×1.3, turn pause 1.2 s, burst after < 15 px in 12 s, retry getting up after 6 s | Sandbox, 9 Dec (×1.6 knocked the heron over: down 46% of 10 min vs 1% at ×1.3) |
 
 ## Unresolved — do not build
-- **Creatures on the page, open (10 Dec):** after a scroll, a creature sometimes comes in, walks back out the same edge and comes in again. Cause not found; suspects: the crowd rule sending the last one out, or touch with a creature queued behind it. Check with a log of each creature's decisions, not by guess.
+- **On the page, parked by Hadar (10 Dec), don't work on them yet:**
+  - Stalls: 14 in 12 × 10 min harness runs, mostly out of sight. Cause: bodies are solid here, v4 let them pass. Judged by her eye, later. Once step 7 is built, a stall in sight bursts (§9.2).
+  - Taking turns when nobody bursts (the backstage rotation, §11.8).
+  - גוף 6 (the X) stays down about 1 fall in 4.
+  - Older: the caterpillar jumps when it walks into a mock's side.
 - **Identical copies (10 Dec, parked by Hadar):** two copies of one bank shape on screen look the same. Direction raised: each copy gets a small seeded difference in tempo and loose-part behaviour. Not decided.
 - **Dots instead of sticks (Hadar, 10 Dec, an idea, not locked):** the landing composition is dots only; they fall, bounce, roll, are drawn to each other (a magnetic pull, a force, so still physical), and lines form between them on the floor. How a line forms is undecided. Does not change the bank (§11).
 - **Loose parts amounts (§11.6):** built in the sandbox; amounts not yet set by Hadar's eye. Open: whether each bank shape's amounts apply to sticks a visitor adds to it (proposed, not confirmed).
@@ -95,8 +99,9 @@ Character = tempo, step size, arch height, step shape (e.g. the heron's holds, t
 - A ball touching a creature moves by weight: the ball is light, the creature heavy. Today a contact splits the overlap half and half, as if a ball weighed as much as a creature.
 - The gentle kick stays (it never launched anyone). A creature no gentle kick can lift waits for help.
 - A creature that falls again and again takes smaller steps (values: Unresolved).
-- **Giving up (Hadar, 9 Dec):** a creature that tries to get up twice and fails reads its body as it lies and walks that way (e.g. a trotter on its back crawls). Picked up and put down again, it reads itself afresh.
-- Giving up is not forever: after 6 s moving as it lies, it tries to get up again (9 Dec evening: a heron that gave up stayed down for good).
+- **Can't get up (Hadar, 10 Dec; replaces giving up on the page):** a body that has used its two tries bursts (§9.2) and another one comes on. That is fine; nothing more is needed.
+- ~~Giving up (Hadar, 9 Dec): a creature that tries to get up twice and fails reads its body as it lies and walks that way (e.g. a trotter on its back crawls). Picked up and put down again, it reads itself afresh.~~ Replaced 10 Dec, above.
+- ~~Giving up is not forever: after 6 s moving as it lies, it tries to get up again.~~ Replaced 10 Dec, above. The 6 s now spaces the two tries.
 - Getting up from lying (§3, last row) also gets two tries before it reads itself as it lies.
 
 ## 8. Picked by eye, not computed
@@ -181,7 +186,11 @@ Built in `js/home/joints-creatures.js` (commit 13cd4ba), written from the specs,
 - **Out of sight:** nothing is moved while the screen moves. Once the scroll has been still 0.25 s, a creature whose place is on screen and who is wholly off screen is moved, unseen, to just past the edge it was left behind at (it chases the visitor). Several at one edge line up out of sight in place order. It comes in at ×1.3 until wholly on screen, stops a moment, then walks to its place at its own pace. No running to keep up.
 - **Caterpillar (Hadar's sandbox values):** tempo drawn 0.8–1.45, never above 1.45 including any speed-up; step 24%, squeeze 50%, hold 10% (126 px/s). Faster breaks the wave.
 - **Balls:** hidden on the page for now (`SHOW_BALLS` in `joints-fall.js`), back in step 6.
-- **Build steps left (size estimate 10 Dec, lines):** 2 drag ~25, 3 throw ~20 (the engine's 4 px/step speed cap must apply to muscles only, or it kills a throw), 4 getting up ~80 (riskiest: the sandbox getUp poses the body, so on screen it must be a physical kick whose trial runs the engine itself; check on the 135 bodies), 5 helping ~15, 6 balls ~60, 7 breaking ~40.
+- **Goal for every floor rule (Hadar, 10 Dec):** no clutter, nobody stuck. Each rule is judged against that goal.
+- **Edges (04590b6):** a creature half in at a screen edge waits instead of turning back out. This fixed the come-in, go-out, come-in-again bug.
+- **More bodies than floor (8354eae):** Hadar's three new shapes (גוף 4, 5, 6) are in the bank with her slider values: 6 bodies, at most 4 on screen. The rest wait backstage, off the floor, and come on one at a time through a clear edge, only when there is room, nobody is leaving, nobody is running in and the screen is still. Too crowded: whoever can, leaves (Hadar): the one at an end of the row, by its own edge. No goal ever means passing another body. A newcomer stops at the edge and looks first. Peeking removed (Hadar OK'd).
+- **Drag, throw, getting up (1d06ddb, steps 2–4; Hadar QA'd 10 Dec, "looks reasonable"):** the held joint is pulled to the hand inside the solver and the body hangs from it. A throw keeps the hand's speed; the speed cap and the grip are off while held or flying. Getting up: at rest, a 0.3 s shock, then a physical kick about a joint on the floor, picked by trial runs of the engine on a copy (4 ms per frame); two tries, 6 s apart.
+- **Build steps left:** 5 helping, 6 balls (both wait for Hadar), 7 breaking (§9.2; next). Time estimates are in Claude's own pace (V1 and V2 took 30 min or less each), never padded; risk is said separately (Hadar, 10 Dec).
 
 ## 10. Build order
 1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
