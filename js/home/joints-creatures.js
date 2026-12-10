@@ -156,17 +156,16 @@
     else { setState(c, "walk", 1.5 + rnd() * 4); if (rnd() < .3) c.dir = -c.dir; }
   }
 
-  // Coming in after being left behind: from the screen edge nearer its
-  // place (Hadar, 10 Dec: from the edge it left by, a creature whose place
-  // was across the screen took up to 13 s). Several waiting at one edge
-  // line up out of sight in the order of their places, so none has to pass
-  // another: from the left, the one whose place is furthest right is
-  // nearest the edge; from the right, the reverse. A creature already
-  // walking in from near the edge is left alone, and nobody waiting is
-  // ever moved further out, so the line only moves in.
+  // Coming in after being left behind: from the edge it was left behind
+  // at, as if it ran after the visitor (Hadar, 10 Dec). Several waiting at
+  // one edge line up out of sight in the order of their places, so none has
+  // to pass another: at the left edge the one whose place is furthest right
+  // is nearest the edge; at the right edge, the reverse. A creature already
+  // walking in from near the edge is left alone, and nobody waiting is ever
+  // moved further out, so the line only moves in.
   function arrive(c) {
-    var side = c.home < env.cam + env.Wd / 2 ? -1 : 1, edge = side < 0 ? env.cam : env.cam + env.Wd, s = span(c);
-    var wrongSide = side < 0 ? s.lo >= env.cam + env.Wd : s.hi <= env.cam;
+    var s = span(c), side = s.hi <= env.cam ? -1 : 1, edge = side < 0 ? env.cam : env.cam + env.Wd;
+    var wrongSide = false;
     var far = side < 0 ? edge - s.hi > EDGE_PAD + 400 : s.lo - edge > EDGE_PAD + 400;
     if (!wrongSide && !far) return;
     var q = crs.filter(function (o) {
@@ -206,6 +205,9 @@
       steer(c, c.home);
       if (c.state !== "walk") setState(c, "walk", .5);
       c.t = Math.max(c.t, .3);
+      // The run ends once it is wholly on screen; from there it walks to its
+      // place at its own pace.
+      if (c.runIn && wholeIn(c)) { c.runIn = false; setState(c, "stand", .6 + rnd() * .7); }
       if (c.runIn) c.boost = FAST;
     } else {
       if (c.runIn) { c.runIn = false; setState(c, "stand", .6 + rnd() * .7); }
