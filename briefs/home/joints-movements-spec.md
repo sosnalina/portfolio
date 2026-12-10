@@ -24,6 +24,8 @@ Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6
 | Speed-up ×1.3, turn pause 1.2 s, (stall rule: §9.2), retry getting up after 6 s | Sandbox, 9 Dec (×1.6 knocked the heron over: down 46% of 10 min vs 1% at ×1.3) |
 
 ## Unresolved — do not build
+- **Short sticks (found 10 Dec night, not fixed):** a new stick from a joined ball is cut short when its end would be below the floor (`tipFrom` and `join` in `joints-creatures.js` clamp the end's y to the floor); the body then reads the short length as its own, for good. Happens on a creature a ball joins and on a visitor's two-stick body; a loose stick restores itself to 65. Proposed fix (Claude): keep the length 65 and lift the stick's angle until its end is on the floor. Hadar hasn't approved it yet (she didn't follow the bug); explain it to her simply, with a picture, before building.
+- **How a ball joining another ball looks:** Hadar will give design instructions in the next chat.
 - **On the page, parked by Hadar (10 Dec), don't work on them yet:**
   - Stalls: 14 in 12 × 10 min harness runs, mostly out of sight. Cause: bodies are solid here, v4 let them pass. Judged by her eye, later. Once step 7 is built, a stall in sight bursts (§9.2).
   - Taking turns when nobody bursts (the backstage rotation, §11.8).
