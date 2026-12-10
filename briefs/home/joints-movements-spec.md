@@ -27,6 +27,7 @@ Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6
 - **Identical copies (10 Dec, parked by Hadar):** two copies of one bank shape on screen look the same. Direction raised: each copy gets a small seeded difference in tempo and loose-part behaviour. Not decided.
 - **Dots instead of sticks (Hadar, 10 Dec, an idea, not locked):** the landing composition is dots only; they fall, bounce, roll, are drawn to each other (a magnetic pull, a force, so still physical), and lines form between them on the floor. How a line forms is undecided. Does not change the bank (§11).
 - **Loose parts amounts (§11.6):** built in the sandbox; amounts not yet set by Hadar's eye. Open: whether each bank shape's amounts apply to sticks a visitor adds to it (proposed, not confirmed).
+- **Loose parts tip bodies over (test 10 Dec, 135 bodies, 6 s):** walk ranges are safe. Hold 50% + floppiness 70% alone: safe. Sway 25° + nod 35°: 21 fall. Sway 16° + nod 14° with hold 50% + floppiness 70%: 13 fall. Cause: the swinging part pushes a body past what it can carry. Fix the cause (how much a part may swing follows what its body can carry), not the ranges. Not decided.
 - How high the flat worm arches (Hadar picks by eye in the sandbox).
 - After how many falls in a row a creature takes smaller steps, and how much smaller (by eye).
 - How light a ball is against a creature's joint (§7). One value for all balls; by eye.
@@ -119,7 +120,7 @@ Goal: no clutter, no rules in conflict, no body stuck lying too long. Creatures 
 Still on the QA list: slow arrival at mid-screen.
 
 ## 11. Bank and posture (Hadar, 10 Dec)
-Bank sandbox: https://claude.ai/artifact/Czup2nFNPn2EBFG9WGD4n5, version 1796893155-bc28 (not approved yet; it carries 11.1–11.7).
+Bank sandbox: https://claude.ai/artifact/Czup2nFNPn2EBFG9WGD4n5, version 1796893155-bc28 (approved by Hadar 10 Dec; it carries 11.1–11.7).
 
 ### 11.1 Movements, not creatures
 A body's gait comes from its structure (§3), never from a creature type. The bank exists for two things only: the carve needs shapes to carve into, and character (§4) tells apart bodies that walk the same way.
