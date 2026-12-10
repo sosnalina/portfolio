@@ -91,7 +91,7 @@
     env = en; crs = [];
     // The landing drawing's loose balls are handed over here and fall from
     // where they were drawn (home spec §7.1 Balls).
-    bits = { sticks: [], rods: [], forming: [], balls: (landBalls || []).map(function (b) { return { x: b.x, y: b.y - off(), vx: 0, vy: 0, r: b.r, col: b.col, rest: false }; }) };
+    bits = { sticks: [], rods: [], forming: [], flash: [], balls: (landBalls || []).map(function (b) { return { x: b.x, y: b.y - off(), vx: 0, vy: 0, r: b.r, col: b.col, rest: false }; }) };
     [.3, .5, .7].forEach(function (f, i) { make(i, env.cam + env.Wd * f); });
     // The rest of the bank waits backstage and takes turns (at most 4 on screen).
     back = [];
@@ -337,6 +337,7 @@
   // ---------- Moving: the sandbox engine ----------
 
   function move(c, dt) {
+    if (c.grow) { var gr = c.grow; if (growLen(gr, dt)) c.grow = null; gr.st.d0 = gr.po.d0 = gr.len; }
     if (c.ease) { c.ease = c.ease.filter(function (x) { x.m[x.k] += (x.to - x.m[x.k]) * Math.min(1, dt * 3); return Math.abs(x.to - x.m[x.k]) > (x.k === "ang" ? .005 : .5) || (x.m[x.k] = x.to, false); }); if (!c.ease.length) c.ease = null; }
     if (!c.hold && clock < c.fastT + FAST_T) { c.boost = Math.max(c.boost, FAST); if (c.state !== "walk") setState(c, "walk", .5); }
     // Turning: the grip turns at once; the walking muscles let go first and
@@ -376,7 +377,7 @@
   // reference). The joint stays on the cursor; the rest hangs from it by
   // gravity, nothing is pulled into place. Let go: the body keeps the
   // hand's speed, flies and lands on the floor or a mock.
-  var hand = { c: null, at: null, ball: null };
+  var hand = { c: null, at: null, ball: null, rod: null, end: 0, target: null };
   function busy(c) { return c === hand.c || c.fly; }
   function nearJoint(m) {
     if (!env) return null;
@@ -390,9 +391,21 @@
     bits.balls.forEach(function (b) { var d = Math.hypot(b.x - m.x, b.y + o - m.y); if (d < bd) { bd = d; best = { b: b, d: d }; } });
     return best;
   }
+  // A loose stick is picked up by the end nearest the hand and hangs from it
+  // (Hadar, 10 Dec: a stick she built couldn't be picked up).
+  function nearRod(m) {
+    if (!env) return null;
+    var o = off(), best = null, bd = GRAB_R;
+    bits.rods.forEach(function (r) { if (r.grow) return; r.p.forEach(function (q, i) { var d = Math.hypot(q.x - m.x, q.y + o - m.y); if (d < bd) { bd = d; best = { r: r, i: i, d: d }; } }); });
+    return best;
+  }
   function grab(m) {
-    var g = nearJoint(m), nb = nearBall(m);
-    if (nb && (!g || nb.d < Math.hypot(g.c.e.P[g.i].x - m.x, g.c.e.P[g.i].y + off() - m.y))) {
+    var g = nearJoint(m), nb = nearBall(m), nr = nearRod(m);
+    var gd = g ? Math.hypot(g.c.e.P[g.i].x - m.x, g.c.e.P[g.i].y + off() - m.y) : 1e9;
+    if (nr && nr.d < gd && (!nb || nr.d < nb.d)) {
+      hand.rod = nr.r; hand.end = nr.i; hand.at = { x: m.x, y: m.y }; return true;
+    }
+    if (nb && nb.d < gd) {
       hand.ball = nb.b; hand.at = { x: m.x, y: m.y }; return true;
     }
     if (!g) return false;
@@ -401,10 +414,14 @@
   }
   function pointer(m) { if (m) hand.at = { x: m.x, y: m.y }; }
   function release() {
+    if (hand.rod) { // it keeps the hand's speed, capped as a thrown ball's
+      hand.rod.p.forEach(function (q) { var vx = q.x - q.px, vy = q.y - q.py, v = Math.hypot(vx, vy), cap = 40; if (v > cap) { q.px = q.x - vx * cap / v; q.py = q.y - vy * cap / v; } });
+      hand.rod = null; return;
+    }
     if (hand.ball) {
       var b = hand.ball, sp = Math.hypot(b.vx, b.vy), cap = 2500;
       if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
-      hand.ball = null; b.thrown = true; b.rest = false; return;
+      hand.ball = null; hand.target = null; b.thrown = true; b.rest = false; joinTo(b); return;
     }
     var c = hand.c; if (!c) return;
     hand.c = null; c.held = -1; c.fly = true; c.tries = 0; c.apex = bottom(c);
@@ -506,7 +523,7 @@
   // SHOW_BALLS in joints-fall.js; they are kept for step 6). The body leaves
   // the bank for good; its place frees, so the backstage rule brings the
   // next one on.
-  var bits = { sticks: [], rods: [], forming: [], balls: [] };
+  var bits = { sticks: [], rods: [], forming: [], flash: [], balls: [] };
   function between(r) { return r[0] + rnd() * (r[1] - r[0]); }
   function burst(c) {
     var cx = centre(c), P = c.e.P;
@@ -610,9 +627,16 @@
       q.y0 = q.y; q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + GRAV * dt * dt;
     });
     function push(q, x, y) { var dx = x - q.x, dy = y - q.y; q.x = x; q.y = y; q.px += dx * .8; q.py += dy * .8; } // moved, not flung
+    // Growing (GROW_T), its base end is held; held by the hand, that end is.
+    var len = JB.L;
+    var g = r.grow; if (g) { len = g.len; if (growLen(g, dt)) r.grow = null; }
+    var pin = g ? 0 : r === hand.rod ? hand.end : -1;
     for (var it = 0; it < 4; it++) {
-      var A = r.p[0], B = r.p[1], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1, f = (d - JB.L) / d * .5;
-      A.x += dx * f; A.y += dy * f; B.x -= dx * f; B.y -= dy * f;
+      if (r === hand.rod && hand.at) { var Hq = r.p[hand.end]; Hq.x = hand.at.x; Hq.y = hand.at.y - o; }
+      if (g) { r.p[0].x = r.p[0].px = g.ax; r.p[0].y = r.p[0].py = g.ay; }
+      var A = r.p[0], B = r.p[1], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1, f = (d - len) / d;
+      var wa = pin === 0 ? 0 : pin === 1 ? 1 : .5, wb = 1 - wa;
+      A.x += dx * f * wa; A.y += dy * f * wa; B.x -= dx * f * wb; B.y -= dy * f * wb;
       r.p.forEach(function (q) {
         var fl = fy;
         env.rects.forEach(function (M) { var top = M.y - o - h; if (q.x > M.x - h && q.x < M.x + M.w + h && q.y0 <= top + 1 && top < fl) fl = top; });
@@ -659,7 +683,21 @@
     });
     bits.balls.slice().forEach(function (b) { ball(b, dt); });
     bits.rods.forEach(function (r) { rod(r, dt); });
+    // A forming body's second stick growing (GROW_T): its far end, the
+    // brought ball, is pushed out along it and falls and lies like any end.
+    bits.forming.forEach(function (f) {
+      var g = f.grow; if (!g) return;
+      if (growLen(g, dt)) f.grow = null;
+      var Bq = f.P[2], A = f.P[g.base], fy = JB.FLOOR - T / 2;
+      var vx = (Bq.x - Bq.px) * .995, vy = (Bq.y - Bq.py) * .995; Bq.px = Bq.x; Bq.py = Bq.y; Bq.x += vx; Bq.y += vy + GRAV * dt * dt;
+      for (var it = 0; it < 4; it++) {
+        var dx = Bq.x - A.x, dy = Bq.y - A.y, dd = Math.hypot(dx, dy) || 1, k = (dd - g.len) / dd;
+        Bq.x -= dx * k; Bq.y -= dy * k;
+        if (Bq.y > fy) { Bq.y = fy; Bq.py = Bq.y; Bq.px = Bq.x - (Bq.x - Bq.px) * .7; }
+      }
+    });
     flyIn(dt);
+    bits.flash = bits.flash.filter(function (f) { return (f.t -= dt / FLASH_T) > 0; });
     // Where each body's sticks were, to know how fast they move next frame.
     crs.forEach(function (c) { c.prevP = c.e.P.map(function (q) { return { x: q.x, y: q.y }; }); });
   }
@@ -675,7 +713,7 @@
     var o = off();
     if (b === hand.ball) {
       if (hand.at) { var nx = hand.at.x, ny = hand.at.y - o; b.vx = (nx - b.x) / dt; b.vy = (ny - b.y) / dt; b.x = nx; b.y = ny; }
-      b.rest = false; b.thrown = true; joinTo(b); return;
+      b.rest = false; b.thrown = false; hand.target = targetOf(b); return;
     }
     var y0 = b.y;
     if (b.through && (b.x < env.cam - 60 || b.x > env.cam + env.Wd + 60)) b.through = false;
@@ -757,54 +795,88 @@
   // Then the body reads itself (§1): its walk is rebuilt by the engine
   // (11.7), but its points stay where they are, so the muscles and posture
   // carry it to its new stance physically; nothing is placed.
-  function joinTo(b) {
+  // What a ball would join now: the nearest within reach, a creature's joint
+  // first, then a stick's end, then a loose ball. While the ball is held this
+  // only marks the pair (Hadar, 10 Dec: the visitor sees it before letting
+  // go); the join happens once it is let go.
+  function targetOf(b) {
     var reach = T * JOINT_F / 2 + b.r + 4, hit = null;
     crs.forEach(function (c) {
-      if (busy(c)) return;
-      c.e.P.forEach(function (q, i) { var d = Math.hypot(q.x - b.x, q.y - b.y); if (d < reach && (!hit || d < hit.d)) hit = { c: c, i: i, d: d }; });
+      if (busy(c) || c.grow) return;
+      c.e.P.forEach(function (q, i) { var d = Math.hypot(q.x - b.x, q.y - b.y); if (d < reach && (!hit || d < hit.d)) hit = { c: c, i: i, d: d, at: q }; });
     });
-    if (hit) { join(hit.c, hit.i, b); return true; }
+    if (hit) return hit;
     // A visitor's own (Hadar, 10 Dec): a ball brought to a stick's end makes
     // two sticks, a body that reads itself and gets up; a ball brought to
     // another ball makes a stick. Only a ball the visitor brings joins:
     // balls that just lie or are kicked together never do.
     bits.rods.forEach(function (r) {
-      r.p.forEach(function (q, i) { var d = Math.hypot(q.x - b.x, q.y - b.y); if (d < reach && (!hit || d < hit.d)) hit = { r: r, i: i, d: d }; });
+      if (r.grow || r === hand.rod) return;
+      r.p.forEach(function (q, i) { var d = Math.hypot(q.x - b.x, q.y - b.y); if (d < reach && (!hit || d < hit.d)) hit = { r: r, i: i, d: d, at: q }; });
     });
-    if (hit) { bornFrom(hit.r, hit.i, b); return true; }
+    if (hit) return hit;
     bits.balls.forEach(function (q) {
-      if (q === b || q.incoming || q.through) return;
-      var d = Math.hypot(q.x - b.x, q.y - b.y); if (d < q.r + b.r + 4 && (!hit || d < hit.d)) hit = { q: q, d: d };
+      if (q === b || q.incoming || q.through || q === hand.ball) return;
+      var d = Math.hypot(q.x - b.x, q.y - b.y); if (d < q.r + b.r + 4 && (!hit || d < hit.d)) hit = { q: q, d: d, at: q };
     });
-    if (hit) { rodFrom(hit.q, b); return true; }
-    return false;
+    return hit;
+  }
+  function joinTo(b) {
+    var hit = targetOf(b);
+    if (!hit) return false;
+    flashAt(hit.at.x, hit.at.y);
+    if (hit.c) join(hit.c, hit.i, b); else if (hit.r) bornFrom(hit.r, hit.i, b); else rodFrom(hit.q, b);
+    return true;
   }
   // The new stick leaves the ball that was there toward the side the brought
   // ball came from, JB.L long, and the brought ball is its far end (as §11.5).
+  // The new stick's far end: JB.L from Q, toward the brought ball. If that
+  // would put it under the floor, the stick keeps its length and its angle
+  // is lifted until the end lies on the floor (Hadar, 10 Dec: it used to be
+  // cut short there, and the body kept the short length for good).
   function tipFrom(Q, b) {
-    var dx = b.x - Q.x, dy = b.y - Q.y, l = Math.hypot(dx, dy);
+    var fy = JB.FLOOR - T / 2, dx = b.x - Q.x, dy = b.y - Q.y, l = Math.hypot(dx, dy);
     if (l < 1) { dx = 0; dy = -1; l = 1; }
-    return { x: Q.x + dx / l * JB.L, y: Math.min(Q.y + dy / l * JB.L, JB.FLOOR - T / 2) };
+    var x = Q.x + dx / l * JB.L, y = Q.y + dy / l * JB.L;
+    if (y <= fy) return { x: x, y: y };
+    var h = Math.max(0, fy - Q.y), s = dx < 0 ? -1 : 1;
+    return { x: Q.x + s * Math.sqrt(JB.L * JB.L - h * h), y: fy };
   }
+  // A new stick grows from where the two touched to JB.L in GROW_T s and
+  // pushes the brought ball out before it (Hadar, 10 Dec: grows, never
+  // appears whole). Its base end is held while it grows.
+  var GROW_T = .25, FLASH_T = .5;
+  // The join marks: a black line 0.7 thick on a stick's inner edge (Hadar's
+  // design, 10 Dec), drawn on the held ball and on what it would join.
+  var RING_W = .7, RING_R = T / 2 - RING_W / 2;
+  function growLen(g, dt) { g.len = Math.min(JB.L, g.len + (JB.L - g.from) / GROW_T * dt); return g.len >= JB.L; }
+  // Where a join happens, a thin black ring spreads and fades (as v4).
+  function flashAt(x, y) { bits.flash.push({ x: x, y: y, t: 1 }); }
   function letGo(b) { bits.balls.splice(bits.balls.indexOf(b), 1); if (hand.ball === b) hand.ball = null; }
   function rodFrom(q, b) {
-    var fy = JB.FLOOR - T / 2, A = { x: q.x, y: Math.min(q.y, fy) }, B = tipFrom(A, b);
+    // It grows from the touch to JB.L (GROW_T); the brought ball rides its
+    // far end out, held to the floor like any stick's end.
+    var fy = JB.FLOOR - T / 2, A = { x: q.x, y: Math.min(q.y, fy) }, B = { x: b.x, y: Math.min(b.y, fy) }, d = Math.max(1, Math.hypot(B.x - A.x, B.y - A.y));
     letGo(q); letGo(b);
     bits.rods.push({ p: [{ x: A.x, y: A.y, px: A.x, py: A.y }, { x: B.x, y: B.y, px: B.x, py: B.y }],
-      col: STICKS[Math.floor(rnd() * STICKS.length)], jcols: [q.col, b.col] });
+      col: STICKS[Math.floor(rnd() * STICKS.length)], jcols: [q.col, b.col], grow: { from: d, len: d, ax: A.x, ay: A.y } });
   }
   // Two sticks: a body. It lies still while it reads itself (in the worker,
   // under a second); if it can walk it lives from where it lies, and its
   // muscles carry it to its stance (as read()). If it can't, it is put back:
   // the stick, and the ball beside it.
   function bornFrom(r, i, b) {
-    var Q = r.p[i], tip = tipFrom(Q, b);
+    // The second stick grows from the touch to JB.L (GROW_T), pushing the
+    // ball out; the body reads itself as it will be, at full length.
+    var fy = JB.FLOOR - T / 2, Q = r.p[i], tip = tipFrom(Q, b), at = { x: b.x, y: Math.min(b.y, fy) };
     letGo(b); bits.rods.splice(bits.rods.indexOf(r), 1);
-    var P = [r.p[0], r.p[1], tip].map(function (q) { return { x: q.x, y: q.y, px: q.x, py: q.y, s: JB.FLOOR - T / 2 }; });
-    var f = { P: P, edges: [{ a: 0, b: 1 }, { a: i, b: 2 }], cols: [r.col, STICKS[Math.floor(rnd() * STICKS.length)]], jcols: [r.jcols[0], r.jcols[1], b.col] };
+    var P = [r.p[0], r.p[1], at].map(function (q) { return { x: q.x, y: q.y, px: q.x, py: q.y, s: fy }; });
+    var d = Math.max(1, Math.hypot(at.x - Q.x, at.y - Q.y));
+    var f = { P: P, edges: [{ a: 0, b: 1 }, { a: i, b: 2 }], cols: [r.col, STICKS[Math.floor(rnd() * STICKS.length)]], jcols: [r.jcols[0], r.jcols[1], b.col], grow: { from: d, len: d, base: i } };
     bits.forming.push(f);
     var ch = JB.character(1 + Math.floor(rnd() * 1000));
-    engineLater({ nodes: P.map(function (q) { return { x: q.x, y: q.y }; }), edges: f.edges }, ch, function (res) {
+    engineLater({ nodes: P.map(function (q, k) { return k === 2 ? { x: tip.x, y: tip.y } : { x: q.x, y: q.y }; }), edges: f.edges }, ch, function done(res) {
+      if (f.grow) { setTimeout(function () { done(res); }, 50); return; } // it reads itself once grown
       bits.forming.splice(bits.forming.indexOf(f), 1);
       if (res.still || res.v < JB.WALKS) {
         bits.rods.push({ p: [P[0], P[1]].map(function (q) { return { x: q.x, y: q.y, px: q.x, py: q.y }; }), col: f.cols[0], jcols: [f.jcols[0], f.jcols[1]] });
@@ -844,25 +916,27 @@
     jobs[++jobN] = done; worker.postMessage({ id: jobN, body: body, ch: ch });
   }
   function join(c, i, b) {
-    var P = c.e.P, Q = P[i], dx = b.x - Q.x, dy = b.y - Q.y, l = Math.hypot(dx, dy);
-    if (l < 1) { dx = 0; dy = -1; l = 1; }
-    var fy = JB.FLOOR - T / 2, tip = { x: Q.x + dx / l * JB.L, y: Math.min(Q.y + dy / l * JB.L, fy) };
+    // The new stick grows from the touch to JB.L (GROW_T) and pushes the
+    // ball out; the body reads itself as it will be, at full length.
+    var P = c.e.P, Q = P[i], fy = JB.FLOOR - T / 2, tip = tipFrom(Q, b);
+    var at = { x: b.x, y: Math.min(b.y, fy) }, d = Math.max(1, Math.hypot(at.x - Q.x, at.y - Q.y));
     bits.balls.splice(bits.balls.indexOf(b), 1);
     if (hand.ball === b) hand.ball = null;
     // Held where it joined until the body has read itself: a loose part on
     // its joint (spec 11.6), the way the engine holds one.
     var n = P.length, a0 = Math.atan2(tip.x - Q.x, Q.y - tip.y);
-    P.push({ x: tip.x, y: tip.y, px: tip.x, py: tip.y, s: fy });
-    c.e.sticks.push({ a: i, b: n, d0: JB.L });
-    c.e.post.push({ u: n, q: i, d0: JB.L, a0: a0, th: a0, om: 0, vx: 0, vy: 0, seg: -1, id: c.e.post.length, str: .8, k: .16 });
+    P.push({ x: at.x, y: at.y, px: at.x, py: at.y, s: fy });
+    var st = { a: i, b: n, d0: d }, po = { u: n, q: i, d0: d, a0: a0, th: a0, om: 0, vx: 0, vy: 0, seg: -1, id: c.e.post.length, str: .8, k: .16 };
+    c.e.sticks.push(st); c.e.post.push(po);
+    c.grow = { from: d, len: d, st: st, po: po };
     c.edges = c.edges.concat([{ a: i, b: n }]); c.size = c.edges.length;
     c.cols.push(STICKS[(c.cols.length * 3 + c.idx) % STICKS.length]);
     c.jcols.push(b.col);
     c.amp = 0; c.tries = 0; c.fwd = 0; c.stallT = 0; c.reading = true;
     setState(c, "stand", 1.2); // after a change it stops, then walks (spec §1)
     var ver = c.ver = (c.ver || 0) + 1;
-    var body = { nodes: P.map(function (q) { return { x: q.x, y: q.y }; }), edges: c.edges.map(function (e) { return { a: e.a, b: e.b }; }) };
-    engineLater(body, c.ch, function (r) { if (c.ver === ver && crs.indexOf(c) >= 0) read(c, r); });
+    var body = { nodes: P.map(function (q, k) { return k === n ? { x: tip.x, y: tip.y } : { x: q.x, y: q.y }; }), edges: c.edges.map(function (e) { return { a: e.a, b: e.b }; }) };
+    engineLater(body, c.ch, function done(r) { if (c.grow) { setTimeout(function () { done(r); }, 50); return; } if (c.ver === ver && crs.indexOf(c) >= 0) read(c, r); });
   }
   // The body has read itself: its new walk takes over from where the body
   // is now.
@@ -962,6 +1036,17 @@
     if (env.showBalls) bits.balls.forEach(function (b) {
       ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y + o, T * JOINT_F / 2, 0, 6.283); ctx.fill();
     });
+    // While a ball is held, it and what it would join if let go now are
+    // marked; one pair at a time (Hadar, 10 Dec).
+    ctx.strokeStyle = "#000000"; ctx.lineWidth = RING_W;
+    if (hand.ball && hand.target) [hand.ball, hand.target.at].forEach(function (q) {
+      ctx.beginPath(); ctx.arc(q.x, q.y + o, RING_R, 0, 6.283); ctx.stroke();
+    });
+    // Where a join happened, the ring spreads and fades (as v4).
+    bits.flash.forEach(function (f) {
+      ctx.globalAlpha = f.t; ctx.beginPath(); ctx.arc(f.x, f.y + o, RING_R + (1 - f.t) * 14, 0, 6.283); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
   }
 
   // TEMPORARY: state for checking from the console.
@@ -969,5 +1054,5 @@
     return crs.map(function (c) { var s = span(c); return { name: c.name, cx: Math.round(c.cx), lo: Math.round(s.lo), hi: Math.round(s.hi), home: Math.round(c.home), state: c.state, dir: c.dir, wait: c.hold, moves: c.moves, badMoves: c.badMoves, run: c.runIn, tempo: Math.round(c.ch.tempo * 100) / 100, fallen: c.fallen, adm: c.adm, peek: c.peek, inView: inView(c), sticks: c.edges.length, reading: !!c.reading }; });
   }
 
-  window.homeCreatures = { spawn: spawn, step: step, draw: draw, debug: debug, near: function (m) { return !!nearJoint(m) || !!nearBall(m); }, grab: grab, pointer: pointer, release: release };
+  window.homeCreatures = { spawn: spawn, step: step, draw: draw, debug: debug, near: function (m) { return !!nearJoint(m) || !!nearBall(m) || !!nearRod(m); }, grab: grab, pointer: pointer, release: release };
 })();
