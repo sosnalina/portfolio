@@ -24,6 +24,9 @@ Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6
 | Speed-up ×1.3, turn pause 1.2 s, burst after < 15 px in 12 s, retry getting up after 6 s | Sandbox, 9 Dec (×1.6 knocked the heron over: down 46% of 10 min vs 1% at ×1.3) |
 
 ## Unresolved — do not build
+- **Identical copies (10 Dec, parked by Hadar):** two copies of one bank shape on screen look the same. Direction raised: each copy gets a small seeded difference in tempo and loose-part behaviour. Not decided.
+- **Dots instead of sticks (Hadar, 10 Dec, an idea, not locked):** the landing composition is dots only; they fall, bounce, roll, are drawn to each other (a magnetic pull, a force, so still physical), and lines form between them on the floor. How a line forms is undecided. Does not change the bank (§11).
+- **Loose parts layer (§11.6):** next sandbox step.
 - How high the flat worm arches (Hadar picks by eye in the sandbox).
 - After how many falls in a row a creature takes smaller steps, and how much smaller (by eye).
 - How light a ball is against a creature's joint (§7). One value for all balls; by eye.
@@ -114,6 +117,41 @@ Goal: no clutter, no rules in conflict, no body stuck lying too long. Creatures 
 - Covers every case: two tangled in each other, lying and not getting up, trapped, walled in by parts.
 
 Still on the QA list: slow arrival at mid-screen.
+
+## 11. Bank and posture (Hadar, 10 Dec)
+Bank sandbox: https://claude.ai/artifact/Czup2nFNPn2EBFG9WGD4n5, version 1796887793-9102 (not approved yet; it carries the rules below, except 11.4's strength limit on existing parts and 11.5).
+
+### 11.1 Movements, not creatures
+A body's gait comes from its structure (§3), never from a creature type. The bank exists for two things only: the carve needs shapes to carve into, and character (§4) tells apart bodies that walk the same way.
+
+### 11.2 The bank: three shapes (Hadar: enough)
+| Shape | Skeleton | Pose | Gait (§3) |
+|---|---|---|---|
+| Pincer | chain of 2 | standing, inverted V, 60° at the top, feet one stick apart | pincer |
+| Caterpillar | chain of 3 | lying flat | wave, tail to head |
+| Trotter | chain of 3 | standing: leg, back, leg; legs 30° from vertical | pincer; the back makes the legs swing like scissors |
+
+- Total sticks in the bank: 8.
+- Each shape starts with its sandbox character values (tempo, step, squeeze, hold; Hadar sets them by eye).
+- The Y (pincer + a stick on top) is not a bank shape: a pincer plus a stick, so it only appears when a visitor builds it.
+- Stick size: 83 × 27, joint 27 × 0.6875 (Hadar, 10 Dec; replaces 89.29 × 23.12 in `home-page-spec.md` §7.1).
+
+### 11.3 Same skeleton, more than one shape: a queue
+The carve judges by what connects to what, and a carved creature gets up into its bank pose (§6), so two bank shapes may share a skeleton. Each skeleton keeps a fixed list of its shapes; every carve takes the next one in turn (chain of 3: caterpillar, trotter, caterpillar…). A skeleton with one shape always takes it. Creatures made out of sight take from the same queue. The queue starts over on each visit.
+
+### 11.4 Posture
+- Every stick that does not touch the floor holds the angle it had when the body was read (a posture muscle). Without it a trotter's back folds and drops (sandbox, 10 Dec).
+- A lying body has no posture muscles: anything lifted from it falls back.
+- **Strength limit:** a posture muscle can hold only so much. The more sticks hang beyond a joint, the weaker the hold; what it can't hold sinks until it touches the floor, and then it is a foot. Applies to every held part, new or old (sandbox: 1 or 2 sticks sideways hold, 3 sink).
+- Muscles push, never launch: every joint has a top speed (sandbox, 10 Dec: a fast caterpillar flew without it; the same cause as the 9 Dec somersaults, §7).
+
+### 11.5 Adding and turning parts
+- A new stick joins the posture of the body it joins. Standing body: it stays where the visitor let go (subject to 11.4's limit). Lying body: it falls. Then the body reads itself (§1).
+- Checked: caterpillar + a stick up → falls, a chain of 4, crawls; pincer + a stick on top → stays, a Y; trotter + a neck → stays; trotter + 3 sticks sideways → sinks, the tip becomes a foot; a stick on a lying worm's middle → falls, the body gets up (§3 last row).
+- **Turning a part:** a visitor may grab a joint and turn the part beyond it. On release this counts as a structural change (replaces §1 "a fall is not a change" for this case): the body settles and reads itself in the new pose. If it ends lying, it tries to get up twice, then reads itself as it lies (§7).
+
+### 11.6 Loose parts (next)
+Parts that don't carry the walk get a small set of behaviours, each with its own amount, fixed when the body is built (bank: chosen; visitor-built: from the body's seed, §4): hold, lean, sway with the step (v4 penguin), nod twice a step (v4 neck), look (v4 "curious"), floppiness (lags behind the body like a pendulum: the cartoon follow-through), twitch now and then (§7.1 home spec).
 
 ## 10. Build order
 1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
