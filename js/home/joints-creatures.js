@@ -91,7 +91,7 @@
     env = en; crs = [];
     // The landing drawing's loose balls are handed over here and fall from
     // where they were drawn (home spec §7.1 Balls).
-    bits = { sticks: [], balls: (landBalls || []).map(function (b) { return { x: b.x, y: b.y - off(), vx: 0, vy: 0, r: b.r, col: b.col, rest: false }; }) };
+    bits = { sticks: [], rods: [], forming: [], balls: (landBalls || []).map(function (b) { return { x: b.x, y: b.y - off(), vx: 0, vy: 0, r: b.r, col: b.col, rest: false }; }) };
     [.3, .5, .7].forEach(function (f, i) { make(i, env.cam + env.Wd * f); });
     // The rest of the bank waits backstage and takes turns (at most 4 on screen).
     back = [];
@@ -146,7 +146,9 @@
     if (on.length <= 1) return;
     if (on.some(function (c) { return c.runIn || clock < c.lookUntil; })) return;
     if (crs.filter(function (c) { return c.adm; }).length > ON_SCREEN || freeShare(null) < NEED - .1) {
-      var l = on[0], r = on[on.length - 1];
+      var can = on.filter(function (c) { return !c.born; }); // a visitor's own never leaves (Hadar, 10 Dec)
+      if (!can.length) return;
+      var l = can[0], r = can[can.length - 1];
       var go = (l.cx - env.cam) <= (env.cam + env.Wd - r.cx) ? l : r;
       go.adm = false; go.peek = 0; go.retry = 6 + rnd() * 4;
       go.side = go === l ? -1 : 1;
@@ -504,7 +506,7 @@
   // SHOW_BALLS in joints-fall.js; they are kept for step 6). The body leaves
   // the bank for good; its place frees, so the backstage rule brings the
   // next one on.
-  var bits = { sticks: [], balls: [] };
+  var bits = { sticks: [], rods: [], forming: [], balls: [] };
   function between(r) { return r[0] + rnd() * (r[1] - r[0]); }
   function burst(c) {
     var cx = centre(c), P = c.e.P;
@@ -537,24 +539,117 @@
     c.fwd = 0; c.stallT = 0;
     return slow;
   }
-  // At least BALLS_MIN balls on screen, so the visitor can always keep
-  // building (Hadar, 10 Dec; home spec §7.1). With fewer, one flies in from
-  // the edge behind the visitor and lands on screen: a ball left behind off
-  // screen if there is one, the nearest; otherwise a new one.
-  var flyT = 0;
-  function flyIn() {
+  // Balls after a scroll (Hadar, 10 Dec): the visitor lands on an empty
+  // screen and FIRST (4) balls fly in ahead of the creatures; 2 or 3 of them
+  // bounce and fly on out the far side, the rest stay. Once at least 2
+  // creatures are wholly on screen, more fly in until there are BALLS_MIN,
+  // each with its own swing, so they land all over the screen. A ball that
+  // flies in is one left behind off screen (the nearest) or else a new one.
+  var FIRST = 4, THROUGH = [2, 3];
+  var flyT = 0, firstDone = true, queue = [];
+  function seenBalls() {
+    var L = env.cam, Rt = env.cam + env.Wd;
+    return bits.balls.filter(function (b) { return !b.through && (b.incoming || b === hand.ball || (b.x > L && b.x < Rt)); }).length;
+  }
+  function settledHere() {
+    return crs.filter(function (c) { var s = span(c); return c.adm && s.lo > env.cam && s.hi < env.cam + env.Wd; }).length;
+  }
+  // Launch one: from just past the edge behind the visitor, to land at share
+  // f of the screen, with a top of its arc at share h of the screen's height.
+  function launch(f, h, through) {
     var o = off(), L = env.cam, Rt = env.cam + env.Wd;
-    var seen = bits.balls.filter(function (b) { return b.incoming || b === hand.ball || (b.x > L && b.x < Rt); }).length;
-    if (seen >= BALLS_MIN) return;
     var out = bits.balls.filter(function (b) { return !b.incoming && b !== hand.ball && (b.x < L - 60 || b.x > Rt + 60); });
     var b = out.length ? out.reduce(function (a, q) { return Math.abs(q.x - (L + Rt) / 2) < Math.abs(a.x - (L + Rt) / 2) ? q : a; })
       : { r: T * JOINT_F / 2, col: JOINTS[Math.floor(rnd() * JOINTS.length)] };
     if (!out.length) bits.balls.push(b);
     var side = -scrollDir; // the edge behind the visitor
-    var x0 = side < 0 ? L - 40 : Rt + 40, y0 = env.Hd * .6 - o, apex = env.Hd * (.25 + rnd() * .15) - o;
-    var tx = L + env.Wd * (side < 0 ? .2 + rnd() * .5 : .3 + rnd() * .5);
-    var vy = Math.sqrt(2 * GRAV * (y0 - apex)), t = vy / GRAV + Math.sqrt(2 * Math.max(0, JB.FLOOR - b.r - apex) / GRAV);
-    b.x = x0; b.y = y0; b.vx = (tx - x0) / t; b.vy = -vy; b.rest = false; b.thrown = false; b.incoming = true;
+    var x0 = side < 0 ? L - 40 : Rt + 40, y0 = env.Hd * .6 - o, apex = env.Hd * h - o;
+    // One that flies on keeps under the mocks, so it never knocks into one
+    // and stays: a low arc from low down.
+    if (through) {
+      var under = -1e9; env.rects.forEach(function (M) { if (M.x + M.w > L && M.x < Rt) under = Math.max(under, M.y - o + M.h); });
+      if (under > -1e9 && JB.FLOOR - (under + b.r + 10) > 60) { apex = under + b.r + 10; y0 = Math.min(JB.FLOOR - b.r - 10, apex + 40); }
+    }
+    var tx = side < 0 ? L + env.Wd * f : Rt - env.Wd * f;
+    var vy = Math.sqrt(2 * GRAV * Math.max(20, y0 - apex)), t = vy / GRAV + Math.sqrt(2 * Math.max(0, JB.FLOOR - b.r - apex) / GRAV);
+    b.x = x0; b.y = y0; b.vx = (tx - x0) / t; b.vy = -vy; b.rest = false; b.thrown = false; b.incoming = true; b.through = !!through;
+  }
+  function flyIn(dt) {
+    if (Math.abs(env.sv) > .5) { firstDone = false; queue = []; return; } // a new screen is coming
+    if (!still()) return;
+    // Arriving: the first balls, ahead of the creatures.
+    if (!firstDone) {
+      firstDone = true;
+      if (seenBalls() < BALLS_MIN && settledHere() < 2) {
+        var k = THROUGH[0] + Math.floor(rnd() * (THROUGH[1] - THROUGH[0] + 1)), picks = [];
+        for (var i = 0; i < FIRST; i++) picks.push(i < k);
+        picks.sort(function () { return rnd() - .5; });
+        queue = picks.map(function (th, i) { return { at: clock + i * .18, through: th }; });
+      }
+    }
+    queue = queue.filter(function (q) {
+      if (clock < q.at) return true;
+      // One that flies on lands near the middle and bounces out the far side;
+      // one that stays lands anywhere on the screen.
+      if (q.through) launch(.45 + rnd() * .3, .2 + rnd() * .15, true); else launch(.15 + rnd() * .7, .2 + rnd() * .25, false);
+      return false;
+    });
+    // Then, with at least 2 creatures here, up to BALLS_MIN, each its own swing.
+    flyT -= dt;
+    if (flyT <= 0 && !queue.length && settledHere() >= 2 && seenBalls() < BALLS_MIN) { flyT = FLY_EVERY * (.6 + rnd() * .8); launch(.1 + rnd() * .8, .15 + rnd() * .3, false); }
+  }
+  // A loose stick the visitor made (Hadar, 10 Dec): it stays on the floor.
+  // Two ends and a stick between them, under gravity; it lies on the floor
+  // or a mock top. A creature is never moved by it (as with balls, §7): an
+  // end it walks into from the side is kicked up and the stick turns over;
+  // a creature's joint pressing into it pushes it aside.
+  function rod(r, dt) {
+    var o = off(), fy = JB.FLOOR - T / 2, h = T / 2;
+    r.p.forEach(function (q) {
+      var vx = (q.x - q.px) * .995, vy = (q.y - q.py) * .995;
+      q.y0 = q.y; q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + GRAV * dt * dt;
+    });
+    function push(q, x, y) { var dx = x - q.x, dy = y - q.y; q.x = x; q.y = y; q.px += dx * .8; q.py += dy * .8; } // moved, not flung
+    for (var it = 0; it < 4; it++) {
+      var A = r.p[0], B = r.p[1], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1, f = (d - JB.L) / d * .5;
+      A.x += dx * f; A.y += dy * f; B.x -= dx * f; B.y -= dy * f;
+      r.p.forEach(function (q) {
+        var fl = fy;
+        env.rects.forEach(function (M) { var top = M.y - o - h; if (q.x > M.x - h && q.x < M.x + M.w + h && q.y0 <= top + 1 && top < fl) fl = top; });
+        if (q.y > fl) { q.y = fl; q.py = q.y; q.px = q.x - (q.x - q.px) * .7; } // lies, and slides to a stop
+        if (q.x < h) q.x = h; else if (q.x > env.WW - h) q.x = env.WW - h;
+      });
+    }
+    // Creatures.
+    crs.forEach(function (c) {
+      if (busy(c)) return;
+      var P = c.e.P;
+      // Its ends against the creature's sticks.
+      r.p.forEach(function (q) {
+        c.edges.forEach(function (ed) {
+          var A = P[ed.a], B = P[ed.b], vx = B.x - A.x, vy = B.y - A.y, l2 = vx * vx + vy * vy || 1;
+          var t = Math.max(0, Math.min(1, ((q.x - A.x) * vx + (q.y - A.y) * vy) / l2)), cx = A.x + t * vx, cy = A.y + t * vy;
+          var ddx = q.x - cx, ddy = q.y - cy, dd = Math.hypot(ddx, ddy);
+          if (dd >= T) return;
+          if (dd < .01) { ddx = c.dir; ddy = 0; dd = 1; }
+          var nx = ddx / dd, ny = ddy / dd;
+          push(q, cx + nx * T, Math.min(cy + ny * T, fy));
+          // Kicked like a ball: from the side, from outside the body, walking.
+          var lo = 1e9, hi = -1e9; P.forEach(function (p) { lo = Math.min(lo, p.x); hi = Math.max(hi, p.x); });
+          if (Math.abs(nx) < .6 || c.state !== "walk" || (q.y - q.py) / dt < -100 || (q.x > lo && q.x < hi)) return;
+          q.px = q.x - (nx > 0 ? 1 : -1) * between(BALL_OUT) * dt; q.py = q.y + between(BALL_UP) * dt;
+        });
+      });
+      // The creature's joints against its stick.
+      P.forEach(function (p) {
+        var A = r.p[0], B = r.p[1], vx = B.x - A.x, vy = B.y - A.y, l2 = vx * vx + vy * vy || 1;
+        var t = Math.max(0, Math.min(1, ((p.x - A.x) * vx + (p.y - A.y) * vy) / l2)), cx = A.x + t * vx, cy = A.y + t * vy;
+        var ddx = cx - p.x, ddy = cy - p.y, dd = Math.hypot(ddx, ddy);
+        if (dd >= T || dd < .01) return;
+        var mx = ddx / dd * (T - dd), my = ddy / dd * (T - dd);
+        push(A, A.x + mx * (1 - t), Math.min(A.y + my * (1 - t), fy)); push(B, B.x + mx * t, Math.min(B.y + my * t, fy));
+      });
+    });
   }
   function stepBits(dt) {
     var below = env.Hd + T; // page y past the bottom of the screen
@@ -563,7 +658,8 @@
       return s.y + off() - s.h <= below; // gone once wholly below the screen
     });
     bits.balls.slice().forEach(function (b) { ball(b, dt); });
-    flyT -= dt; if (flyT <= 0) { flyT = FLY_EVERY; flyIn(); }
+    bits.rods.forEach(function (r) { rod(r, dt); });
+    flyIn(dt);
     // Where each body's sticks were, to know how fast they move next frame.
     crs.forEach(function (c) { c.prevP = c.e.P.map(function (q) { return { x: q.x, y: q.y }; }); });
   }
@@ -582,6 +678,7 @@
       b.rest = false; b.thrown = true; joinTo(b); return;
     }
     var y0 = b.y;
+    if (b.through && (b.x < env.cam - 60 || b.x > env.cam + env.Wd + 60)) b.through = false;
     if (!b.rest) { b.vy += GRAV * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
     var fl = JB.FLOOR - b.r;
     env.rects.forEach(function (M) {
@@ -594,11 +691,17 @@
       if (b.x - M.x < M.x + M.w - b.x) b.x = M.x - b.r; else b.x = M.x + M.w + b.r;
       b.vx = -b.vx * .4;
     });
-    if (b.x < b.r || b.x > env.WW - b.r) { b.x = Math.max(b.r, Math.min(env.WW - b.r, b.x)); b.vx = -b.vx * .5; }
+    if (b.x < b.r || b.x > env.WW - b.r) { b.x = Math.max(b.r, Math.min(env.WW - b.r, b.x)); b.vx = -b.vx * .5; b.through = false; } // the page's end: it stays
     if (b.y >= fl) {
       b.y = fl; b.thrown = false; b.incoming = false;
-      if (b.vy > 0) b.vy = Math.abs(b.vy) < 60 ? 0 : -b.vy * .3;
-      b.vx *= .9;
+      if (b.through) { // bounces on and out the far side
+        if (b.vy > 0) b.vy = Math.abs(b.vy) < 60 ? 0 : -b.vy * .6;
+        // done bouncing, it rolls on out at the speed it came with
+        if (b.x < env.cam - 60 || b.x > env.cam + env.Wd + 60) b.through = false;
+      } else {
+        if (b.vy > 0) b.vy = Math.abs(b.vy) < 60 ? 0 : -b.vy * .3;
+        b.vx *= .9;
+      }
       if (!b.vy && Math.abs(b.vx) < 4) { b.vx = 0; b.rest = true; }
     } else if (b.rest && b.y < fl - .5) b.rest = false; // what it lay on moved away
     if (b.thrown && joinTo(b)) return;
@@ -620,6 +723,7 @@
         if (d >= R) return;
         if (d < .01) { dx = c.dir; dy = 0; d = 1; }
         var nx = dx / d, ny = dy / d;
+        b.incoming = false; b.through = false; // it has arrived: it met a creature
         // The stick's own speed where it touches.
         var QA = Q[ed.a] || A, QB = Q[ed.b] || B;
         var sx = ((A.x - QA.x) * (1 - t) + (B.x - QB.x) * t) / dt, sy = ((A.y - QA.y) * (1 - t) + (B.y - QB.y) * t) / dt;
@@ -642,10 +746,8 @@
         var lo = 1e9, hi = -1e9; c.e.P.forEach(function (q) { lo = Math.min(lo, q.x); hi = Math.max(hi, q.x); });
         if (b.x > lo && b.x < hi) return;
         var side = nx > 0 ? 1 : -1;
-        // It lands on screen: a kick that would carry it out goes the other way.
-        var up = between(BALL_UP), out = between(BALL_OUT), land = b.x + side * out * 2 * up / GRAV;
-        if (land < env.cam + b.r || land > env.cam + env.Wd - b.r) side = -side;
-        b.vx = side * out; b.vy = -up;
+        // It may fly off the screen (Hadar, 10 Dec); another flies in.
+        b.vx = side * between(BALL_OUT); b.vy = -between(BALL_UP);
       });
     });
     if (squeezed) { b.vx = squeezed * between(BALL_OUT); if (b.vy > 0) b.vy = 0; }
@@ -661,9 +763,69 @@
       if (busy(c)) return;
       c.e.P.forEach(function (q, i) { var d = Math.hypot(q.x - b.x, q.y - b.y); if (d < reach && (!hit || d < hit.d)) hit = { c: c, i: i, d: d }; });
     });
-    if (!hit) return false;
-    join(hit.c, hit.i, b);
-    return true;
+    if (hit) { join(hit.c, hit.i, b); return true; }
+    // A visitor's own (Hadar, 10 Dec): a ball brought to a stick's end makes
+    // two sticks, a body that reads itself and gets up; a ball brought to
+    // another ball makes a stick. Only a ball the visitor brings joins:
+    // balls that just lie or are kicked together never do.
+    bits.rods.forEach(function (r) {
+      r.p.forEach(function (q, i) { var d = Math.hypot(q.x - b.x, q.y - b.y); if (d < reach && (!hit || d < hit.d)) hit = { r: r, i: i, d: d }; });
+    });
+    if (hit) { bornFrom(hit.r, hit.i, b); return true; }
+    bits.balls.forEach(function (q) {
+      if (q === b || q.incoming || q.through) return;
+      var d = Math.hypot(q.x - b.x, q.y - b.y); if (d < q.r + b.r + 4 && (!hit || d < hit.d)) hit = { q: q, d: d };
+    });
+    if (hit) { rodFrom(hit.q, b); return true; }
+    return false;
+  }
+  // The new stick leaves the ball that was there toward the side the brought
+  // ball came from, JB.L long, and the brought ball is its far end (as §11.5).
+  function tipFrom(Q, b) {
+    var dx = b.x - Q.x, dy = b.y - Q.y, l = Math.hypot(dx, dy);
+    if (l < 1) { dx = 0; dy = -1; l = 1; }
+    return { x: Q.x + dx / l * JB.L, y: Math.min(Q.y + dy / l * JB.L, JB.FLOOR - T / 2) };
+  }
+  function letGo(b) { bits.balls.splice(bits.balls.indexOf(b), 1); if (hand.ball === b) hand.ball = null; }
+  function rodFrom(q, b) {
+    var fy = JB.FLOOR - T / 2, A = { x: q.x, y: Math.min(q.y, fy) }, B = tipFrom(A, b);
+    letGo(q); letGo(b);
+    bits.rods.push({ p: [{ x: A.x, y: A.y, px: A.x, py: A.y }, { x: B.x, y: B.y, px: B.x, py: B.y }],
+      col: STICKS[Math.floor(rnd() * STICKS.length)], jcols: [q.col, b.col] });
+  }
+  // Two sticks: a body. It lies still while it reads itself (in the worker,
+  // under a second); if it can walk it lives from where it lies, and its
+  // muscles carry it to its stance (as read()). If it can't, it is put back:
+  // the stick, and the ball beside it.
+  function bornFrom(r, i, b) {
+    var Q = r.p[i], tip = tipFrom(Q, b);
+    letGo(b); bits.rods.splice(bits.rods.indexOf(r), 1);
+    var P = [r.p[0], r.p[1], tip].map(function (q) { return { x: q.x, y: q.y, px: q.x, py: q.y, s: JB.FLOOR - T / 2 }; });
+    var f = { P: P, edges: [{ a: 0, b: 1 }, { a: i, b: 2 }], cols: [r.col, STICKS[Math.floor(rnd() * STICKS.length)]], jcols: [r.jcols[0], r.jcols[1], b.col] };
+    bits.forming.push(f);
+    var ch = JB.character(1 + Math.floor(rnd() * 1000));
+    engineLater({ nodes: P.map(function (q) { return { x: q.x, y: q.y }; }), edges: f.edges }, ch, function (res) {
+      bits.forming.splice(bits.forming.indexOf(f), 1);
+      if (res.still || res.v < JB.WALKS) {
+        bits.rods.push({ p: [P[0], P[1]].map(function (q) { return { x: q.x, y: q.y, px: q.x, py: q.y }; }), col: f.cols[0], jcols: [f.jcols[0], f.jcols[1]] });
+        bits.balls.push({ x: P[2].x, y: P[2].y, vx: 0, vy: 0, r: T * JOINT_F / 2, col: f.jcols[2], rest: false });
+        return;
+      }
+      var x = (P[0].x + P[1].x + P[2].x) / 3;
+      var c = {
+        name: "born", born: true, idx: made++, size: 2, ch: ch, e: { P: P }, edges: f.edges, cols: f.cols, jcols: f.jcols,
+        tmax: Infinity, runIn: false, moves: 0, badMoves: 0,
+        coin: rnd(), dir: rnd() < .5 ? 1 : -1, state: "stand", t: 1.2,
+        ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1,
+        turnT: -9, fastT: -9, hold: false, fallen: false,
+        held: -1, fly: false, freeT: -9, restT: 0, tries: 0, upAt: 0, upT: 0,
+        fwd: 0, stallT: 0, helper: null, helpee: null, helpReady: false,
+        adm: true, inAt: clock, lookUntil: 0, awayT: -9, awayDir: 1, peek: 0, peekT: 0, retry: 0, side: 1, home: x, cx: x
+      };
+      c.wdir = c.dir;
+      read(c, res);
+      crs.push(c);
+    });
   }
   // Reading itself can take the engine a good part of a second (it tries
   // stances, 11.7), so in the browser it runs in a worker and the page
@@ -784,6 +946,18 @@
     bits.sticks.forEach(function (s) {
       var dx = Math.cos(s.a) * s.h, dy = Math.sin(s.a) * s.h;
       ctx.strokeStyle = s.col; ctx.beginPath(); ctx.moveTo(s.x - dx, s.y - dy + o); ctx.lineTo(s.x + dx, s.y + dy + o); ctx.stroke();
+    });
+    bits.forming.forEach(function (f) { // a body reading itself, lying still
+      f.edges.forEach(function (ed, i) {
+        ctx.strokeStyle = f.cols[i]; ctx.beginPath(); ctx.moveTo(f.P[ed.a].x, f.P[ed.a].y + o); ctx.lineTo(f.P[ed.b].x, f.P[ed.b].y + o); ctx.stroke();
+      });
+      f.P.forEach(function (q, j) { ctx.fillStyle = f.jcols[j]; ctx.beginPath(); ctx.arc(q.x, q.y + o, T * JOINT_F / 2, 0, 6.283); ctx.fill(); });
+    });
+    bits.rods.forEach(function (r) {
+      var A = r.p[0], B = r.p[1];
+      ctx.strokeStyle = r.col; ctx.beginPath(); ctx.moveTo(A.x, A.y + o); ctx.lineTo(B.x, B.y + o); ctx.stroke();
+      r.p.forEach(function (q, i) { var col = r.jcols[i]; if (col === r.col) col = col === "#393a3d" ? "#ffffff" : "#393a3d";
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(q.x, q.y + o, T * JOINT_F / 2, 0, 6.283); ctx.fill(); });
     });
     if (env.showBalls) bits.balls.forEach(function (b) {
       ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y + o, T * JOINT_F / 2, 0, 6.283); ctx.fill();
