@@ -26,7 +26,7 @@ Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6
 ## Unresolved — do not build
 - **Identical copies (10 Dec, parked by Hadar):** two copies of one bank shape on screen look the same. Direction raised: each copy gets a small seeded difference in tempo and loose-part behaviour. Not decided.
 - **Dots instead of sticks (Hadar, 10 Dec, an idea, not locked):** the landing composition is dots only; they fall, bounce, roll, are drawn to each other (a magnetic pull, a force, so still physical), and lines form between them on the floor. How a line forms is undecided. Does not change the bank (§11).
-- **Loose parts layer (§11.6):** next sandbox step.
+- **Loose parts amounts (§11.6):** built in the sandbox; amounts not yet set by Hadar's eye. Open: whether each bank shape's amounts apply to sticks a visitor adds to it (proposed, not confirmed).
 - How high the flat worm arches (Hadar picks by eye in the sandbox).
 - After how many falls in a row a creature takes smaller steps, and how much smaller (by eye).
 - How light a ball is against a creature's joint (§7). One value for all balls; by eye.
@@ -119,7 +119,7 @@ Goal: no clutter, no rules in conflict, no body stuck lying too long. Creatures 
 Still on the QA list: slow arrival at mid-screen.
 
 ## 11. Bank and posture (Hadar, 10 Dec)
-Bank sandbox: https://claude.ai/artifact/Czup2nFNPn2EBFG9WGD4n5, version 1796892316-ad89 (not approved yet; it carries 11.1–11.5 and 11.7; 11.6 not built).
+Bank sandbox: https://claude.ai/artifact/Czup2nFNPn2EBFG9WGD4n5, version 1796893155-bc28 (not approved yet; it carries 11.1–11.7).
 
 ### 11.1 Movements, not creatures
 A body's gait comes from its structure (§3), never from a creature type. The bank exists for two things only: the carve needs shapes to carve into, and character (§4) tells apart bodies that walk the same way.
@@ -160,8 +160,10 @@ The carve judges by what connects to what, and a carved creature gets up into it
 - A joint inside a closed loop cannot be turned (nothing beyond it can move without breaking the loop).
 - Checked in the sandbox, 135 simple bodies (bank shapes + 1 or 2 sticks at every joint in 7 directions, trotters at 6 leg angles, pincers at 5 openings): 133 walk 10 s without falling. The 2 that don't: a stick drawn from a foot down into the floor, under the body; impossible in the game (a ball comes from above). Bank shapes unchanged: pincer 35, caterpillar 140, trotter 71 px/s.
 
-### 11.6 Loose parts (next)
+### 11.6 Loose parts (built 10 Dec, amounts not set)
 Parts that don't carry the walk get a small set of behaviours, each with its own amount, fixed when the body is built (bank: chosen; visitor-built: from the body's seed, §4): hold, lean, sway with the step (v4 penguin), nod twice a step (v4 neck), look (v4 "curious"), floppiness (lags behind the body like a pendulum: the cartoon follow-through), twitch now and then (§7.1 home spec).
+- **How it moves (sandbox, 10 Dec):** each loose stick is a pendulum on its joint. Hold is the spring that pulls it to its angle (pose + lean, sway, nod, look) against gravity and the body's jolts; strength still falls with weight × sideways reach (§11.4). Floppiness softens that spring and its damping, so the part sags, lags and swings. Look turns it to a new seeded angle every few seconds. Twitch is a seeded kick now and then. At hold 100% and floppiness 0 the walk is unchanged: 134 of 135 test bodies walk the same, one is faster, none fall.
+- **Test body:** a Y (pincer + neck) with a head stick turned to 90°: at floppiness 100% the head sags about 13° and nods 4°–22° with the steps; the walk speed does not change.
 
 ## 10. Build order
 1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
