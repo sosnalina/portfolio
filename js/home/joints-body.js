@@ -182,9 +182,15 @@
   // - the order the walking muscles fire in follows w.wdir, grip follows
   //   w.dir: on a turn the grip turns at once and the muscles' order only once
   //   they have let go (joints-fall.js), so a body never lurches backwards.
+  // - w.free (held, thrown, kicking itself up): the 4 px/step speed cap and
+  //   the grip are off. The cap is there for the muscles; on a thrown body
+  //   it would kill the throw (spec 11.8, step 3).
+  // - w.pin {i, x, y}: a hand holds point i. Inside the solver the point is
+  //   pulled to the hand each pass, so it stays on the cursor and the rest
+  //   hangs from it.
   function live(w,k,ph,amp,dt,R){const fy=FLOOR-T/2;w.t+=dt;w.ph=ph;w.amp=amp;
     const cc=m=>contract(m,ph,k,w.wdir===undefined?w.dir:w.wdir);
-    for(const p of w.P){p.s=surf(p,R,fy);let vx=(p.x-p.px)*.99,vy=(p.y-p.py)*.99;const sp=Math.hypot(vx,vy);if(sp>4){vx*=4/sp;vy*=4/sp}p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+1800*dt*dt}
+    for(const p of w.P){p.s=surf(p,R,fy);let vx=(p.x-p.px)*.99,vy=(p.y-p.py)*.99;const sp=Math.hypot(vx,vy);if(sp>4&&!w.free){vx*=4/sp;vy*=4/sp}p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+1800*dt*dt}
     loosePhysics(w,k,dt);
     w.mus.forEach((m,i)=>{const j=w.lift[i];if(j!==undefined&&cc(m)>.02&&w.P[j].y>w.P[j].s-2)w.P[j].y-=.6*amp});
     for(let it=0;it<14;it++){
@@ -195,7 +201,8 @@
       for(const g of w.bars){const A=w.P[g.a],B=w.P[g.b],mx=(A.x+B.x)/2,my=(A.y+B.y)/2,h=Math.hypot(B.x-A.x,B.y-A.y)/2,cx=Math.cos(g.ang)*h,cy=Math.sin(g.ang)*h;
         A.x+=(mx-cx-A.x)*.2;A.y+=(my-cy-A.y)*.2;B.x+=(mx+cx-B.x)*.2;B.y+=(my+cy-B.y)*.2}
       for(const s of w.sticks)sat(w.P[s.a],w.P[s.b],s.d0,1);
-      for(const p of w.P){if(p.y>p.s)p.y=p.s;if(R.length)walls(p,R);if(p.y>=p.s-1.5&&(p.x-p.px)*w.dir<0)p.x=p.px}}
+      if(w.pin){const q=w.P[w.pin.i];q.x+=(w.pin.x-q.x)*.6;q.y+=(w.pin.y-q.y)*.6}
+      for(const p of w.P){if(p.y>p.s)p.y=p.s;if(R.length)walls(p,R);if(!w.free&&p.y>=p.s-1.5&&(p.x-p.px)*w.dir<0)p.x=p.px}}
     for(const p of w.P)if(p.y>=p.s-1.5){p.px=p.x-(p.x-p.px)*.3;p.py=p.y}
     for(const q of w.post)if(q.u!==undefined){const U=w.P[q.u],Q=w.P[q.q];let d=Math.atan2(U.x-Q.x,Q.y-U.y)-q.th;d-=2*Math.PI*Math.round(d/(2*Math.PI));q.th+=d;if(Math.abs(d)>.05)q.om*=.5}}
 

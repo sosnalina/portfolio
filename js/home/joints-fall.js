@@ -77,7 +77,7 @@
   var BALLS_IN_VIEW = 4; // at least this many balls on screen (Hadar, 9 Dec)
   var plan = null, fallSeed = 1, shockAt = 0, joined = false, rehearsing = false;
   var P = [], C = [], bodies = [], crs = [], rects = [];
-  var mouse = null, drag = null, flash = [];
+  var mouse = null, drag = null, handGrab = false, flash = [];
   var seed = 11;
   function rnd() { seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 
@@ -620,6 +620,7 @@
   }
 
   function drop() {
+    if (handGrab) { handGrab = false; window.homeCreatures.release(); }
     var b = drag; drag = null;
     document.documentElement.removeAttribute("data-joints-cursor");
     if (!b) return;
@@ -1195,23 +1196,24 @@
   function listen() {
     window.addEventListener("pointermove", function (e) {
       mouse = toWorld(e);
-      var state = drag ? "grabbing" : (!onFixedLayer(e) && near(mouse) ? "grab" : "");
+      if (BANK_DIRECT) window.homeCreatures.pointer(mouse);
+      var state = drag || handGrab ? "grabbing" : (!onFixedLayer(e) && (BANK_DIRECT ? window.homeCreatures.near(mouse) : near(mouse)) ? "grab" : "");
       if (state) document.documentElement.setAttribute("data-joints-cursor", state);
       else document.documentElement.removeAttribute("data-joints-cursor");
     }, { passive: true });
     window.addEventListener("pointerdown", function (e) {
       if (e.button !== 0 || onFixedLayer(e)) return;
       mouse = toWorld(e);
-      var p = near(mouse);
-      if (!p) return;
+      // Bank creatures: the hand is in joints-creatures.js.
+      if (BANK_DIRECT) { if (!window.homeCreatures.grab(mouse)) return; handGrab = true; }
+      else { var p = near(mouse); if (!p) return; drag = p; }
       e.preventDefault();
-      drag = p;
       // The click that ends a drag must not open a dossier (home-page.js).
       window.homeFallDragged = true;
       document.documentElement.setAttribute("data-joints-cursor", "grabbing");
     });
     // Dragging a creature must not select the page's text on the way.
-    window.addEventListener("mousedown", function (e) { if (drag) e.preventDefault(); });
+    window.addEventListener("mousedown", function (e) { if (drag || handGrab) e.preventDefault(); });
     window.addEventListener("pointerup", function () {
       drop();
       setTimeout(function () { window.homeFallDragged = false; }, 0);

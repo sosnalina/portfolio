@@ -7,9 +7,9 @@
   // bank sandbox engine, unchanged (joints-body.js, live()).
   //
   // Built: walking, standing, looking around, turning, walking with the
-  // scroll, places on screen, touch, coming in and going out at the edges.
-  // Not yet (build steps 2–7): drag, throw, getting up, helping, balls,
-  // breaking. A creature that falls stays down for now.
+  // scroll, places on screen, touch, coming in and going out at the edges,
+  // taking turns backstage, drag, throw, getting up (build steps 2–4).
+  // Not yet (steps 5–7): helping, balls, breaking.
   //
   // joints-fall.js owns the canvas and the clock: it calls spawn(), step()
   // and draw() with env = { cam, Wd, Hd, WW, rects, sv }.
@@ -25,7 +25,11 @@
   var WAVE = { tmax: 1.45, tmin: .8, step: .24, squeeze: .5, hold: .1 };
   var FAST_T = 2.5;      // seconds the touch speed-up lasts (spec §9.1)
   var TURN_T = 1.2;      // no new turn this long after one (spec §9.1)
-  var EDGE_PAD = 30;     // px past the screen edge where a creature waits out of sight
+  var EDGE_PAD = 30;
+  var GRAB_R = 34;       // pointer reach to a joint, px (as joints-fall.js)
+  var SHOCK = .3;        // a fallen body lies still this long, then kicks itself up (Hadar, 10 Dec: 2 s too long; start value, by eye)
+  var RETRY_UP = 6;      // seconds before a failed get-up tries again (spec, sandbox)
+  var UP_TRIES = 2;      // then it stays down for now (reading itself as it lies: later step)     // px past the screen edge where a creature waits out of sight
   // Colours (home spec §7.1). Never the Bill Pay green.
   var STICKS = ["#ffffff", "#393a3d", "#fccb5a", "#f7cac9", "#dccebc", "#456efe", "#e45d5a"];
   var JOINTS = ["#456efe", "#dccebc", "#fccb5a", "#f7cac9", "#393a3d", "#ffffff"];
@@ -59,6 +63,7 @@
       coin: rnd(), dir: rnd() < .5 ? 1 : -1, state: "stand", t: 1 + rnd() * 2,
       ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1,
       turnT: -9, fastT: -9, hold: false, fallen: false,
+      held: -1, fly: false, freeT: -9, restT: 0, tries: 0, upAt: 0, upT: 0,
       adm: true, inAt: 0, lookUntil: 0, awayT: -9, awayDir: 1, peek: 0, peekT: 0, retry: 0, side: 1, home: x, cx: x
     };
     c.wdir = c.dir;
@@ -116,7 +121,7 @@
   // by its own edge, the end nearer its edge first. A newcomer stops at the
   // edge and looks first; nothing is decided while anyone is still looking.
   function crowd() {
-    var on = crs.filter(function (c) { return c.adm && !c.fallen; }).sort(function (a, b) { return a.cx - b.cx; });
+    var on = crs.filter(function (c) { return c.adm && !c.fallen && !busy(c); }).sort(function (a, b) { return a.cx - b.cx; });
     if (on.length <= 1) return;
     if (on.some(function (c) { return c.runIn || clock < c.lookUntil; })) return;
     if (crs.filter(function (c) { return c.adm; }).length > ON_SCREEN || freeShare(null) < NEED - .1) {
@@ -175,6 +180,7 @@
   }
   // The whole body moves as it is, speeds included: nothing is flung.
   function moveBy(c, dx) {
+    if (busy(c)) return;
     if (inView(c)) { c.badMoves++; return; } // never in sight (TEMPORARY count, must stay 0)
     c.e.P.forEach(function (q) { q.x += dx; q.px += dx; });
     c.cx += dx; c.moves++;
@@ -189,7 +195,7 @@
   // at its place it stops a moment, then lives at its own pace.
   function admitted(c) {
     var placeOn = c.home > env.cam && c.home < env.cam + env.Wd;
-    if (!inView(c) && placeOn && still()) arrive(c);
+    if (!inView(c) && placeOn && still() && !busy(c)) arrive(c);
     var d = c.home - c.cx;
     if (Math.abs(d) > c.reach) {
       steer(c, c.home);
@@ -229,6 +235,7 @@
     if (crs.length >= ON_SCREEN || freeShare(null) - (width(c) + 80) / env.Wd < NEED) return;
     var w = width(c);
     var side = [-scrollDir, scrollDir].find(function (sd) {
+      if (sd < 0 ? env.cam - w - EDGE_PAD < 0 : env.cam + env.Wd + w + EDGE_PAD > env.WW) return false; // no floor past the page's end
       var edge = sd < 0 ? env.cam : env.cam + env.Wd, lo = sd < 0 ? edge - w - 2 * EDGE_PAD - 40 : edge - w - 40, hi = lo + 2 * w + 2 * EDGE_PAD + 80;
       return !crs.some(function (o) { var os = span(o); return os.hi > lo && os.lo < hi; });
     });
@@ -249,8 +256,9 @@
   function reachOf(c) { var m = 0; c.e.mus.forEach(function (u) { m = Math.max(m, u.d0); }); return 12 + c.ch.step * m / 2; }
   function contacts(c) {
     var s = span(c), v = vspan(c), R = reachOf(c), out = [];
+    if (busy(c)) return out;
     crs.forEach(function (o) {
-      if (o === c || o.fallen) return;
+      if (o === c || o.fallen || busy(o)) return;
       var os = span(o), ov = vspan(o);
       if (ov.hi < v.lo || ov.lo > v.hi) return;
       var gap = Math.max(os.lo - s.hi, s.lo - os.hi);
@@ -279,7 +287,7 @@
   }
   function touch(c) {
     c.hold = false;
-    if (c.fallen) return;
+    if (c.fallen || busy(c)) return;
     if (clock < c.turnT + TURN_T) c.dir = c.turnDir; // a turn holds; nothing turns it back
     // Asked to make room (one beside it is boxed in): walks off, away from it.
     if (clock < c.awayT + .1) { if (c.dir !== c.awayDir) turn(c); if (c.dir === c.awayDir) c.fastT = clock; }
@@ -310,7 +318,7 @@
     // Turning: the grip turns at once; the walking muscles let go first and
     // only then fire the other way round, so it never lurches backwards.
     if (c.wdir !== c.dir && c.amp < .05) c.wdir = c.dir;
-    var want = c.state === "walk" && c.wdir === c.dir && !c.fallen ? 1 : 0;
+    var want = c.state === "walk" && c.wdir === c.dir && !c.fallen && !busy(c) ? 1 : 0;
     // Waiting at a touch it holds still mid-step: letting go would push its
     // front foot on, into the other one.
     if (!c.hold) { c.amp += (want - c.amp) * .08; c.ph += dt * Math.min(c.ch.tempo * c.boost, c.tmax); }
@@ -322,21 +330,109 @@
     var o = off(), R = env.rects.filter(function (M) { return M.x + M.w > c.cx - 400 && M.x < c.cx + 400; }).map(function (M) { return { x: M.x, y: M.y - o, w: M.w, h: M.h }; });
     var ph0 = c.ph0 === undefined ? c.ph : c.ph0;
     c.e.dir = c.dir; c.e.wdir = c.wdir;
+    c.e.free = busy(c) || clock < c.freeT;
+    c.e.pin = c === hand.c && hand.at ? { i: c.held, x: hand.at.x, y: hand.at.y - o } : null;
     for (var i = 1; i <= 2; i++) JB.live(c.e, k, ph0 + (c.ph - ph0) * i / 2, c.amp, dt / 2, R);
     c.ph0 = c.ph;
+    // The page's ends are walls for a thrown body.
+    if (c.e.free) c.e.P.forEach(function (q) { var lo = T / 2, hi = env.WW - T / 2; if (q.x < lo) { q.x = lo; q.px = lo; } if (q.x > hi) { q.x = hi; q.px = hi; } });
+    // A thrown body flies until it touches something; for a moment after
+    // that its grip and speed cap stay off, so it lands rather than sticks.
+    if (c.fly && c.e.P.some(function (q) { return q.y >= q.s - 1.5; })) { c.fly = false; c.freeT = clock + .3; }
   }
+
+  // ---------- Drag and throw (build steps 2–3) ----------
+  // The hand holds one joint (home spec §7.1: interaction as in the approved
+  // reference). The joint stays on the cursor; the rest hangs from it by
+  // gravity, nothing is pulled into place. Let go: the body keeps the
+  // hand's speed, flies and lands on the floor or a mock.
+  var hand = { c: null, at: null };
+  function busy(c) { return c === hand.c || c.fly; }
+  function nearJoint(m) {
+    if (!env) return null;
+    var o = off(), best = null, bd = GRAB_R;
+    crs.forEach(function (c) { c.e.P.forEach(function (q, i) { var d = Math.hypot(q.x - m.x, q.y + o - m.y); if (d < bd) { bd = d; best = { c: c, i: i }; } }); });
+    return best;
+  }
+  function grab(m) {
+    var g = nearJoint(m);
+    if (!g) return false;
+    hand.c = g.c; hand.at = { x: m.x, y: m.y }; g.c.held = g.i; g.c.fly = false; g.c.restT = 0;
+    return true;
+  }
+  function pointer(m) { if (m) hand.at = { x: m.x, y: m.y }; }
+  function release() {
+    var c = hand.c; if (!c) return;
+    hand.c = null; c.held = -1; c.fly = true; c.tries = 0;
+    // Let go out of sight of nothing: a creature dropped on screen is let in.
+    if (!c.adm && inView(c)) { c.adm = true; c.inAt = clock; }
+  }
+
+  // ---------- Getting up (build step 4) ----------
+  // Fallen and still: a short shock, then a kick. The kick is physical: a
+  // push that turns the body about a joint on the floor, and lifts it a
+  // little. Which push is found by trying it on a copy of the body with the
+  // engine itself (spec 11.8: the sandbox poses the body; on screen it must
+  // be a kick whose trial runs the engine). The gentlest push that leaves it
+  // standing wins. None works → it tries again later, twice in all.
+  var OMEGA = [.012, .018, .026, .036, .05, .07, .1], LIFT = [0, 1.5, 3];
+  function fallenW(w) { return !w.lying && w.P.some(function (q, i) { return !w.feetSet.has(i) && q.y >= q.s - 1.5; }); }
+  function kick(w, piv, om, lift) {
+    var P = w.P[piv];
+    w.P.forEach(function (q) { var dx = q.x - P.x, dy = q.y - P.y; q.px = q.x + om * dy; q.py = q.y - om * dx + lift; });
+  }
+  function rects(c) { var o = off(); return env.rects.filter(function (M) { return M.x + M.w > c.cx - 400 && M.x < c.cx + 400; }).map(function (M) { return { x: M.x, y: M.y - o, w: M.w, h: M.h }; }); }
+  // The trials run a few per frame (UP_MS for all bodies together), while
+  // the body lies in its shock, so the page never stalls.
+  var UP_MS = 4, frameT0 = 0;
+  function candidates(c) {
+    var down = [];
+    c.e.P.forEach(function (q, i) { if (q.y >= q.s - 2) down.push(i); });
+    down.sort(function (a, b) { return c.e.P[a].x - c.e.P[b].x; });
+    var piv = down.length > 2 ? [down[0], down[down.length - 1]] : down, out = [];
+    OMEGA.forEach(function (om) { piv.forEach(function (pv) { [-1, 1].forEach(function (sg) { LIFT.forEach(function (lf) { out.push({ piv: pv, om: sg * om, lift: lf }); }); }); }); });
+    return out;
+  }
+  function trial(c, k, R) {
+    var w = structuredClone(c.e);
+    w.free = true; w.pin = null; w.dir = c.dir; w.wdir = c.wdir;
+    kick(w, k.piv, k.om, k.lift);
+    for (var n = 0; n < 160; n++) { if (n === 90) w.free = false; JB.live(w, c.ch, c.ph, 0, 1 / 120, R); }
+    return !fallenW(w) && w.P.every(function (q) { return Math.abs(q.x - q.px) + Math.abs(q.y - q.py) < .5; });
+  }
+  function getUp(c, dt) {
+    var moving = c.e.P.some(function (q) { return Math.abs(q.x - q.px) + Math.abs(q.y - q.py) > .4; });
+    c.restT = moving ? 0 : c.restT + dt;
+    if (moving) { c.search = null; return; }
+    if (clock < c.upAt || c.tries >= UP_TRIES) return;
+    if (!c.search) c.search = { list: candidates(c), i: 0, found: null };
+    var S = c.search, R = rects(c);
+    while (!S.found && S.i < S.list.length && Date.now() - frameT0 < UP_MS) { var k = S.list[S.i++]; if (trial(c, k, R)) S.found = k; }
+    if (c.restT < SHOCK) return;
+    if (!S.found && S.i < S.list.length) return; // still looking
+    c.tries++; c.upAt = clock + RETRY_UP; c.restT = 0; c.search = null;
+    if (!S.found) return;
+    kick(c.e, S.found.piv, S.found.om, S.found.lift);
+    c.freeT = clock + .75;
+  }
+
 
   // ---------- Each frame ----------
 
   var crowdT = 0;
   function step(en, dt) {
-    env = en; clock += dt;
+    env = en; clock += dt; frameT0 = Date.now();
     if (Math.abs(env.sv) > .5) { scrollDir = env.sv > 0 ? 1 : -1; scrolledT = clock; }
-    crs.forEach(function (c) { c.cx = centre(c); c.fallen = isFallen(c); c.boost = 1; c.t -= dt; });
+    crs.forEach(function (c) {
+      c.cx = centre(c); c.fallen = isFallen(c); c.boost = 1; c.t -= dt;
+      // Up again for half a second: its tries start over.
+      c.upT = c.fallen || busy(c) ? 0 : c.upT + dt; if (c.upT > .5) c.tries = 0;
+    });
     crowdT -= dt; if (crowdT <= 0) { crowdT = .5; crowd(); }
     places();
     crs.slice().forEach(function (c) {
-      if (c.fallen) setState(c, "stand", 1);
+      if (busy(c)) setState(c, "stand", 1);
+      else if (c.fallen) { setState(c, "stand", 1); if (clock >= c.freeT) getUp(c, dt); }
       else if (c.adm) admitted(c);
       else waiting(c);
       // The page's ends: turn back.
@@ -377,5 +473,5 @@
     return crs.map(function (c) { var s = span(c); return { name: c.name, cx: Math.round(c.cx), lo: Math.round(s.lo), hi: Math.round(s.hi), home: Math.round(c.home), state: c.state, dir: c.dir, wait: c.hold, moves: c.moves, badMoves: c.badMoves, run: c.runIn, tempo: Math.round(c.ch.tempo * 100) / 100, fallen: c.fallen, adm: c.adm, peek: c.peek, inView: inView(c) }; });
   }
 
-  window.homeCreatures = { spawn: spawn, step: step, draw: draw, debug: debug };
+  window.homeCreatures = { spawn: spawn, step: step, draw: draw, debug: debug, near: function (m) { return !!nearJoint(m); }, grab: grab, pointer: pointer, release: release };
 })();
