@@ -1,16 +1,16 @@
 (function () {
-  // A creature's body: what carries it and how it walks (joints-movements-spec §11).
+  // A creature's body and its walk (joints-movements-spec §11).
   //
-  // The decisions are COPIED from the approved bank sandbox, unchanged
-  // (artifact Czup2nFNPn2EBFG9WGD4n5, version 1796893155-bc28): feet, soles,
-  // structure (core and loose parts), settling after a change, and how the
-  // body finds how to walk (11.7). They run in the sandbox's own units
-  // (stick 83, floor 360), unseen, when a creature is made or changed.
+  // COPIED from the approved bank sandbox, unchanged (artifact
+  // Czup2nFNPn2EBFG9WGD4n5, version 1796893155-bc28): feet, soles,
+  // structure (core and loose parts), settling after a change, how the body
+  // finds how to walk (11.7), and the walk itself (simStep, loosePhysics).
   //
-  // The live motion is not run here. joints-fall.js turns the result into
-  // muscles in its one shared solver (spec: every motion is muscle), so
-  // dragging, throwing, kicks and collisions act on the same points as the
-  // walk. This file gives it the muscle targets each frame (drive()).
+  // The sandbox engine runs each creature on the page every frame (spec,
+  // Unresolved, 10 Dec: the muscle adapter in joints-fall.js was rejected;
+  // it dropped what was tuned here). live() is simStep with only the
+  // changes the page needs, listed above it. Units are the sandbox's (stick
+  // 83, floor 360); x is page x, y is shifted by joints-fall.js.
   //
   // Character (§4, §11.6): drawn at random within Hadar's ranges, seeded,
   // so the same body behaves the same on every visit.
@@ -126,9 +126,9 @@
   // Twitch is a seeded kick now and then. Same body, same motion.
   const hash=(n,id)=>{const x=Math.sin(n*12.9898+id*78.233)*43758.5453;return(x-Math.floor(x))*2-1};
   function glance(t,id){const u=t/2.4+id*.5,s=Math.floor(u),f=u-s,a=hash(s-1,id),b=hash(s,id);return a+(b-a)*ease(Math.min(1,f/.25))}
-  function loosePhysics(w,k,dt){const r=Math.PI/180,ph=((w.t*k.tempo)%1+1)%1,cl=v=>Math.max(-6000,Math.min(6000,v));
+  function loosePhysics(w,k,dt){const r=Math.PI/180,ph=w.ph!==undefined?((w.ph%1)+1)%1:((w.t*k.tempo)%1+1)%1,am=w.amp===undefined?1:w.amp,cl=v=>Math.max(-6000,Math.min(6000,v));
     for(const q of w.post){if(q.u===undefined)continue;const Q=w.P[q.q],vx=(Q.x-Q.px)/dt,vy=(Q.y-Q.py)/dt,ax=w.t>dt*2?cl((vx-q.vx)/dt):0,ay=w.t>dt*2?cl((vy-q.vy)/dt):0;q.vx=vx;q.vy=vy;
-      const tgt=q.a0+w.dir*k.lean*r+k.sway*r*Math.sin(Math.PI*w.t*k.tempo)+w.dir*k.nod*r*Math.sin(Math.PI*ph*k.nods)**2+k.look*r*glance(w.t,q.id),
+      const tgt=q.a0+w.dir*k.lean*r+am*k.sway*r*Math.sin(Math.PI*(w.ph!==undefined?w.ph:w.t*k.tempo))+am*w.dir*k.nod*r*Math.sin(Math.PI*ph*k.nods)**2+k.look*r*glance(w.t,q.id),
         K=(40+360*k.grip)*q.str*(1-.75*k.flop),c=2*Math.sqrt(K)*(1-.9*k.flop),seg=Math.floor(w.t/2.7+q.id*.37);
       if(seg!==q.seg){if(q.seg>=0&&hash(seg,q.id+9)>.1)q.om+=Math.sign(hash(seg,q.id+3))*k.twitch*r*Math.sqrt(K)*2;q.seg=seg}
       q.om+=(-K*(q.th-tgt)-c*q.om+((1800-ay)*Math.sin(q.th)-ax*Math.cos(q.th))/q.d0)*dt;q.th+=q.om*dt}}
@@ -146,23 +146,53 @@
     const tempo=.8+r()*1.4,step=Math.max(.15,Math.min(.5,.45-(tempo-.8)/1.4*.26+(r()-.5)*.04));
     return Object.assign({},CH0,{tempo,step,squeeze:.35+r()*.3,hold:r()*.25,sway:16+r()*9,nod:14+r()*21,grip:.5+r()*.5,flop:.2+r()*.5})}
 
-  // Read a body (sandbox units) and say how it walks: feet, soles, muscles,
-  // posture holds and loose parts. With choose, settle it and let it find a
-  // stance first (11.4, 11.7); without, keep the pose it has (after a change
-  // on screen, it keeps its stance).
-  function read(body,k,choose){CH=k;const c={nodes:body.nodes.map(n=>({x:n.x,y:n.y})),edges:body.edges.map(e=>({a:e.a,b:e.b}))};
-    let phase='seq';if(choose){settle(c,true);phase=chooseGait(c)}
-    const w=buildWalk(c,phase);if(typeof w==='string')return{nodes:c.nodes,edges:c.edges,still:w};
-    return{nodes:c.nodes,edges:c.edges,lying:w.lying,feet:[...w.feetSet],mus:w.mus,lift:w.lift,post:w.post,bars:w.bars,phase}}
+  // Build a body's walk: settle it and let it find a stance first (11.4,
+  // 11.7). Returns the sandbox walk state the page runs with live().
+  function engine(body,k){CH=k;const c={nodes:body.nodes.map(n=>({x:n.x,y:n.y})),edges:body.edges.map(e=>({a:e.a,b:e.b}))};
+    settle(c,true);const phase=chooseGait(c),w=buildWalk(c,phase);
+    if(typeof w==='string')return{nodes:c.nodes,edges:c.edges,still:w};w.phase=phase;return{nodes:c.nodes,edges:c.edges,w}}
 
   // Muscle contraction 0..1 for one walk muscle at walk phase ph (cycles),
-  // as the sandbox computes it; -1 when a lying chain's muscle rests.
+  // as the sandbox computes it; -1 when a lying chain's muscle rests. At
+  // dir 1 this is the sandbox's own cc(); at dir -1 the order runs the
+  // other way (a wave from the other end).
   function contract(m,ph,k,dir){if(m.m){const i=dir>0?m.i:m.m-1-m.i,l=(((ph-i/m.m)%1+1)%1)*m.m;return l<1?contraction(l,k):-1}
     return contraction(((ph+(dir>0?m.off:1-m.off))%1+1)%1,k)}
 
-  // One frame of a loose part (the sandbox's pendulum), in sandbox units:
-  // Q and U are its two joints, already scaled.
-  function loose(q,Q,k,t,dir,dt){const fake={P:{},post:[q],t,dir};fake.P[q.q]=Q;loosePhysics(fake,k,dt)}
+  // What a point stands on: the floor, or the top of a mock it is above.
+  // R: mocks in this file's units {x, y, w, h}.
+  function surf(p,R,fy){let s=fy;for(const r of R){const top=r.y-T/2;if(p.x>r.x-T/2&&p.x<r.x+r.w+T/2&&p.y<=top+1&&top<s)s=top}return s}
+  // A mock's sides and underside are walls: a point inside goes out the nearest way.
+  function walls(p,R){for(const r of R){const h=T/2;if(p.x<=r.x-h||p.x>=r.x+r.w+h||p.y<=r.y-h+1||p.y>=r.y+r.h+h)continue;
+    const dl=p.x-(r.x-h),dr=r.x+r.w+h-p.x,db=r.y+r.h+h-p.y,m=Math.min(dl,dr,db);if(m===dl)p.x=r.x-h;else if(m===dr)p.x=r.x+r.w+h;else p.y=r.y+r.h+h}}
 
-  window.homeJointsBody={L,FLOOR,T,BANK,character,read,contract,loose,structure:c=>structure(c)};
+  // ---------- Live: the sandbox walk on the page ----------
+  // simStep, copied. Changes, and nothing else:
+  // - the walk phase comes from ph (think() in joints-fall.js speeds it up,
+  //   slows it and stops it), not from time × tempo;
+  // - amp (0 standing, 1 walking) scales the walking muscles' squeeze, the
+  //   wave's lift, and the loose parts' sway and nod;
+  // - each point stands on a surface (floor or a mock top, surf()); a mock's
+  //   sides are walls.
+  // - the order the walking muscles fire in follows w.wdir, grip follows
+  //   w.dir: on a turn the grip turns at once and the muscles' order only once
+  //   they have let go (joints-fall.js), so a body never lurches backwards.
+  function live(w,k,ph,amp,dt,R){const fy=FLOOR-T/2;w.t+=dt;w.ph=ph;w.amp=amp;
+    const cc=m=>contract(m,ph,k,w.wdir===undefined?w.dir:w.wdir);
+    for(const p of w.P){p.s=surf(p,R,fy);let vx=(p.x-p.px)*.99,vy=(p.y-p.py)*.99;const sp=Math.hypot(vx,vy);if(sp>4){vx*=4/sp;vy*=4/sp}p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+1800*dt*dt}
+    loosePhysics(w,k,dt);
+    w.mus.forEach((m,i)=>{const j=w.lift[i];if(j!==undefined&&cc(m)>.02&&w.P[j].y>w.P[j].s-2)w.P[j].y-=.6*amp});
+    for(let it=0;it<14;it++){
+      for(const m of w.mus){const c=cc(m);if(c>=0)sat(w.P[m.a],w.P[m.b],m.d0*(1-k.step*amp*c),.35)}
+      for(const q of w.post){if(q.u===undefined){sat(w.P[q.a],w.P[q.b],q.d0,.15);continue}
+        const U=w.P[q.u],Q=w.P[q.q],dx=Q.x+q.d0*Math.sin(q.th)-U.x,dy=Q.y-q.d0*Math.cos(q.th)-U.y;
+        U.x+=dx*q.k;U.y+=dy*q.k;Q.x-=dx*q.k*.15;Q.y-=dy*q.k*.15}
+      for(const g of w.bars){const A=w.P[g.a],B=w.P[g.b],mx=(A.x+B.x)/2,my=(A.y+B.y)/2,h=Math.hypot(B.x-A.x,B.y-A.y)/2,cx=Math.cos(g.ang)*h,cy=Math.sin(g.ang)*h;
+        A.x+=(mx-cx-A.x)*.2;A.y+=(my-cy-A.y)*.2;B.x+=(mx+cx-B.x)*.2;B.y+=(my+cy-B.y)*.2}
+      for(const s of w.sticks)sat(w.P[s.a],w.P[s.b],s.d0,1);
+      for(const p of w.P){if(p.y>p.s)p.y=p.s;if(R.length)walls(p,R);if(p.y>=p.s-1.5&&(p.x-p.px)*w.dir<0)p.x=p.px}}
+    for(const p of w.P)if(p.y>=p.s-1.5){p.px=p.x-(p.x-p.px)*.3;p.py=p.y}
+    for(const q of w.post)if(q.u!==undefined){const U=w.P[q.u],Q=w.P[q.q];let d=Math.atan2(U.x-Q.x,Q.y-U.y)-q.th;d-=2*Math.PI*Math.round(d/(2*Math.PI));q.th+=d;if(Math.abs(d)>.05)q.om*=.5}}
+
+  window.homeJointsBody={L,FLOOR,T,BANK,character,engine,live};
 })();
