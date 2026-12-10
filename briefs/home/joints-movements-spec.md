@@ -24,7 +24,7 @@ Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6
 | Speed-up ×1.3, turn pause 1.2 s, burst after < 15 px in 12 s, retry getting up after 6 s | Sandbox, 9 Dec (×1.6 knocked the heron over: down 46% of 10 min vs 1% at ×1.3) |
 
 ## Unresolved — do not build
-- **Bank creatures on the home canvas (10 Dec, commit 0f5f726, rejected by Hadar):** the sandbox walk was re-expressed as v4 muscles in joints-fall.js's solver. Hadar's findings: the caterpillar somersaults, is thrown by balls and slides instead of walking; trotter and pincer don't keep their space (clutter); all creatures slide on the floor; the trotter lost its walk after a ball hit and collapses when stood up (even in an M); with an added stick the pincer found a walk, the trotter did not. Cause: the translation dropped what was tuned in the sandbox (grip, settle after a change, strength by weight, the caterpillar's wave lift). Decided direction: the sandbox engine runs the creatures every frame; v4's abilities (drag, throw, getting up, helping, balls, breaking, keeping space) move into it. joints-body.js stays; the muscle adapter in joints-fall.js goes. Size each ability in the code before writing; estimate first.
+- **Creatures on the page, open (10 Dec):** after a scroll, a creature sometimes comes in, walks back out the same edge and comes in again. Cause not found; suspects: the crowd rule sending the last one out, or touch with a creature queued behind it. Check with a log of each creature's decisions, not by guess.
 - **Identical copies (10 Dec, parked by Hadar):** two copies of one bank shape on screen look the same. Direction raised: each copy gets a small seeded difference in tempo and loose-part behaviour. Not decided.
 - **Dots instead of sticks (Hadar, 10 Dec, an idea, not locked):** the landing composition is dots only; they fall, bounce, roll, are drawn to each other (a magnetic pull, a force, so still physical), and lines form between them on the floor. How a line forms is undecided. Does not change the bank (§11).
 - **Loose parts amounts (§11.6):** built in the sandbox; amounts not yet set by Hadar's eye. Open: whether each bank shape's amounts apply to sticks a visitor adds to it (proposed, not confirmed).
@@ -174,6 +174,14 @@ Parts that don't carry the walk get a small set of behaviours, each with its own
   - Nods per step: not used on the site; always one nod per step.
   - Hold 50%–100%, floppiness 20%–70%: Claude's starting pick (Hadar had no view by eye), to check when creatures are on the page.
   - Bank shapes too get their behaviour at random within these ranges, not chosen per shape (Hadar, 10 Dec). Walk ranges, Claude's starting pick: tempo 0.8–2.2 steps a second; step size follows tempo the opposite way, 45% at the slowest to 19% at the fastest, with a little seeded variation; close-within-step 35%–65%; hold at the ends 0%–25%.
+
+### 11.8 On the page (Hadar, 10 Dec)
+Built in `js/home/joints-creatures.js` (commit 13cd4ba), written from the specs, not ported from v4 (the 0f5f726 muscle adapter was rejected: it dropped what the sandbox tuned). The walk is the sandbox engine, `live()` in `js/home/joints-body.js`.
+- **Places:** places on screen keep the creatures' floor order and share 10%–90% of the screen by real widths. Bodies are solid: nobody passes another.
+- **Out of sight:** nothing is moved while the screen moves. Once the scroll has been still 0.25 s, a creature whose place is on screen and who is wholly off screen is moved, unseen, to just past the edge it was left behind at (it chases the visitor). Several at one edge line up out of sight in place order. It comes in at ×1.3 until wholly on screen, stops a moment, then walks to its place at its own pace. No running to keep up.
+- **Caterpillar (Hadar's sandbox values):** tempo drawn 0.8–1.45, never above 1.45 including any speed-up; step 24%, squeeze 50%, hold 10% (126 px/s). Faster breaks the wave.
+- **Balls:** hidden on the page for now (`SHOW_BALLS` in `joints-fall.js`), back in step 6.
+- **Build steps left (size estimate 10 Dec, lines):** 2 drag ~25, 3 throw ~20 (the engine's 4 px/step speed cap must apply to muscles only, or it kills a throw), 4 getting up ~80 (riskiest: the sandbox getUp poses the body, so on screen it must be a physical kick whose trial runs the engine itself; check on the 135 bodies), 5 helping ~15, 6 balls ~60, 7 breaking ~40.
 
 ## 10. Build order
 1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
