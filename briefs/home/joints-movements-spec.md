@@ -73,7 +73,7 @@ Character = tempo, step size, arch height, step shape (e.g. the heron's holds, t
 
 - **Character acts on posture muscles too.** Every upper part is held at its angle and also moves by character: leans toward the walking direction, sways side to side, or nods once or twice per step. The feet move the creature; the upper body gives it its character.
 - Where character comes from, in order:
-  0. **Bank creature (9 Dec night):** starts with the behaviour chosen for it in the bank (tempo, step shape, what the upper parts do), applied to its own body. Sticks are all one size, so the bank behaviour is what keeps creatures apart. It is character, not a copy of a v4 creature's exact motion. After a structural change it falls to 2 below.
+  0. **Bank creature (9 Dec night; changed 10 Dec, see §11.6: behaviour is drawn at random within the ranges, not chosen per shape):** starts with the behaviour chosen for it in the bank (tempo, step shape, what the upper parts do), applied to its own body. Sticks are all one size, so the bank behaviour is what keeps creatures apart. It is character, not a copy of a v4 creature's exact motion. After a structural change it falls to 2 below.
   1. **Original creature:** its v4 numbers, unchanged. A body identical to an approved one moves exactly as approved; checked by comparing muscle lengths over time before and after the change.
   2. **Changed creature:** keeps its own numbers, scaled to its new size (bigger body slower, longer legs bigger step). Two creatures joined become one body with the character of the bigger one.
   3. **Body built from loose pieces, no origin:** the body decides what it can (size → speed, leg length → step size, upper part leaning forward → lean and nod like the neck, upper part straight over the centre → side sway like the penguin). Tempo and step shape are random (8 Dec rule), seeded so the same body behaves the same on every visit.
@@ -171,6 +171,7 @@ Parts that don't carry the walk get a small set of behaviours, each with its own
   - Twitch: stays in the sandbox, not used on the site.
   - Nods per step: not used on the site; always one nod per step.
   - Hold 50%–100%, floppiness 20%–70%: Claude's starting pick (Hadar had no view by eye), to check when creatures are on the page.
+  - Bank shapes too get their behaviour at random within these ranges, not chosen per shape (Hadar, 10 Dec). Walk ranges, Claude's starting pick: tempo 0.8–2.2 steps a second; step size follows tempo the opposite way, 45% at the slowest to 19% at the fastest, with a little seeded variation; close-within-step 35%–65%; hold at the ends 0%–25%.
 
 ## 10. Build order
 1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
