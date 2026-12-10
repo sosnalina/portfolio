@@ -280,9 +280,9 @@
   // the floor, without the drawing and the fall. They live in
   // joints-creatures.js (the sandbox engine); nothing here moves them.
   var BANK_DIRECT = true;
-  // Balls hidden for now (Hadar, 10 Dec): they knock the creatures over, so
-  // the walk can't be checked. Kept in the code; back in build step 6.
-  var SHOW_BALLS = false;
+  // Balls back on (build step 6, 10 Dec). With the bank creatures the balls
+  // live in joints-creatures.js; they no longer knock creatures over.
+  var SHOW_BALLS = true;
   function hideBody(b) {
     b.pts.forEach(function (p) { remove(P, p); });
     C = C.filter(function (k) { return b.pts.indexOf(k.a) < 0 && b.pts.indexOf(k.b) < 0; });
@@ -291,11 +291,13 @@
   function creatureEnv() { return { cam: cam, Wd: Wd, Hd: Hd, WW: WW, rects: rects, sv: sv, showBalls: SHOW_BALLS }; }
   function spawnBank() {
     started = true; joined = true;
+    var land = [];
     bodies.slice().forEach(function (b) {
-      if (b.fate === "ball") { if (SHOW_BALLS) { b.state = "fall"; b.rel = clock; } else hideBody(b); return; }
+      // Balls are handed to joints-creatures.js, which owns them from here.
+      if (b.fate === "ball") { if (SHOW_BALLS) land.push({ x: b.pts[0].x, y: b.pts[0].y, r: b.pts[0].r, col: b.pts[0].col }); hideBody(b); return; }
       if (b.fate === "piece") hideBody(b);
     });
-    window.homeCreatures.spawn(creatureEnv());
+    window.homeCreatures.spawn(creatureEnv(), land);
   }
 
   // ---------- The plan: which stick becomes which creature part ----------

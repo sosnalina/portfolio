@@ -9,7 +9,7 @@
   // Built: walking, standing, looking around, turning, walking with the
   // scroll, places on screen, touch, coming in and going out at the edges,
   // taking turns backstage, drag, throw, getting up (build steps 2–4),
-  // breaking (step 7). Not yet (steps 5–6): helping, balls.
+  // helping (step 5), balls (step 6), breaking (step 7).
   //
   // joints-fall.js owns the canvas and the clock: it calls spawn(), step()
   // and draw() with env = { cam, Wd, Hd, WW, rects, sv }.
@@ -35,6 +35,12 @@
   var BURST_WAIT = 1;    // lies still this long after its last failed try, then bursts (start value, by eye)
   var BURST_UP = [260, 420], BURST_OUT = [60, 180], BURST_SPIN = 6; // the throw: px/s up, px/s outward, rad/s at most (start values, by eye)
   var GRAV = 1800;       // px/s², the engine's own gravity
+  // Balls (step 6). A ball is light: a creature walking into it kicks it a
+  // little into the air and is not moved itself (spec §7: one value for
+  // all balls, by eye; start value: weightless against a creature).
+  var BALL_UP = [300, 480], BALL_OUT = [80, 200]; // the kick, px/s (start values, by eye)
+  // Helping (step 5): the helper's push is stronger than a body's own kick.
+  var HELP_OMEGA = 1.6, HELP_LIFT = [3, 5, 8]; // (start values, by eye)
   var DROP = 2 / 3;      // landing from this share of the screen's height or more bursts it (Hadar, 10 Dec: a third doesn't, two thirds does)
   // Colours (home spec §7.1). Never the Bill Pay green.
   var STICKS = ["#ffffff", "#393a3d", "#fccb5a", "#f7cac9", "#dccebc", "#456efe", "#e45d5a"];
@@ -70,15 +76,18 @@
       ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1,
       turnT: -9, fastT: -9, hold: false, fallen: false,
       held: -1, fly: false, freeT: -9, restT: 0, tries: 0, upAt: 0, upT: 0,
-      stallX: x, stallT: 0,
+      stallX: x, stallT: 0, helper: null, helpee: null, helpReady: false,
       adm: true, inAt: 0, lookUntil: 0, awayT: -9, awayDir: 1, peek: 0, peekT: 0, retry: 0, side: 1, home: x, cx: x
     };
     c.wdir = c.dir;
     crs.push(c);
   }
 
-  function spawn(en) {
+  function spawn(en, landBalls) {
     env = en; crs = [];
+    // The landing drawing's loose balls are handed over here and fall from
+    // where they were drawn (home spec §7.1 Balls).
+    bits = { sticks: [], balls: (landBalls || []).map(function (b) { return { x: b.x, y: b.y - off(), vx: 0, vy: 0, r: b.r, col: b.col, rest: false }; }) };
     [.3, .5, .7].forEach(function (f, i) { make(i, env.cam + env.Wd * f); });
     // The rest of the bank waits backstage and takes turns (at most 4 on screen).
     back = [];
@@ -188,7 +197,7 @@
   }
   // The whole body moves as it is, speeds included: nothing is flung.
   function moveBy(c, dx) {
-    if (busy(c)) return;
+    if (busy(c) || c.reading || c.ease) return; // a body still taking its new shape is left where it is
     if (inView(c)) { c.badMoves++; return; } // never in sight (TEMPORARY count, must stay 0)
     c.e.P.forEach(function (q) { q.x += dx; q.px += dx; });
     c.cx += dx; c.moves++; c.stallX = c.cx; c.stallT = 0;
@@ -322,11 +331,12 @@
   // ---------- Moving: the sandbox engine ----------
 
   function move(c, dt) {
+    if (c.ease) { c.ease = c.ease.filter(function (x) { x.m[x.k] += (x.to - x.m[x.k]) * Math.min(1, dt * 3); return Math.abs(x.to - x.m[x.k]) > (x.k === "ang" ? .005 : .5) || (x.m[x.k] = x.to, false); }); if (!c.ease.length) c.ease = null; }
     if (!c.hold && clock < c.fastT + FAST_T) { c.boost = Math.max(c.boost, FAST); if (c.state !== "walk") setState(c, "walk", .5); }
     // Turning: the grip turns at once; the walking muscles let go first and
     // only then fire the other way round, so it never lurches backwards.
     if (c.wdir !== c.dir && c.amp < .05) c.wdir = c.dir;
-    var want = c.state === "walk" && c.wdir === c.dir && !c.fallen && !busy(c) ? 1 : 0;
+    var want = c.state === "walk" && c.wdir === c.dir && !c.fallen && !busy(c) && !c.reading ? 1 : 0;
     // Waiting at a touch it holds still mid-step: letting go would push its
     // front foot on, into the other one.
     if (!c.hold) { c.amp += (want - c.amp) * .08; c.ph += dt * Math.min(c.ch.tempo * c.boost, c.tmax); }
@@ -360,7 +370,7 @@
   // reference). The joint stays on the cursor; the rest hangs from it by
   // gravity, nothing is pulled into place. Let go: the body keeps the
   // hand's speed, flies and lands on the floor or a mock.
-  var hand = { c: null, at: null };
+  var hand = { c: null, at: null, ball: null };
   function busy(c) { return c === hand.c || c.fly; }
   function nearJoint(m) {
     if (!env) return null;
@@ -368,14 +378,28 @@
     crs.forEach(function (c) { c.e.P.forEach(function (q, i) { var d = Math.hypot(q.x - m.x, q.y + o - m.y); if (d < bd) { bd = d; best = { c: c, i: i }; } }); });
     return best;
   }
+  function nearBall(m) {
+    if (!env) return null;
+    var o = off(), best = null, bd = GRAB_R;
+    bits.balls.forEach(function (b) { var d = Math.hypot(b.x - m.x, b.y + o - m.y); if (d < bd) { bd = d; best = { b: b, d: d }; } });
+    return best;
+  }
   function grab(m) {
-    var g = nearJoint(m);
+    var g = nearJoint(m), nb = nearBall(m);
+    if (nb && (!g || nb.d < Math.hypot(g.c.e.P[g.i].x - m.x, g.c.e.P[g.i].y + off() - m.y))) {
+      hand.ball = nb.b; hand.at = { x: m.x, y: m.y }; return true;
+    }
     if (!g) return false;
     hand.c = g.c; hand.at = { x: m.x, y: m.y }; g.c.held = g.i; g.c.fly = false; g.c.restT = 0; g.c.smash = false;
     return true;
   }
   function pointer(m) { if (m) hand.at = { x: m.x, y: m.y }; }
   function release() {
+    if (hand.ball) {
+      var b = hand.ball, sp = Math.hypot(b.vx, b.vy), cap = 2500;
+      if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
+      hand.ball = null; b.thrown = true; b.rest = false; return;
+    }
     var c = hand.c; if (!c) return;
     hand.c = null; c.held = -1; c.fly = true; c.tries = 0; c.apex = bottom(c);
     // Let go out of sight of nothing: a creature dropped on screen is let in.
@@ -399,12 +423,13 @@
   // The trials run a few per frame (UP_MS for all bodies together), while
   // the body lies in its shock, so the page never stalls.
   var UP_MS = 4, frameT0 = 0;
-  function candidates(c) {
+  function candidates(c, strong) {
     var down = [];
     c.e.P.forEach(function (q, i) { if (q.y >= q.s - 2) down.push(i); });
     down.sort(function (a, b) { return c.e.P[a].x - c.e.P[b].x; });
     var piv = down.length > 2 ? [down[0], down[down.length - 1]] : down, out = [];
-    OMEGA.forEach(function (om) { piv.forEach(function (pv) { [-1, 1].forEach(function (sg) { LIFT.forEach(function (lf) { out.push({ piv: pv, om: sg * om, lift: lf }); }); }); }); });
+    var oms = strong ? OMEGA.map(function (om) { return om * HELP_OMEGA; }) : OMEGA, lifts = strong ? HELP_LIFT : LIFT;
+    oms.forEach(function (om) { piv.forEach(function (pv) { [-1, 1].forEach(function (sg) { lifts.forEach(function (lf) { out.push({ piv: pv, om: sg * om, lift: lf }); }); }); }); });
     return out;
   }
   function trial(c, k, R) {
@@ -419,16 +444,50 @@
     c.restT = moving ? 0 : c.restT + dt;
     if (moving) { c.search = null; return; }
     if (c.tries >= UP_TRIES) { if (c.restT >= BURST_WAIT) burst(c); return; }
-    if (clock < c.upAt) return;
-    if (!c.search) c.search = { list: candidates(c), i: 0, found: null };
+    // Its own try failed: it calls for help (step 5). The next try is the
+    // helper's push, or its own again if the helper is not there in time.
+    if (c.tries >= 1 && !c.helper) callHelp(c);
+    if (clock < c.upAt && !c.helpReady) return;
+    if (!c.search) c.search = { list: candidates(c, c.helpReady), i: 0, found: null };
     var S = c.search, R = rects(c);
     while (!S.found && S.i < S.list.length && Date.now() - frameT0 < UP_MS) { var k = S.list[S.i++]; if (trial(c, k, R)) S.found = k; }
     if (c.restT < SHOCK) return;
     if (!S.found && S.i < S.list.length) return; // still looking
     c.tries++; c.upAt = clock + RETRY_UP; c.restT = 0; c.search = null;
+    if (c.helpReady) { c.helpReady = false; if (c.helper) { c.helper.helpee = null; c.helper = null; } }
     if (!S.found) return;
     kick(c.e, S.found.piv, S.found.om, S.found.lift);
     c.freeT = clock + .75;
+  }
+
+  // ---------- Helping (build step 5) ----------
+  // A fallen body whose own try failed calls the nearest walking creature
+  // next to it on the floor (nobody standing between: bodies can't pass).
+  // It walks over; once it touches, it pushes, which is a stronger get-up
+  // try (spec §7: a creature no gentle kick can lift waits for help).
+  // Fallen bodies are out of the touch rule, so the helper can reach it
+  // (§9.1).
+  function callHelp(f) {
+    var best = null;
+    crs.forEach(function (o) {
+      if (o === f || !o.adm || o.fallen || busy(o) || o.runIn || o.helpee || !inView(o)) return;
+      var lo = Math.min(o.cx, f.cx), hi = Math.max(o.cx, f.cx);
+      if (crs.some(function (x) { return x !== o && x !== f && !x.fallen && x.cx > lo && x.cx < hi; })) return;
+      if (!best || Math.abs(o.cx - f.cx) < Math.abs(best.cx - f.cx)) best = o;
+    });
+    if (best) { best.helpee = f; f.helper = best; }
+  }
+  function helping(c) {
+    var f = c.helpee;
+    if (!c.adm || crs.indexOf(f) < 0 || !f.fallen || busy(f)) { c.helpee = null; if (f.helper === c) { f.helper = null; f.helpReady = false; } return false; }
+    var s = span(c), fs = span(f), gap = Math.max(fs.lo - s.hi, s.lo - fs.hi);
+    if (gap < 14) {
+      if (!f.helpReady) { f.helpReady = true; f.search = null; }
+      setState(c, "look", 1); c.lookUntil = clock + 1; // stands by while it pushes
+      return true;
+    }
+    steer(c, f.cx); setState(c, "walk", .3);
+    return true;
   }
 
   // ---------- Breaking (build step 7, spec §9.2) ----------
@@ -453,8 +512,10 @@
     });
     P.forEach(function (q, j) {
       if (!c.edges.some(function (ed) { return ed.a === j || ed.b === j; })) return;
-      bits.balls.push({ x: q.x, y: q.y, vx: out(q.x) * between(BURST_OUT) * .6, vy: -between(BURST_UP) * .6, col: c.jcols[j], rest: false });
+      bits.balls.push({ x: q.x, y: q.y, vx: out(q.x) * between(BURST_OUT) * .6, vy: -between(BURST_UP) * .6, r: T * JOINT_F / 2, col: c.jcols[j], rest: false });
     });
+    if (c.helper) c.helper.helpee = null;
+    if (c.helpee) c.helpee.helper = null;
     crs.splice(crs.indexOf(c), 1);
   }
   // Stuck (spec §9.2): walking time, in sight, since it last moved 15 px.
@@ -471,13 +532,141 @@
       s.vy += GRAV * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.a += s.w * dt;
       return s.y + off() - s.h <= below; // gone once wholly below the screen
     });
-    var r = T * JOINT_F / 2, fy = JB.FLOOR - r;
-    bits.balls.forEach(function (b) {
-      if (b.rest) return;
-      b.vy += GRAV * dt; b.x += b.vx * dt; b.y += b.vy * dt;
-      if (b.x < r || b.x > env.WW - r) { b.x = Math.max(r, Math.min(env.WW - r, b.x)); b.vx = -b.vx * .5; }
-      if (b.y >= fy) { b.y = fy; b.vy = -b.vy * .3; b.vx *= .85; if (Math.abs(b.vy) < 30 && Math.abs(b.vx) < 5) b.rest = true; }
+    bits.balls.slice().forEach(function (b) { ball(b, dt); });
+  }
+
+  // ---------- Balls (build step 6) ----------
+  // A ball falls, bounces a little and rolls to a stop on the floor or a
+  // mock top; a mock's sides are walls. Held, it follows the hand; let go,
+  // it keeps the hand's speed. A ball the visitor brings to a creature's
+  // joint (held or thrown) joins it by a new stick (spec §5, §11.5). A ball
+  // a creature walks into is kicked a little into the air, away from it
+  // (home spec §7.1 Balls); the creature is not moved.
+  function ball(b, dt) {
+    var o = off();
+    if (b === hand.ball) {
+      if (hand.at) { var nx = hand.at.x, ny = hand.at.y - o; b.vx = (nx - b.x) / dt; b.vy = (ny - b.y) / dt; b.x = nx; b.y = ny; }
+      b.rest = false; b.thrown = true; joinTo(b); return;
+    }
+    var y0 = b.y;
+    if (!b.rest) { b.vy += GRAV * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
+    var fl = JB.FLOOR - b.r;
+    env.rects.forEach(function (M) {
+      var top = M.y - o - b.r;
+      if (b.x > M.x - b.r && b.x < M.x + M.w + b.r && y0 <= top + 1 && top < fl) fl = top;
     });
+    env.rects.forEach(function (M) {
+      var top = M.y - o, bot = top + M.h;
+      if (b.x <= M.x - b.r || b.x >= M.x + M.w + b.r || b.y <= top - b.r + 1 || b.y >= bot + b.r) return;
+      if (b.x - M.x < M.x + M.w - b.x) b.x = M.x - b.r; else b.x = M.x + M.w + b.r;
+      b.vx = -b.vx * .4;
+    });
+    if (b.x < b.r || b.x > env.WW - b.r) { b.x = Math.max(b.r, Math.min(env.WW - b.r, b.x)); b.vx = -b.vx * .5; }
+    if (b.y >= fl) {
+      b.y = fl; b.thrown = false;
+      if (b.vy > 0) b.vy = Math.abs(b.vy) < 60 ? 0 : -b.vy * .3;
+      b.vx *= .9;
+      if (!b.vy && Math.abs(b.vx) < 4) { b.vx = 0; b.rest = true; }
+    } else if (b.rest && b.y < fl - .5) b.rest = false; // what it lay on moved away
+    if (b.thrown && joinTo(b)) return;
+    // A creature walking into it kicks it.
+    var R = b.r + T / 2;
+    crs.forEach(function (c) {
+      if (busy(c)) return;
+      c.edges.forEach(function (ed) {
+        var A = c.e.P[ed.a], B = c.e.P[ed.b], vx = B.x - A.x, vy = B.y - A.y, l2 = vx * vx + vy * vy || 1;
+        var t = Math.max(0, Math.min(1, ((b.x - A.x) * vx + (b.y - A.y) * vy) / l2)), cx = A.x + t * vx, cy = A.y + t * vy;
+        var dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy);
+        if (d >= R) return;
+        if (d < .01) { dx = c.dir; dy = 0; d = 1; }
+        b.x = cx + dx / d * R; b.y = Math.min(cy + dy / d * R, fl);
+        if (b.vy < -100) return; // already kicked
+        var side = Math.abs(b.x - c.cx) > 2 ? (b.x > c.cx ? 1 : -1) : c.dir;
+        // It lands on screen: a kick that would carry it out goes the other way.
+        var up = between(BALL_UP), out = between(BALL_OUT), land = b.x + side * out * 2 * up / GRAV;
+        if (land < env.cam + b.r || land > env.cam + env.Wd - b.r) side = -side;
+        b.vx = side * out; b.vy = -up; b.rest = false;
+      });
+    });
+  }
+  // A ball brought to a joint joins: a new stick leaves the joint toward the
+  // side the ball came from, 83 long, and the ball is its tip (spec §11.5).
+  // Then the body reads itself (§1): its walk is rebuilt by the engine
+  // (11.7), but its points stay where they are, so the muscles and posture
+  // carry it to its new stance physically; nothing is placed.
+  function joinTo(b) {
+    var reach = T * JOINT_F / 2 + b.r + 4, hit = null;
+    crs.forEach(function (c) {
+      if (busy(c)) return;
+      c.e.P.forEach(function (q, i) { var d = Math.hypot(q.x - b.x, q.y - b.y); if (d < reach && (!hit || d < hit.d)) hit = { c: c, i: i, d: d }; });
+    });
+    if (!hit) return false;
+    join(hit.c, hit.i, b);
+    return true;
+  }
+  // Reading itself can take the engine a good part of a second (it tries
+  // stances, 11.7), so in the browser it runs in a worker and the page
+  // never stalls. Meanwhile the new stick is held where it joined.
+  var worker = null, jobs = {}, jobN = 0;
+  function engineLater(body, ch, done) {
+    var src = typeof document !== "undefined" && document.querySelector('script[src*="joints-body"]');
+    if (!worker && src && typeof Worker !== "undefined") {
+      try {
+        worker = new Worker(URL.createObjectURL(new Blob(['self.window = self; importScripts(' + JSON.stringify(src.src) + ');' +
+          'onmessage = function (e) { postMessage({ id: e.data.id, r: self.homeJointsBody.engine(e.data.body, e.data.ch) }); };'], { type: "text/javascript" })));
+        worker.onmessage = function (e) { var f = jobs[e.data.id]; delete jobs[e.data.id]; if (f) f(e.data.r); };
+      } catch (err) { worker = false; }
+    }
+    if (!worker) { done(JB.engine(body, ch)); return; }
+    jobs[++jobN] = done; worker.postMessage({ id: jobN, body: body, ch: ch });
+  }
+  function join(c, i, b) {
+    var P = c.e.P, Q = P[i], dx = b.x - Q.x, dy = b.y - Q.y, l = Math.hypot(dx, dy);
+    if (l < 1) { dx = 0; dy = -1; l = 1; }
+    var fy = JB.FLOOR - T / 2, tip = { x: Q.x + dx / l * JB.L, y: Math.min(Q.y + dy / l * JB.L, fy) };
+    bits.balls.splice(bits.balls.indexOf(b), 1);
+    if (hand.ball === b) hand.ball = null;
+    // Held where it joined until the body has read itself: a loose part on
+    // its joint (spec 11.6), the way the engine holds one.
+    var n = P.length, a0 = Math.atan2(tip.x - Q.x, Q.y - tip.y);
+    P.push({ x: tip.x, y: tip.y, px: tip.x, py: tip.y, s: fy });
+    c.e.sticks.push({ a: i, b: n, d0: JB.L });
+    c.e.post.push({ u: n, q: i, d0: JB.L, a0: a0, th: a0, om: 0, vx: 0, vy: 0, seg: -1, id: c.e.post.length, str: .8, k: .16 });
+    c.edges = c.edges.concat([{ a: i, b: n }]); c.size = c.edges.length;
+    c.cols.push(STICKS[(c.cols.length * 3 + c.idx) % STICKS.length]);
+    c.jcols.push(b.col);
+    c.amp = 0; c.tries = 0; c.stallX = centre(c); c.stallT = 0; c.reading = true;
+    setState(c, "stand", 1.2); // after a change it stops, then walks (spec §1)
+    var ver = c.ver = (c.ver || 0) + 1;
+    var body = { nodes: P.map(function (q) { return { x: q.x, y: q.y }; }), edges: c.edges.map(function (e) { return { a: e.a, b: e.b }; }) };
+    engineLater(body, c.ch, function (r) { if (c.ver === ver && crs.indexOf(c) >= 0) read(c, r); });
+  }
+  // The body has read itself: its new walk takes over from where the body
+  // is now.
+  function read(c, r) {
+    c.reading = false;
+    if (r.still) { burst(c); return; } // a body that can't walk at all: no clutter
+    var w = r.w, P = c.e.P;
+    w.P.forEach(function (q, k) { var o = P[k]; q.x = o.x; q.y = o.y; q.px = o.px; q.py = o.py; q.s = o.s; });
+    w.dir = c.dir; w.wdir = c.wdir; w.last = 0;
+    // The new stance is reached by muscles that start at the lengths the body
+    // has now and move to their new lengths over about a second, so the body
+    // is not yanked into it.
+    c.ease = [];
+    w.mus.concat(w.post.filter(function (q) { return q.u === undefined; })).forEach(function (m) {
+      var to = m.d0; m.d0 = Math.hypot(w.P[m.a].x - w.P[m.b].x, w.P[m.a].y - w.P[m.b].y); c.ease.push({ m: m, k: "d0", to: to });
+    });
+    // Stiff bars too; loose parts start at the angle they have now and their
+    // own spring swings them to their new angle (spec 11.6).
+    w.bars.forEach(function (g) {
+      var A = w.P[g.a], B = w.P[g.b], now = Math.atan2(B.y - A.y, B.x - A.x), to = g.ang;
+      g.ang = to + Math.atan2(Math.sin(now - to), Math.cos(now - to)); c.ease.push({ m: g, k: "ang", to: to });
+    });
+    w.post.forEach(function (q) { if (q.u !== undefined) { var U = w.P[q.u], Q = w.P[q.q]; q.th = Math.atan2(U.x - Q.x, Q.y - U.y); q.om = 0; } });
+    c.e = w; c.edges = r.edges; c.size = r.edges.length;
+    c.tmax = w.lying ? Math.min(c.tmax, WAVE.tmax) : c.tmax;
+    c.ph0 = undefined; c.amp = 0; c.tries = 0; c.stallX = centre(c); c.stallT = 0;
+    setState(c, "stand", .8);
   }
 
   // ---------- Each frame ----------
@@ -497,6 +686,7 @@
       if (c.smash || stuck(c, dt)) { burst(c); return; }
       if (busy(c)) setState(c, "stand", 1);
       else if (c.fallen) { setState(c, "stand", 1); if (clock >= c.freeT) getUp(c, dt); if (crs.indexOf(c) < 0) return; }
+      else if (c.helpee && helping(c)) { /* on its way to help */ }
       else if (c.adm) admitted(c);
       else waiting(c);
       // The page's ends: turn back.
@@ -545,8 +735,8 @@
 
   // TEMPORARY: state for checking from the console.
   function debug() {
-    return crs.map(function (c) { var s = span(c); return { name: c.name, cx: Math.round(c.cx), lo: Math.round(s.lo), hi: Math.round(s.hi), home: Math.round(c.home), state: c.state, dir: c.dir, wait: c.hold, moves: c.moves, badMoves: c.badMoves, run: c.runIn, tempo: Math.round(c.ch.tempo * 100) / 100, fallen: c.fallen, adm: c.adm, peek: c.peek, inView: inView(c) }; });
+    return crs.map(function (c) { var s = span(c); return { name: c.name, cx: Math.round(c.cx), lo: Math.round(s.lo), hi: Math.round(s.hi), home: Math.round(c.home), state: c.state, dir: c.dir, wait: c.hold, moves: c.moves, badMoves: c.badMoves, run: c.runIn, tempo: Math.round(c.ch.tempo * 100) / 100, fallen: c.fallen, adm: c.adm, peek: c.peek, inView: inView(c), sticks: c.edges.length, reading: !!c.reading }; });
   }
 
-  window.homeCreatures = { spawn: spawn, step: step, draw: draw, debug: debug, near: function (m) { return !!nearJoint(m); }, grab: grab, pointer: pointer, release: release };
+  window.homeCreatures = { spawn: spawn, step: step, draw: draw, debug: debug, near: function (m) { return !!nearJoint(m) || !!nearBall(m); }, grab: grab, pointer: pointer, release: release };
 })();
