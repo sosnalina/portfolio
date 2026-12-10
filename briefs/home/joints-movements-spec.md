@@ -122,6 +122,8 @@ Goal: no clutter, no rules in conflict, no body stuck lying too long. Creatures 
 - A creature that has tried to walk for 12 s and moved under 15 px bursts: every stick becomes a loose stick, every large joint a ball, thrown a little up and outward.
 - After a burst the sticks fall off the screen; the balls stay, and creatures are built again from balls (a ball joins by a new stick) (Hadar, 9 Dec night).
 - Covers every case: two tangled in each other, lying and not getting up, trapped, walled in by parts.
+- **Landing from a height (Hadar, 10 Dec):** a body that lands after falling two thirds of the screen's height or more bursts whole, the same way. A third does not. Measured from the highest its bottom got in the air to where it lands, so it is the landing that counts, not how hard it was thrown. Replaces "a hard landing breaks one part off" (`home-page-spec.md` §7.1): one part off can leave a single stick, which neither walks nor is caught by any burst rule.
+- **Can't get up (Hadar, 10 Dec):** a body that has used its two get-up tries bursts (§7).
 
 Still on the QA list: slow arrival at mid-screen.
 
