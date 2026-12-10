@@ -142,7 +142,8 @@ The carve judges by what connects to what, and a carved creature gets up into it
 ### 11.4 Posture
 - Every stick that does not touch the floor holds the angle it had when the body was read (a posture muscle). Without it a trotter's back folds and drops (sandbox, 10 Dec).
 - A lying body has no posture muscles: anything lifted from it falls back.
-- **Strength limit:** a posture muscle can hold only so much. The more sticks hang beyond a joint, the weaker the hold; what it can't hold sinks until it touches the floor, and then it is a foot. Applies to every held part, new or old (sandbox: 1 or 2 sticks sideways hold, 3 sink).
+- **Strength limit (Hadar, 10 Dec; replaces "by how many sticks"):** a joint holds the part beyond it by weight times how far it sticks out sideways (a broom held upright is easy, held level is heavy). Straight up or down costs almost nothing; level costs most. What a joint can't hold sinks around the joint until it touches the floor, and then it is a foot. Applies to every held part, new or old. Checks: 1 or 2 sticks level hold, 3 sink; a neck straight up with a head turned level holds. By count alone the neck would sink, so the head could never nod.
+- **Height ceiling (Hadar, 10 Dec):** nothing is held above the top of a straight tower of 4 sticks (about 332 px above the floor at 83 px sticks), whatever shape got it there. A part that crosses the line tips sideways, is then too heavy, and sinks to the floor (the rule above). Creatures may overlap the content a little.
 - Muscles push, never launch: every joint has a top speed (sandbox, 10 Dec: a fast caterpillar flew without it; the same cause as the 9 Dec somersaults, §7).
 
 ### 11.5 Adding and turning parts
