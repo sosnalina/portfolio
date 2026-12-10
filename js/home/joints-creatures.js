@@ -683,18 +683,15 @@
     });
     bits.balls.slice().forEach(function (b) { ball(b, dt); });
     bits.rods.forEach(function (r) { rod(r, dt); });
-    // A forming body's second stick growing (GROW_T): its far end, the
-    // brought ball, is pushed out along it and falls and lies like any end.
+    // A forming body's second stick growing (GROW_T): rigid, it grows along
+    // the way the ball was brought (toward tip, the shape the body reads),
+    // and pushes the ball out before it. It does not fall while it grows:
+    // falling flat made every visitor's body a worm (Hadar, 10 Dec).
     bits.forming.forEach(function (f) {
       var g = f.grow; if (!g) return;
       if (growLen(g, dt)) f.grow = null;
-      var Bq = f.P[2], A = f.P[g.base], fy = JB.FLOOR - T / 2;
-      var vx = (Bq.x - Bq.px) * .995, vy = (Bq.y - Bq.py) * .995; Bq.px = Bq.x; Bq.py = Bq.y; Bq.x += vx; Bq.y += vy + GRAV * dt * dt;
-      for (var it = 0; it < 4; it++) {
-        var dx = Bq.x - A.x, dy = Bq.y - A.y, dd = Math.hypot(dx, dy) || 1, k = (dd - g.len) / dd;
-        Bq.x -= dx * k; Bq.y -= dy * k;
-        if (Bq.y > fy) { Bq.y = fy; Bq.py = Bq.y; Bq.px = Bq.x - (Bq.x - Bq.px) * .7; }
-      }
+      var Bq = f.P[2], A = f.P[g.base], k = g.len / JB.L;
+      Bq.x = Bq.px = A.x + (g.tip.x - A.x) * k; Bq.y = Bq.py = A.y + (g.tip.y - A.y) * k;
     });
     flyIn(dt);
     bits.flash = bits.flash.filter(function (f) { return (f.t -= dt / FLASH_T) > 0; });
@@ -872,7 +869,7 @@
     letGo(b); bits.rods.splice(bits.rods.indexOf(r), 1);
     var P = [r.p[0], r.p[1], at].map(function (q) { return { x: q.x, y: q.y, px: q.x, py: q.y, s: fy }; });
     var d = Math.max(1, Math.hypot(at.x - Q.x, at.y - Q.y));
-    var f = { P: P, edges: [{ a: 0, b: 1 }, { a: i, b: 2 }], cols: [r.col, STICKS[Math.floor(rnd() * STICKS.length)]], jcols: [r.jcols[0], r.jcols[1], b.col], grow: { from: d, len: d, base: i } };
+    var f = { P: P, edges: [{ a: 0, b: 1 }, { a: i, b: 2 }], cols: [r.col, STICKS[Math.floor(rnd() * STICKS.length)]], jcols: [r.jcols[0], r.jcols[1], b.col], grow: { from: d, len: d, base: i, tip: tip } };
     bits.forming.push(f);
     var ch = JB.character(1 + Math.floor(rnd() * 1000));
     engineLater({ nodes: P.map(function (q, k) { return k === 2 ? { x: tip.x, y: tip.y } : { x: q.x, y: q.y }; }), edges: f.edges }, ch, function done(res) {
