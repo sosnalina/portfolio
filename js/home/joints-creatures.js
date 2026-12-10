@@ -8,8 +8,8 @@
   //
   // Built: walking, standing, looking around, turning, walking with the
   // scroll, places on screen, touch, coming in and going out at the edges,
-  // taking turns backstage, drag, throw, getting up (build steps 2–4).
-  // Not yet (steps 5–7): helping, balls, breaking.
+  // taking turns backstage, drag, throw, getting up (build steps 2–4),
+  // breaking (step 7). Not yet (steps 5–6): helping, balls.
   //
   // joints-fall.js owns the canvas and the clock: it calls spawn(), step()
   // and draw() with env = { cam, Wd, Hd, WW, rects, sv }.
@@ -29,7 +29,12 @@
   var GRAB_R = 34;       // pointer reach to a joint, px (as joints-fall.js)
   var SHOCK = .3;        // a fallen body lies still this long, then kicks itself up (Hadar, 10 Dec: 2 s too long; start value, by eye)
   var RETRY_UP = 6;      // seconds before a failed get-up tries again (spec, sandbox)
-  var UP_TRIES = 2;      // then it stays down for now (reading itself as it lies: later step)     // px past the screen edge where a creature waits out of sight
+  var UP_TRIES = 2;      // then it bursts (Hadar, 10 Dec: a body that can't get up bursts, another comes on)
+  // Breaking (spec §9.2, build step 7).
+  var STALL_T = 12, STALL_PX = 15; // tried to walk 12 s, moved under 15 px: bursts (spec §9.2)
+  var BURST_WAIT = 1;    // lies still this long after its last failed try, then bursts (start value, by eye)
+  var BURST_UP = [260, 420], BURST_OUT = [60, 180], BURST_SPIN = 6; // the throw: px/s up, px/s outward, rad/s at most (start values, by eye)
+  var GRAV = 1800;       // px/s², the engine's own gravity
   // Colours (home spec §7.1). Never the Bill Pay green.
   var STICKS = ["#ffffff", "#393a3d", "#fccb5a", "#f7cac9", "#dccebc", "#456efe", "#e45d5a"];
   var JOINTS = ["#456efe", "#dccebc", "#fccb5a", "#f7cac9", "#393a3d", "#ffffff"];
@@ -64,6 +69,7 @@
       ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1,
       turnT: -9, fastT: -9, hold: false, fallen: false,
       held: -1, fly: false, freeT: -9, restT: 0, tries: 0, upAt: 0, upT: 0,
+      stallX: x, stallT: 0,
       adm: true, inAt: 0, lookUntil: 0, awayT: -9, awayDir: 1, peek: 0, peekT: 0, retry: 0, side: 1, home: x, cx: x
     };
     c.wdir = c.dir;
@@ -183,7 +189,7 @@
     if (busy(c)) return;
     if (inView(c)) { c.badMoves++; return; } // never in sight (TEMPORARY count, must stay 0)
     c.e.P.forEach(function (q) { q.x += dx; q.px += dx; });
-    c.cx += dx; c.moves++;
+    c.cx += dx; c.moves++; c.stallX = c.cx; c.stallT = 0;
     if (inView(c)) c.badMoves++;
   }
 
@@ -242,7 +248,7 @@
     if (!side) return;
     var goal = side < 0 ? env.cam - w / 2 - EDGE_PAD : env.cam + env.Wd + w / 2 + EDGE_PAD, dx = goal - centre(c);
     c.e.P.forEach(function (q) { q.x += dx; q.px = q.x; q.py = q.y; });
-    c.cx = centre(c);
+    c.cx = centre(c); c.stallX = c.cx; c.stallT = 0;
     if (inView(c)) c.badMoves++; // TEMPORARY check: must stay 0
     back.shift(); crs.push(c);
     c.adm = true; c.runIn = true; c.inAt = clock; c.lookUntil = 0; c.dir = c.wdir = -side; c.state = "walk"; c.t = .5;
@@ -404,7 +410,8 @@
     var moving = c.e.P.some(function (q) { return Math.abs(q.x - q.px) + Math.abs(q.y - q.py) > .4; });
     c.restT = moving ? 0 : c.restT + dt;
     if (moving) { c.search = null; return; }
-    if (clock < c.upAt || c.tries >= UP_TRIES) return;
+    if (c.tries >= UP_TRIES) { if (c.restT >= BURST_WAIT) burst(c); return; }
+    if (clock < c.upAt) return;
     if (!c.search) c.search = { list: candidates(c), i: 0, found: null };
     var S = c.search, R = rects(c);
     while (!S.found && S.i < S.list.length && Date.now() - frameT0 < UP_MS) { var k = S.list[S.i++]; if (trial(c, k, R)) S.found = k; }
@@ -416,6 +423,53 @@
     c.freeT = clock + .75;
   }
 
+  // ---------- Breaking (build step 7, spec §9.2) ----------
+  // A body that has used its get-up tries, or has tried to walk 12 s in
+  // sight and moved under 15 px, bursts. Every stick becomes a loose stick
+  // and every joint a ball, thrown a little up and outward from the body's
+  // centre; from there only gravity moves them. Sticks pass through the
+  // floor and fall off the screen. Balls land and stay (hidden for now:
+  // SHOW_BALLS in joints-fall.js; they are kept for step 6). The body leaves
+  // the bank for good; its place frees, so the backstage rule brings the
+  // next one on.
+  var bits = { sticks: [], balls: [] };
+  function between(r) { return r[0] + rnd() * (r[1] - r[0]); }
+  function burst(c) {
+    var cx = centre(c), P = c.e.P;
+    function out(x) { return Math.abs(x - cx) > 2 ? (x > cx ? 1 : -1) : (rnd() < .5 ? -1 : 1); }
+    c.edges.forEach(function (ed, i) {
+      var a = P[ed.a], b = P[ed.b], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      bits.sticks.push({ x: mx, y: my, a: Math.atan2(b.y - a.y, b.x - a.x), h: Math.hypot(b.x - a.x, b.y - a.y) / 2,
+        vx: out(mx) * between(BURST_OUT), vy: -between(BURST_UP), w: (rnd() * 2 - 1) * BURST_SPIN, col: c.cols[i] });
+    });
+    P.forEach(function (q, j) {
+      if (!c.edges.some(function (ed) { return ed.a === j || ed.b === j; })) return;
+      bits.balls.push({ x: q.x, y: q.y, vx: out(q.x) * between(BURST_OUT) * .6, vy: -between(BURST_UP) * .6, col: c.jcols[j], rest: false });
+    });
+    crs.splice(crs.indexOf(c), 1);
+  }
+  // Stuck (spec §9.2): walking time, in sight, since it last moved 15 px.
+  function stuck(c, dt) {
+    if (c.fallen || busy(c)) { c.stallX = c.cx; c.stallT = 0; return false; }
+    if (c.state !== "walk" || !inView(c)) return false;
+    if (Math.abs(c.cx - c.stallX) >= STALL_PX) { c.stallX = c.cx; c.stallT = 0; return false; }
+    c.stallT += dt;
+    return c.stallT >= STALL_T;
+  }
+  function stepBits(dt) {
+    var below = env.Hd + T; // page y past the bottom of the screen
+    bits.sticks = bits.sticks.filter(function (s) {
+      s.vy += GRAV * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.a += s.w * dt;
+      return s.y + off() - s.h <= below; // gone once wholly below the screen
+    });
+    var r = T * JOINT_F / 2, fy = JB.FLOOR - r;
+    bits.balls.forEach(function (b) {
+      if (b.rest) return;
+      b.vy += GRAV * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < r || b.x > env.WW - r) { b.x = Math.max(r, Math.min(env.WW - r, b.x)); b.vx = -b.vx * .5; }
+      if (b.y >= fy) { b.y = fy; b.vy = -b.vy * .3; b.vx *= .85; if (Math.abs(b.vy) < 30 && Math.abs(b.vx) < 5) b.rest = true; }
+    });
+  }
 
   // ---------- Each frame ----------
 
@@ -431,8 +485,9 @@
     crowdT -= dt; if (crowdT <= 0) { crowdT = .5; crowd(); }
     places();
     crs.slice().forEach(function (c) {
+      if (stuck(c, dt)) { burst(c); return; }
       if (busy(c)) setState(c, "stand", 1);
-      else if (c.fallen) { setState(c, "stand", 1); if (clock >= c.freeT) getUp(c, dt); }
+      else if (c.fallen) { setState(c, "stand", 1); if (clock >= c.freeT) getUp(c, dt); if (crs.indexOf(c) < 0) return; }
       else if (c.adm) admitted(c);
       else waiting(c);
       // The page's ends: turn back.
@@ -442,6 +497,7 @@
     onStage();
     crs.forEach(touch);
     crs.forEach(function (c) { move(c, dt); });
+    stepBits(dt);
   }
 
   // ---------- Drawing ----------
@@ -465,6 +521,16 @@
       var top = 1e9; P.forEach(function (q) { top = Math.min(top, q.y + o); });
       ctx.font = "13px sans-serif"; ctx.fillStyle = "rgba(57,58,61,.75)"; ctx.textAlign = "center";
       ctx.fillText(c.name, c.cx, top - 22); ctx.textAlign = "left";
+    });
+    // A burst body's parts: sticks on their way off the screen; balls only
+    // once SHOW_BALLS is on (step 6).
+    ctx.lineWidth = T;
+    bits.sticks.forEach(function (s) {
+      var dx = Math.cos(s.a) * s.h, dy = Math.sin(s.a) * s.h;
+      ctx.strokeStyle = s.col; ctx.beginPath(); ctx.moveTo(s.x - dx, s.y - dy + o); ctx.lineTo(s.x + dx, s.y + dy + o); ctx.stroke();
+    });
+    if (env.showBalls) bits.balls.forEach(function (b) {
+      ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y + o, T * JOINT_F / 2, 0, 6.283); ctx.fill();
     });
   }
 

@@ -288,7 +288,7 @@
     C = C.filter(function (k) { return b.pts.indexOf(k.a) < 0 && b.pts.indexOf(k.b) < 0; });
     remove(bodies, b);
   }
-  function creatureEnv() { return { cam: cam, Wd: Wd, Hd: Hd, WW: WW, rects: rects, sv: sv }; }
+  function creatureEnv() { return { cam: cam, Wd: Wd, Hd: Hd, WW: WW, rects: rects, sv: sv, showBalls: SHOW_BALLS }; }
   function spawnBank() {
     started = true; joined = true;
     bodies.slice().forEach(function (b) {
