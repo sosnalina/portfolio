@@ -126,6 +126,9 @@
   --text-previously-strong: var(--font-weight-bold) 14px/1.07 "Literata", Georgia, serif;
   --text-previously-role: var(--font-weight-regular) 14px/1.07 "Literata", Georgia, serif;
   --text-previously-link: var(--font-weight-medium) 14px/1.07 "Literata", Georgia, serif;
+  /* Ways to find me, open contact buttons (Figma 2655:5827, Hadar 10 Dec). */
+  --text-previously-contact-detail: var(--font-weight-light) 12px/1.07 "Literata", Georgia, serif;
+  --text-previously-contact-action: var(--font-weight-medium) 12px/1.07 "Literata", Georgia, serif;
 
   /* Code-only token. No Figma text style exists; this token is the source of truth. */
   --text-scroll-cue-label: italic var(--font-weight-medium) 16px/27px "Literata", Georgia, serif;

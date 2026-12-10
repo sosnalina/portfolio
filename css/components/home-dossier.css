@@ -135,13 +135,19 @@
   --home-previously-top: 204px;
   --home-previously-height: 528px;
   --home-previously-column-gap: 168px;
-  --home-previously-about-width: 248px;
+  /* Widened to 310 by Hadar, 10 Dec (Figma 2558:12521). */
+  --home-previously-about-width: 310px;
   --home-previously-portrait-width: 206px;
   --home-previously-portrait-height: 200px;
-  --home-previously-contacts-width: 168px;
+  /* Ways to find me (Figma 2655:5827, spec §9.1). Email keeps 178 in Open
+     and Copied, so the widest row is 178 + 3 × 36 + 3 × 8 = 310. */
   --home-previously-contact-size: 36px;
   --home-previously-contact-radius: 7px;
-  --home-previously-icon-size: 19px;
+  --home-previously-icon-size: 20px;
+  --home-previously-contact-email-open-width: 178px;
+  --home-previously-contact-copy-slot: 30px;
+  --home-previously-contact-check-height: 12px;
+  --home-previously-phone-tracking: 0.5px;
   --home-previously-roles-width: 505px;
   /* Lines, rows and the resume link are spread evenly down the column. */
   --home-previously-roles-gap: 26.93px;
@@ -186,7 +192,6 @@
 }
 
 .home-previously__contact-block {
-  width: var(--home-previously-contacts-width);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-16);
@@ -196,24 +201,114 @@
   font: var(--text-previously-contact-label);
 }
 
+/* An open button pushes its neighbours: plain flex flow, nothing floats. */
 .home-previously__contact-row {
   display: flex;
   gap: var(--spacing-8);
 }
 
+/* The box. Closed: 36 × 36, icon centred (8 to the edge). */
 .home-previously__contact {
-  width: var(--home-previously-contact-size);
+  position: relative;
+  box-sizing: border-box;
+  min-width: var(--home-previously-contact-size);
   height: var(--home-previously-contact-size);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  padding: 0;
   border: 1px solid var(--primitive-grey-medium);
   border-radius: var(--home-previously-contact-radius);
+  background: none;
   color: var(--primitive-black);
+  font: inherit;
+  cursor: pointer;
 }
 
 .home-previously__contact-icon {
+  flex: none;
   width: var(--home-previously-icon-size);
   height: var(--home-previously-icon-size);
+}
+
+/* Email and phone: the toggle and copy are plain buttons inside the box. */
+.home-previously__contact-toggle,
+.home-previously__contact-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.home-previously__contact-toggle {
+  width: 100%;
+  height: 100%;
+}
+
+.home-previously__contact-detail {
+  font: var(--text-previously-contact-detail);
+  white-space: nowrap;
+}
+
+.home-previously__contact--phone .home-previously__contact-detail {
+  letter-spacing: var(--home-previously-phone-tracking);
+}
+
+.home-previously__contact-copy-slot {
+  flex: none;
+  width: var(--home-previously-contact-copy-slot);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-previously__contact-copy {
+  font: var(--text-previously-contact-action);
+}
+
+.home-previously__contact-copy:hover {
+  text-decoration: underline;
+}
+
+.home-previously__contact-check {
+  width: var(--home-previously-contact-copy-slot);
+  height: var(--home-previously-contact-check-height);
+}
+
+.home-previously__contact-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* States. Default (closed): only the icon shows. */
+[data-state="closed"] .home-previously__contact-detail,
+[data-state="closed"] .home-previously__contact-copy-slot,
+[data-state="open"] .home-previously__contact-check,
+[data-state="copied"] .home-previously__contact-copy {
+  display: none;
+}
+
+.home-previously__contact--email:not([data-state="closed"]) {
+  width: var(--home-previously-contact-email-open-width);
+  justify-content: space-between;
+  padding-inline: var(--spacing-8);
+}
+
+.home-previously__contact--email:not([data-state="closed"]) .home-previously__contact-toggle {
+  display: none;
+}
+
+.home-previously__contact--phone[data-state="open"] {
+  padding-inline: var(--spacing-8);
+  cursor: default;
 }
 
 /* Right column: roles between hairlines, then the resume link. */
