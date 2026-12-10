@@ -119,7 +119,7 @@ Goal: no clutter, no rules in conflict, no body stuck lying too long. Creatures 
 Still on the QA list: slow arrival at mid-screen.
 
 ## 11. Bank and posture (Hadar, 10 Dec)
-Bank sandbox: https://claude.ai/artifact/Czup2nFNPn2EBFG9WGD4n5, version 1796887793-9102 (not approved yet; it carries the rules below, except 11.4's strength limit on existing parts and 11.5).
+Bank sandbox: https://claude.ai/artifact/Czup2nFNPn2EBFG9WGD4n5, version 1796892316-ad89 (not approved yet; it carries 11.1–11.5 and 11.7; 11.6 not built).
 
 ### 11.1 Movements, not creatures
 A body's gait comes from its structure (§3), never from a creature type. The bank exists for two things only: the carve needs shapes to carve into, and character (§4) tells apart bodies that walk the same way.
@@ -151,6 +151,14 @@ The carve judges by what connects to what, and a carved creature gets up into it
 - **Angle of a new stick (Hadar, 10 Dec):** a ball joins by a new stick (§9.2; `home-page-spec.md` §7.1 Balls). The stick leaves the joint toward the side the ball came from, length 83, and the ball becomes its tip. A loose part that joins keeps the angle it touched at. In the sandbox, dragging from a joint stands in for the ball.
 - Checked: caterpillar + a stick up → falls, a chain of 4, crawls; pincer + a stick on top → stays, a Y; trotter + a neck → stays; trotter + 3 sticks sideways → sinks, the tip becomes a foot; a stick on a lying worm's middle → falls, the body gets up (§3 last row).
 - **Turning a part:** a visitor may grab a joint and turn the part beyond it. On release this counts as a structural change (replaces §1 "a fall is not a change" for this case): the body settles and reads itself in the new pose. If it ends lying, it tries to get up twice, then reads itself as it lies (§7).
+
+### 11.7 The body finds how to walk (Hadar, 10 Dec)
+- On reading itself, a standing body keeps the stance the visitor left it in if that stance walks (at least 25 px/s for 8 s, no joint other than a foot on the floor). Otherwise it tries, unseen, stances with the feet closer or wider and two muscle orders (one after another, or all together), and takes the best. A standing body may not choose to lie down. Same body, same choice. Replaces case-by-case fixes: legs left straight down, three legs from one joint.
+- A stick lying on the floor between two feet makes them one foot (a sole); muscles run between neighbouring soles.
+- A lying body that is not a chain gets up on its two outermost points (§3 last row). A lying chain lies straight before it crawls.
+- A tip within half a stick of the floor drops to it and becomes a foot.
+- A joint inside a closed loop cannot be turned (nothing beyond it can move without breaking the loop).
+- Checked in the sandbox, 135 simple bodies (bank shapes + 1 or 2 sticks at every joint in 7 directions, trotters at 6 leg angles, pincers at 5 openings): 133 walk 10 s without falling. The 2 that don't: a stick drawn from a foot down into the floor, under the body; impossible in the game (a ball comes from above). Bank shapes unchanged: pincer 35, caterpillar 140, trotter 71 px/s.
 
 ### 11.6 Loose parts (next)
 Parts that don't carry the walk get a small set of behaviours, each with its own amount, fixed when the body is built (bank: chosen; visitor-built: from the body's seed, §4): hold, lean, sway with the step (v4 penguin), nod twice a step (v4 neck), look (v4 "curious"), floppiness (lags behind the body like a pendulum: the cartoon follow-through), twitch now and then (§7.1 home spec).
