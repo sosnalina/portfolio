@@ -42,6 +42,7 @@
   // little into the air and is not moved itself (spec §7: one value for
   // all balls, by eye; start value: weightless against a creature).
   var BALL_UP = [300, 480], BALL_OUT = [80, 200]; // the kick, px/s (start values, by eye)
+  var BALLS_MIN = 7, FLY_EVERY = .6; // at least this many balls on screen; with fewer, one flies in this often (Hadar, 10 Dec)
   // Helping (step 5): the helper's push is stronger than a body's own kick.
   var HELP_OMEGA = 1.6, HELP_LIFT = [3, 5, 8]; // (start values, by eye)
   var DROP = 2 / 3;      // landing from this share of the screen's height or more bursts it (Hadar, 10 Dec: a third doesn't, two thirds does)
@@ -536,6 +537,25 @@
     c.fwd = 0; c.stallT = 0;
     return slow;
   }
+  // At least BALLS_MIN balls on screen, so the visitor can always keep
+  // building (Hadar, 10 Dec; home spec §7.1). With fewer, one flies in from
+  // the edge behind the visitor and lands on screen: a ball left behind off
+  // screen if there is one, the nearest; otherwise a new one.
+  var flyT = 0;
+  function flyIn() {
+    var o = off(), L = env.cam, Rt = env.cam + env.Wd;
+    var seen = bits.balls.filter(function (b) { return b.incoming || b === hand.ball || (b.x > L && b.x < Rt); }).length;
+    if (seen >= BALLS_MIN) return;
+    var out = bits.balls.filter(function (b) { return !b.incoming && b !== hand.ball && (b.x < L - 60 || b.x > Rt + 60); });
+    var b = out.length ? out.reduce(function (a, q) { return Math.abs(q.x - (L + Rt) / 2) < Math.abs(a.x - (L + Rt) / 2) ? q : a; })
+      : { r: T * JOINT_F / 2, col: JOINTS[Math.floor(rnd() * JOINTS.length)] };
+    if (!out.length) bits.balls.push(b);
+    var side = -scrollDir; // the edge behind the visitor
+    var x0 = side < 0 ? L - 40 : Rt + 40, y0 = env.Hd * .6 - o, apex = env.Hd * (.25 + rnd() * .15) - o;
+    var tx = L + env.Wd * (side < 0 ? .2 + rnd() * .5 : .3 + rnd() * .5);
+    var vy = Math.sqrt(2 * GRAV * (y0 - apex)), t = vy / GRAV + Math.sqrt(2 * Math.max(0, JB.FLOOR - b.r - apex) / GRAV);
+    b.x = x0; b.y = y0; b.vx = (tx - x0) / t; b.vy = -vy; b.rest = false; b.thrown = false; b.incoming = true;
+  }
   function stepBits(dt) {
     var below = env.Hd + T; // page y past the bottom of the screen
     bits.sticks = bits.sticks.filter(function (s) {
@@ -543,6 +563,9 @@
       return s.y + off() - s.h <= below; // gone once wholly below the screen
     });
     bits.balls.slice().forEach(function (b) { ball(b, dt); });
+    flyT -= dt; if (flyT <= 0) { flyT = FLY_EVERY; flyIn(); }
+    // Where each body's sticks were, to know how fast they move next frame.
+    crs.forEach(function (c) { c.prevP = c.e.P.map(function (q) { return { x: q.x, y: q.y }; }); });
   }
 
   // ---------- Balls (build step 6) ----------
@@ -573,31 +596,59 @@
     });
     if (b.x < b.r || b.x > env.WW - b.r) { b.x = Math.max(b.r, Math.min(env.WW - b.r, b.x)); b.vx = -b.vx * .5; }
     if (b.y >= fl) {
-      b.y = fl; b.thrown = false;
+      b.y = fl; b.thrown = false; b.incoming = false;
       if (b.vy > 0) b.vy = Math.abs(b.vy) < 60 ? 0 : -b.vy * .3;
       b.vx *= .9;
       if (!b.vy && Math.abs(b.vx) < 4) { b.vx = 0; b.rest = true; }
     } else if (b.rest && b.y < fl - .5) b.rest = false; // what it lay on moved away
     if (b.thrown && joinTo(b)) return;
-    // A creature walking into it kicks it.
-    var R = b.r + T / 2;
+    // Touching a creature (Hadar, 10 Dec: carrying a ball is fine, but only
+    // as it would really happen). The ball is pushed out of each stick and
+    // loses its speed into it, relative to the stick's own speed, so it can
+    // rest on a body and ride it, and falls the moment nothing holds it up.
+    // It is never pushed into a stick: a ball under a body is not kicked up
+    // into it (that pinned it there and dragged it along), and one squeezed
+    // between a stick and the floor squirts out sideways.
+    var R = b.r + T / 2, squeezed = 0;
     crs.forEach(function (c) {
       if (busy(c)) return;
+      var Q = c.prevP || c.e.P;
       c.edges.forEach(function (ed) {
         var A = c.e.P[ed.a], B = c.e.P[ed.b], vx = B.x - A.x, vy = B.y - A.y, l2 = vx * vx + vy * vy || 1;
         var t = Math.max(0, Math.min(1, ((b.x - A.x) * vx + (b.y - A.y) * vy) / l2)), cx = A.x + t * vx, cy = A.y + t * vy;
         var dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy);
         if (d >= R) return;
         if (d < .01) { dx = c.dir; dy = 0; d = 1; }
-        b.x = cx + dx / d * R; b.y = Math.min(cy + dy / d * R, fl);
-        if (b.vy < -100) return; // already kicked
-        var side = Math.abs(b.x - c.cx) > 2 ? (b.x > c.cx ? 1 : -1) : c.dir;
+        var nx = dx / d, ny = dy / d;
+        // The stick's own speed where it touches.
+        var QA = Q[ed.a] || A, QB = Q[ed.b] || B;
+        var sx = ((A.x - QA.x) * (1 - t) + (B.x - QB.x) * t) / dt, sy = ((A.y - QA.y) * (1 - t) + (B.y - QB.y) * t) / dt;
+        b.x = cx + nx * R; b.y = cy + ny * R;
+        if (b.y > fl) { b.y = fl; squeezed = squeezed || (b.x > c.cx ? 1 : -1); }
+        var rx = b.vx - sx, ry = b.vy - sy, vn = rx * nx + ry * ny;
+        if (vn < 0) { b.vx -= 1.2 * vn * nx; b.vy -= 1.2 * vn * ny; } // a little bounce, never into the stick
+        if (ny < -.5) b.vx = sx + (b.vx - sx) * .9; // grip: carried by what it rests on
+        // Under a stick, low (between a leg and the floor): pressed out
+        // sideways, the way the stick's slope points, like a pip.
+        else if (ny > 0 && b.y > fl - b.r) squeezed = squeezed || (Math.abs(nx) > .05 ? (nx > 0 ? 1 : -1) : (b.x > c.cx ? 1 : -1));
+        b.rest = false;
+        // A creature walking into it from the side kicks it a little into the
+        // air, away from the body (home spec §7.1). Only a touch from the
+        // side: not a ball resting on it or lying under it, and not while it
+        // is already flying up.
+        if (Math.abs(nx) < .6 || b.vy < -100 || c.state !== "walk") return;
+        // Only from outside the body: a ball between its legs is not kicked
+        // (kicked there, it flew into the other leg and stayed held up).
+        var lo = 1e9, hi = -1e9; c.e.P.forEach(function (q) { lo = Math.min(lo, q.x); hi = Math.max(hi, q.x); });
+        if (b.x > lo && b.x < hi) return;
+        var side = nx > 0 ? 1 : -1;
         // It lands on screen: a kick that would carry it out goes the other way.
         var up = between(BALL_UP), out = between(BALL_OUT), land = b.x + side * out * 2 * up / GRAV;
         if (land < env.cam + b.r || land > env.cam + env.Wd - b.r) side = -side;
-        b.vx = side * out; b.vy = -up; b.rest = false;
+        b.vx = side * out; b.vy = -up;
       });
     });
+    if (squeezed) { b.vx = squeezed * between(BALL_OUT); if (b.vy > 0) b.vy = 0; }
   }
   // A ball brought to a joint joins: a new stick leaves the joint toward the
   // side the ball came from, 83 long, and the ball is its tip (spec §11.5).
