@@ -47,7 +47,7 @@
 
   var K = 1.94; // design px per v4 px (v4 stick 46 → creature stick 89.29)
   var LAND_TH = 27.128; // landing stick thickness (spec §7.1)
-  var CRE_TH = 27; // creature stick thickness (joints-movements-spec §11.2, 10 Dec; replaces 23.12)
+  var CRE_TH = 23.12; // creature stick thickness (spec §7.1)
   var JOINT_F = 0.6875; // joint diameter ÷ stick thickness (spec §7.1)
   var ON_SCREEN = 4; // creatures on screen at once, at most (Hadar, 9 Dec)
   var FALL_SPREAD = 1; // seconds from the first piece leaving to the last
@@ -75,9 +75,6 @@
   var cam = 0, last = 0, sv = 0, scrollDir = 1, started = false, clock = 0, acc = 0, prevT = 0, rule = 0;
   var kicks = [], ballT = 0;
   var BALLS_IN_VIEW = 4; // at least this many balls on screen (Hadar, 9 Dec)
-  // Hidden for now (Hadar, 10 Dec): the balls knock the creatures over, so
-  // the walk can't be checked. Kept in the code; back on in build step 6.
-  var SHOW_BALLS = false;
   var plan = null, fallSeed = 1, shockAt = 0, joined = false, rehearsing = false;
   var P = [], C = [], bodies = [], crs = [], rects = [];
   var mouse = null, drag = null, flash = [];
@@ -280,116 +277,25 @@
 
   // ---------- Bank creatures (joints-movements-spec §11) ----------
   // TEMPORARY (Hadar, 10 Dec): the three bank shapes are born straight on
-  // the floor, without the drawing and the fall, so their behaviour can be
-  // played with on the canvas. The birth from the drawing replaces
-  // spawnBank() later; bankCreature() and its muscles stay.
+  // the floor, without the drawing and the fall. They live in
+  // joints-creatures.js (the sandbox engine); nothing here moves them.
   var BANK_DIRECT = true;
-  var JB = window.homeJointsBody;
-
-  // The sandbox engine runs the creature (spec, Unresolved, 10 Dec): its
-  // points live in c.eng (sandbox units; x is page x, y is shifted so the
-  // sandbox floor sits on the page floor). c.pts are copies for drawing and
-  // for think(); the shared solver below never moves them.
-  function floorOff() { return Hd - JB.FLOOR; }
-
-  // Mocks near the creature, in the engine's units.
-  function surfaces(c) {
-    var off = floorOff(), e = spanOf(c), out = [];
-    rects.forEach(function (M) { if (M.x + M.w > e.lo - 200 && M.x < e.hi + 200) out.push({ x: M.x, y: M.y - off, w: M.w, h: M.h }); });
-    return out;
-  }
-
-  // One frame (1/60 s) is two sandbox steps (1/120 s each, as in the sandbox).
-  function engineDrive(c, ph, amp) {
-    var e = c.eng, off = floorOff(), ph0 = c.ph0 === undefined ? ph : c.ph0, R = surfaces(c);
-    var k = c.look ? Object.assign({}, c.ch, { look: c.ch.look + c.look }) : c.ch;
-    c.ph0 = ph; e.dir = c.dir; e.wdir = c.wdir;
-    for (var i = 1; i <= 2; i++) JB.live(e, k, ph0 + (ph - ph0) * i / 2, amp, 1 / 120, R);
-    syncPts(c);
-  }
-
-  function syncPts(c) {
-    var off = floorOff();
-    c.eng.P.forEach(function (q, i) { var p = c.pts[i]; p.px = p.x; p.py = p.y; p.x = q.x; p.y = q.y + off; p.gnd = q.y >= q.s - 1.5; });
-  }
-
-  // Bodies are solid (spec §9.1): two creatures' sticks can't pass through
-  // each other. A contact pushes the two apart, the lighter one (fewer
-  // joints) more. It only separates them; it adds no speed. The touch rules
-  // keep this rare; it is what holds when a step lands before the turn.
-  function collideEngines() {
-    var E = crs.filter(function (c) { return c.eng && clock >= c.wake; });
-    for (var i = 0; i < E.length; i++) for (var j = i + 1; j < E.length; j++) {
-      var A = E[i], B = E[j], ea = spanOf(A), eb = spanOf(B);
-      if (ea.hi < eb.lo || eb.hi < ea.lo) continue;
-      var PA = A.eng.P, PB = B.eng.P, na = PA.length, nb = PB.length, fa = nb / (na + nb), fb = na / (na + nb), hit = false, R = JB.T;
-      A.eng.sticks.forEach(function (sa) {
-        B.eng.sticks.forEach(function (sb) {
-          var a1 = PA[sa.a], a2 = PA[sa.b], b1 = PB[sb.a], b2 = PB[sb.b];
-          var st = closest(a1, a2, b1, b2), s1 = st[0], t1 = st[1];
-          var ax = lerp(a1.x, a2.x, s1), ay = lerp(a1.y, a2.y, s1), bx = lerp(b1.x, b2.x, t1), by = lerp(b1.y, b2.y, t1);
-          var dx = bx - ax, dy = by - ay, dd = Math.hypot(dx, dy);
-          if (dd >= R) return;
-          // Sideways only: a body is pushed back, never lifted onto the other
-          // (spec §9.1: nothing climbs onto anything).
-          var sx = Math.abs(dx) > 1e-4 ? Math.sign(dx) : (B.cx >= A.cx ? 1 : -1);
-          var nx = sx * (R - dd), ny = 0;
-          [[a1, 1 - s1], [a2, s1]].forEach(function (q) { q[0].x -= nx * q[1] * fa; q[0].px -= nx * q[1] * fa; q[0].y -= ny * q[1] * fa; q[0].py -= ny * q[1] * fa; });
-          [[b1, 1 - t1], [b2, t1]].forEach(function (q) { q[0].x += nx * q[1] * fb; q[0].px += nx * q[1] * fb; q[0].y += ny * q[1] * fb; q[0].py += ny * q[1] * fb; });
-          hit = true;
-        });
-      });
-      if (!hit) continue;
-      [PA, PB].forEach(function (PP) { PP.forEach(function (q) { if (q.y > q.s) q.y = q.s; }); });
-      syncPts(A); syncPts(B);
-    }
-  }
-
-  // Moves the creature unseen (bringNear): its engine points move with it.
-  function shiftCreature(c, dx) {
-    if (c.eng) c.eng.P.forEach(function (q) { q.x += dx; q.px += dx; });
-    c.pts.forEach(function (p) { p.x += dx; p.px += dx; p.sx += dx; });
-    c.cx += dx;
-  }
-
-  function bankCreature(bi, x) {
-    var b = JB.BANK[bi], ch = JB.character(bi + 1), r = JB.engine(b, ch);
-    if (r.still) return;
-    var e = r.w, off = floorOff(), cx0 = e.P.reduce(function (a, q) { return a + q.x; }, 0) / e.P.length;
-    e.P.forEach(function (q) { q.x += x - cx0; q.px = q.x; q.py = q.y; });
-    // Plain points, not in P: only the engine moves them.
-    var pts = e.P.map(function (q, i) { return { x: q.x, y: q.y + off, px: q.x, py: q.y + off, sx: q.x, r: CRE_TH / 2, rc: 4 * K, col: GS[(bi * 2 + i) % GS.length], body: null, cr: null, owner: null, gnd: true }; });
-    r.edges.forEach(function (ed, i) {
-      var col = LIMB[(bi * 3 + i) % LIMB.length];
-      C.push({ a: pts[ed.a], b: pts[ed.b], len: JB.L, k: 0, eng: true, col: col, th: CRE_TH, stick: true, j1: jointCol(pts[ed.a].col, col), j2: jointCol(pts[ed.b].col, col) });
-    });
-    // tem: the most it speeds up, ×1.3 (spec §9: ×1.6 knocked a body over).
-    var o = { name: b.name, idx: bi, size: r.edges.length, tem: 1.3, f: ch.tempo, curious: 1, ch: ch, eng: e, pts: pts, muscles: [], drive: engineDrive,
-      feet: Array.from(e.feetSet).map(function (i) { return pts[i]; }), flat: e.lying ? 1 : 0, coin: rnd() };
-    o.body = mkbody(pts.slice(), "creature", "creature");
-    Object.assign(o, { dir: rnd() < .5 ? 1 : -1, state: "pause", t: 1 + rnd() * 2, ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1, hurry: .75 + rnd() * .5, hur: 0, sep: 0, bk: 0, cx: x, downT: 0, lowT: 0, rock: 0, help: null, helper: null, thrown: 0,
-      adm: false, side: 1, retry: 1, peek: 0, peekT: 0, admT: 0, slot: 0, stood: true, wake: clock + .1, turnT: -9, turnDir: 0, fastT: -9 });
-    o.wdir = o.dir;
-    pts.forEach(function (p) { p.cr = o; });
-    crs.push(o);
-    admit(o);
-  }
-
+  // Balls hidden for now (Hadar, 10 Dec): they knock the creatures over, so
+  // the walk can't be checked. Kept in the code; back in build step 6.
+  var SHOW_BALLS = false;
   function hideBody(b) {
     b.pts.forEach(function (p) { remove(P, p); });
     C = C.filter(function (k) { return b.pts.indexOf(k.a) < 0 && b.pts.indexOf(k.b) < 0; });
     remove(bodies, b);
   }
-
+  function creatureEnv() { return { cam: cam, Wd: Wd, Hd: Hd, WW: WW, rects: rects, sv: sv }; }
   function spawnBank() {
     started = true; joined = true;
-    // The drawing's pieces are not used: they go. The balls fall, or are
-    // hidden (SHOW_BALLS).
     bodies.slice().forEach(function (b) {
       if (b.fate === "ball") { if (SHOW_BALLS) { b.state = "fall"; b.rel = clock; } else hideBody(b); return; }
       if (b.fate === "piece") hideBody(b);
     });
-    [.3, .5, .7].forEach(function (f, i) { bankCreature(i, cam + Wd * f); });
+    window.homeCreatures.spawn(creatureEnv());
   }
 
   // ---------- The plan: which stick becomes which creature part ----------
@@ -665,34 +571,17 @@
   }
 
   var SLOTS = [-.3, -.1, .1, .3];
-  // Each creature let in has a place on screen to walk to. Places follow the
-  // creatures' order on the floor, left to right, so no one's place lies
-  // beyond another creature: bodies are solid and can't pass (spec §9.1).
-  // (v4 gave the first one in the rightmost place, so the leftmost creature
-  // walked through the others to reach it: QA 10 Dec, clutter.) Of the ways
-  // to keep the order, the one that walks least; on a tie, the first one
-  // tried (fixed order), so it never flips.
-  function assignSlots() {
-    var on = crs.filter(function (o) { return o.adm; }).sort(function (a, b) { return a.cx - b.cx || a.idx - b.idx; });
-    var S = SLOTS.map(function (v) { return v * Wd; }), n = Math.min(on.length, S.length), best = null, bc = 1e18;
-    (function pick(from, chosen) {
-      if (chosen.length === n) {
-        var cost = 0; chosen.forEach(function (si, k) { cost += Math.abs(cam + Wd / 2 + S[si] - on[k].cx); });
-        if (cost < bc) { bc = cost; best = chosen.slice(); }
-        return;
-      }
-      for (var i = from; i <= S.length - (n - chosen.length); i++) { chosen.push(i); pick(i + 1, chosen); chosen.pop(); }
-    })(0, []);
-    on.forEach(function (o, k) { o.slot = best && k < n ? S[best[k]] : 0; });
-  }
   function admit(c) {
     c.adm = true; c.admT = clock; c.peek = 0;
-    assignSlots();
+    var taken = crs.filter(function (o) { return o !== c && o.adm; }).map(function (o) { return o.slot; });
+    var free = SLOTS.map(function (v) { return v * Wd; }).filter(function (v) { return taken.indexOf(v) < 0; });
+    if (!free.length) free = [0];
+    free.sort(function (a, b) { return c.side > 0 ? b - a : a - b; });
+    c.slot = free[0];
   }
 
   function leave(c) {
     c.adm = false; c.peek = 0;
-    assignSlots();
     c.side = c.cx > cam + Wd / 2 ? 1 : -1;
     c.retry = 6 + rnd() * 4;
   }
@@ -700,7 +589,6 @@
   // Twice a second: too many on screen, or too little floor left → the
   // last one to come in walks out again.
   function crowd() {
-    assignSlots();
     var on = onScreen(null).filter(function (o) { return o.pts.indexOf(drag) < 0 && !o.down && !o.air && !o.help; });
     on.sort(function (a, b) { return a.admT - b.admT; });
     var all = onScreen(null).length;
@@ -714,7 +602,8 @@
     if (e.hi > cam && e.lo < cam + Wd) return;
     var goal = toRight ? cam + Wd + half + 30 * K : cam - half - 30 * K, shift = goal - c.cx;
     if (Math.abs(shift) < 40 * K) return;
-    shiftCreature(c, shift);
+    c.pts.forEach(function (p) { p.x += shift; p.px += shift; p.sx += shift; });
+    c.cx += shift;
   }
 
   // ---------- Pointer (v4) ----------
@@ -818,7 +707,7 @@
 
   // ---------- Think (v4, plus coming in and going out) ----------
 
-  function rock(c, v, side) { if (c.eng) return; c.pts.forEach(function (p) { if (p === drag) return; if (c.feet.indexOf(p) >= 0) { p.py -= K; } else { p.py += v; p.px -= side * 1.5 * K; } }); }
+  function rock(c, v, side) { c.pts.forEach(function (p) { if (p === drag) return; if (c.feet.indexOf(p) >= 0) { p.py -= K; } else { p.py += v; p.px -= side * 1.5 * K; } }); }
   // Getting up is one kick from the ground: the body is set turning about
   // a point it lies on, and gravity does the rest. Made from a pile, a
   // creature can lie in any fold, so it picks its kick the way an animal
@@ -854,8 +743,6 @@
   }
 
   function getUp(c, side) {
-    // Engine creatures get up in build step 4; until then a fallen one stays down.
-    if (c.eng) return;
     if (c.helper) { c.helper.help = null; c.helper = null; }
     c.lowT = 0;
     // The helper's side first: it kicks away from the helper.
@@ -876,80 +763,12 @@
   }
 
 
-  // ---------- Touch (joints-movements-spec §9.1, Hadar, 9 Dec evening) ----------
-  // Creatures have no eyes: they know only what touches them. Only between
-  // two walking creatures; a fallen or held one is out of it.
-  // Touch counts from 12 px plus half the creature's own step: a step lands
-  // in a few frames, faster than a turn can start (QA, 10 Dec: the
-  // caterpillar's head covers 14–40 px between two looks).
-  function touchGap(c) { var m = 0; c.eng.mus.forEach(function (u) { m = Math.max(m, u.d0); }); return 12 + c.ch.step * m / 2; }
-  function walker(o) { return o.eng && !o.down && !o.air && o.pts.indexOf(drag) < 0; }
-  function vspan(c) { var lo = 1e9, hi = -1e9; c.pts.forEach(function (p) { lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); }); return { lo: lo - CRE_TH / 2, hi: hi + CRE_TH / 2 }; }
-  function contacts(c) {
-    var e = spanOf(c), v = vspan(c), out = [], TOUCH = touchGap(c);
-    crs.forEach(function (o) {
-      if (o === c || !walker(o)) return;
-      var oe = spanOf(o), ov = vspan(o);
-      if (ov.hi < v.lo || ov.lo > v.hi) return;
-      var gap = Math.max(oe.lo - e.hi, e.lo - oe.hi);
-      if (gap >= TOUCH) return;
-      // Which side: by centre; equal centres → by spawn order, so the two agree.
-      var side = o.cx !== c.cx ? (o.cx > c.cx ? 1 : -1) : (o.idx > c.idx ? 1 : -1);
-      out.push({ o: o, gap: gap, side: side });
-    });
-    return out;
-  }
-  // Face to face, the one that turns: the smaller (fewer sticks); same size →
-  // the slower; same tempo → a coin from its own seed; same coin → the later
-  // one to be made. Never a tie.
-  function yields(c, o) {
-    if (c.size !== o.size) return c.size < o.size;
-    if (c.ch.tempo !== o.ch.tempo) return c.ch.tempo < o.ch.tempo;
-    if (c.coin !== o.coin) return c.coin < o.coin;
-    return c.idx > o.idx;
-  }
-  function wait(c) { c.state = "pause"; c.t = Math.max(c.t, .3); c.hold = 1; }
-  // No new turn for 1.2 s after one; a creature that must turn in that time waits.
-  function turn(c) {
-    if (clock < c.turnT + 1.2) { wait(c); return; }
-    c.dir = -c.dir; c.turnT = clock; c.turnDir = c.dir; c.state = "walk"; c.t = Math.max(c.t, .8);
-  }
-  function touch(c) {
-    c.hold = 0;
-    if (!walker(c)) return;
-    // A turn holds for 1.2 s: nothing else in think() turns it back.
-    if (clock < c.turnT + 1.2 && c.turnDir) c.dir = c.turnDir;
-    var t = contacts(c);
-    if (!t.length) return;
-    var R = t.some(function (x) { return x.side > 0; }), L = t.some(function (x) { return x.side < 0; });
-    // Touched on both sides: stop and wait until a side clears.
-    if (R && L) { wait(c); return; }
-    var n = t.reduce(function (a, x) { return x.gap < a.gap || (x.gap === a.gap && x.o.idx < a.o.idx) ? x : a; });
-    var o = n.o, faces = c.dir === n.side, oFaces = o.dir === -n.side;
-    var oBoxed = contacts(o).some(function (x) { return x.side !== -n.side; });
-    if (oBoxed) { if (faces) turn(c); return; }   // it waits; the one facing it turns away
-    if (faces && oFaces) { if (yields(c, o)) turn(c); else wait(c); return; }
-    // Behind: it turns, unless the one in front has just turned (it is the
-    // face-to-face winner, waiting for the other to walk off).
-    if (faces) { if (clock < o.turnT + 1.2) wait(c); else turn(c); return; }
-    // In front: it speeds up, ×1.3 for 2.5 s.
-    if (oFaces) c.fastT = clock;
-  }
-
   function move(c, dt) {
-    touch(c);
-    if (c.eng && !c.hold && clock < c.fastT + 2.5) { c.boost = Math.max(c.boost, Math.min(c.tem, 1.3)); if (c.state !== "walk") { c.state = "walk"; c.t = Math.max(c.t, .5); } }
-    // Waiting at a touch, it holds still where it is, mid-step: its muscles
-    // neither squeeze on nor let go (letting go pushes the front foot on,
-    // into the other one).
-    // Turning: the grip turns at once (engineDrive); the walk lets go first
-    // and only then fires the other way round.
-    if (c.eng && c.wdir !== c.dir) { if (c.amp < .05) c.wdir = c.dir; }
-    if (!c.hold) c.amp += ((c.state === "walk" && (!c.eng || c.wdir === c.dir) ? 1 : 0) - c.amp) * .08;
+    c.amp += ((c.state === "walk" ? 1 : 0) - c.amp) * .08;
     // Looking around: small, slow turns (Hadar, 9 Dec QA: v4's quick
     // twitches read as trembling).
     c.lt -= dt; if (c.state === "look") { if (c.lt <= 0) { c.lookT = (rnd() * 2 - 1) * 5; c.lt = .7 + rnd() * 1.1; } } else c.lookT = 0;
-    c.look += (c.lookT - c.look) * .05; if (!c.hold) c.ph += dt * c.f * c.boost; c.drive(c, c.ph, c.amp);
+    c.look += (c.lookT - c.look) * .05; c.ph += dt * c.f * c.boost; c.drive(c, c.ph, c.amp);
   }
 
   // Not let in yet: wait just past an edge, now and then peek in.
@@ -997,11 +816,7 @@
     c.gy = base;
     var fy = -1e9; c.feet.forEach(function (f) { fy = Math.max(fy, f.y); });
     var flip = c.feet.length > 0 && base > fy + 6 * K;
-    // Engine creatures: fallen = a joint other than a foot on the floor or a
-    // mock (spec §1). (v4's height test reads a pincer, whose only upper
-    // joint is its top, as always down.)
-    var low = c.eng ? !c.flat && !c.air && c.pts.some(function (p, i) { return p.gnd && !c.eng.feetSet.has(i); })
-      : !c.flat && !c.air && c.feet.length > 0 && ((base - top) < 14 * K || flip);
+    var low = !c.flat && !c.air && c.feet.length > 0 && ((base - top) < 14 * K || flip);
     c.lowT = low ? c.lowT + dt : 0; c.down = c.lowT > .5;
     if (c.down) {
       c.downT += dt; c.state = "pause"; c.lookT = 0; c.amp += (0 - c.amp) * .08;
@@ -1046,6 +861,18 @@
       if (c.state === "walk") { c.state = rnd() < .5 ? "pause" : "look"; c.t = .6 + rnd() * 1.8; }
       else { c.state = "walk"; c.t = 1.5 + rnd() * 4; if (!mouse && rnd() < .3) c.dir *= -1; }
     }
+    // Meeting, not tangling (spec §7.1): standing inside another's space,
+    // it steps out; walking into one, it stops and looks. Only a creature
+    // hurrying to catch up passes another.
+    var e = spanOf(c), w = e.hi - e.lo, away = 0, ahead = false;
+    crs.forEach(function (o) {
+      if (o === c || !o.adm || o.air || !inView(o)) return;
+      var oe = spanOf(o), gap = (w + oe.hi - oe.lo) / 2 + 10 * K, d = cx - o.cx;
+      if (Math.abs(d) < gap) away += d >= 0 ? 1 : -1;
+      else if (Math.abs(d) < gap + 25 * K && d * c.dir < 0) ahead = true;
+    });
+    if (!c.hur && away) { c.dir = away > 0 ? 1 : -1; c.state = "walk"; c.t = Math.max(c.t, .5); }
+    else if (!c.hur && ahead && c.state === "walk") { c.state = rnd() < .5 ? "look" : "pause"; c.t = .6 + rnd() * 1.2; c.dir *= -1; }
     if (cx < 40 * K) c.dir = 1; if (cx > WW - 40 * K) c.dir = -1;
     move(c, dt);
   }
@@ -1144,7 +971,7 @@
   }
 
   function bounds(held) {
-    C.forEach(function (c) { if (c.stick && !c.eng) stickSolid(c); });
+    C.forEach(function (c) { if (c.stick) stickSolid(c); });
     P.forEach(function (p) {
       if (pinned(p)) return;
       // A stick no creature needs drops out below the screen (Hadar, 9 Dec).
@@ -1185,7 +1012,7 @@
         else { c.upT = 0; c.tryT = (c.tryT || 0) - dt; if (c.tryT <= 0 && !c.air) { c.tryT = .9 + rnd() * .4; getUp(c); } }
       }
     });
-    collideEngines();
+    if (BANK_DIRECT && started) window.homeCreatures.step(creatureEnv(), dt);
     physics();
   }
 
@@ -1328,6 +1155,7 @@
     }
     flash = flash.filter(function (f) { return (f.t -= .03) > 0; });
     flash.forEach(function (f) { ctx.strokeStyle = "rgba(0,0,0," + f.t * .4 + ")"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(f.p.x, f.p.y, f.p.r + (4 + (1 - f.t) * 14) * K, 0, 6.283); ctx.stroke(); });
+    if (BANK_DIRECT) window.homeCreatures.draw(ctx);
     // TEMPORARY: names, so Hadar can tell them apart while picking.
     ctx.font = "13px sans-serif"; ctx.fillStyle = "rgba(57,58,61,.75)"; ctx.textAlign = "center";
     crs.forEach(function (c) { var top = 1e9; c.pts.forEach(function (p) { top = Math.min(top, p.y); }); ctx.fillText(c.name, c.cx, top - 22); });
@@ -1398,8 +1226,9 @@
     var m = 0; C.forEach(function (c) { if (c.stick && c.u) m = Math.max(m, Math.abs(dist(c.a, c.b) - lenOf(c)) / lenOf(c)); }); return Math.round(m * 1000) / 10;
   };
   window.homeFall = function () {
+    if (BANK_DIRECT) return { cam: Math.round(cam), crs: window.homeCreatures.debug() };
     return { cam: Math.round(cam), free: Math.round(freeFloor(null) * 100), balls: P.filter(function (p) { return p.ball; }).length,
-      crs: crs.map(function (c) { return { name: c.name, adm: c.adm, peek: c.peek, cx: Math.round(c.cx), inView: inView(c), state: c.state, dir: c.dir, hur: c.hur, slot: Math.round(c.slot), down: !!c.down, air: c.air, n: c.pts.length, lo: Math.round(spanOf(c).lo), hi: Math.round(spanOf(c).hi), wait: !!c.hold, sticks: C.filter(function (k) { return k.eng && c.pts.indexOf(k.a) >= 0; }).map(function (k) { return Math.round(dist(k.a, k.b) * 10) / 10; }), ys: c.pts.map(function (p) { return Math.round(p.y); }) }; }),
+      crs: crs.map(function (c) { return { name: c.name, adm: c.adm, peek: c.peek, cx: Math.round(c.cx), inView: inView(c), state: c.state, dir: c.dir, hur: c.hur, slot: Math.round(c.slot), down: !!c.down, air: c.air, n: c.pts.length, ys: c.pts.map(function (p) { return Math.round(p.y); }) }; }),
       pieces: bodies.filter(function (b) { return b.fate === "piece"; }).map(function (b) { return { state: b.state, x: Math.round(b.pts.reduce(function (a, p) { return a + p.x; }, 0) / b.pts.length) }; }) };
   };
 
