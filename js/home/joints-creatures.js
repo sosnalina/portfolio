@@ -61,18 +61,24 @@
 
   // ---------- Making one ----------
 
-  function make(bi, x) {
+  function chOf(bi) {
     var b = JB.BANK[bi], ch = JB.character(bi + 1);
     if (b.ch) ch = Object.assign({}, ch, b.ch); // Hadar set this shape's values by eye
     // A lying chain walks as a wave (spec §3): the caterpillar's limits.
     var wave = b.nodes.every(function (n) { return n.y === b.nodes[0].y; }) && b.edges.length >= 3;
     if (wave) ch = Object.assign({}, ch, { tempo: WAVE.tmin + rnd() * (WAVE.tmax - WAVE.tmin), step: WAVE.step, squeeze: WAVE.squeeze, hold: WAVE.hold });
-    var r = JB.engine(b, ch);
+    return { ch: ch, wave: wave };
+  }
+  // r: the engine's reading, when it was already made (in the worker).
+  function make(bi, x, k, r) {
+    var b = JB.BANK[bi]; k = k || chOf(bi);
+    var ch = k.ch, wave = k.wave;
+    r = r || JB.engine(b, ch);
     if (r.still) return;
     var e = r.w, cx0 = e.P.reduce(function (a, q) { return a + q.x; }, 0) / e.P.length;
     e.P.forEach(function (q) { q.x += x - cx0; q.px = q.x; q.py = q.y; q.s = JB.FLOOR - T / 2; });
     var c = {
-      name: b.name, idx: made++, size: r.edges.length, ch: ch, e: e, edges: r.edges,
+      name: b.name, bi: bi, idx: made++, size: r.edges.length, ch: ch, e: e, edges: r.edges,
       cols: r.edges.map(function (_, i) { return STICKS[(bi * 3 + i) % STICKS.length]; }),
       jcols: e.P.map(function (_, i) { return JOINTS[(bi * 2 + i) % JOINTS.length]; }),
       tmax: wave ? WAVE.tmax : Infinity, runIn: false, moves: 0, badMoves: 0,
@@ -85,7 +91,9 @@
     };
     c.wdir = c.dir;
     crs.push(c);
+    seen[bi] = clock;
   }
+  var seen = {}; // bank shape → when one was last made
 
   function spawn(en, landBalls) {
     env = en; crs = [];
@@ -251,7 +259,27 @@
   // edge (the one behind the visitor first), and it runs in from there.
   var back = [];
   function toBack(c) { crs.splice(crs.indexOf(c), 1); c.runIn = false; c.hold = false; back.push(c); }
+  // The world never runs out (home spec §7.1, Hadar 10 Dec): with nobody
+  // left backstage and room for one more (at most ON_SCREEN, the visitor's
+  // own included), a new one is made, unseen, of the shape seen longest ago
+  // and not on the floor now. It is read in the worker, so the page never
+  // stalls, then queues backstage like the rest.
+  var making = false;
+  function makeMore() {
+    if (making || back.length || crs.length >= ON_SCREEN) return;
+    var here = {}; crs.forEach(function (c) { if (c.bi !== undefined) here[c.bi] = true; });
+    var bi = -1;
+    JB.BANK.forEach(function (_, i) { if (!here[i] && (bi < 0 || (seen[i] || -1) < (seen[bi] || -1))) bi = i; });
+    if (bi < 0) return;
+    var k = chOf(bi); making = true; seen[bi] = clock;
+    engineLater(JB.BANK[bi], k.ch, function (r) {
+      making = false;
+      var n = crs.length; make(bi, env.cam - 5000, k, r);
+      if (crs.length > n) back.push(crs.pop());
+    });
+  }
   function onStage() {
+    makeMore();
     if (!back.length || !still()) return;
     if (crs.some(function (o) { return !o.adm || o.runIn; })) return;
     var c = back[0];

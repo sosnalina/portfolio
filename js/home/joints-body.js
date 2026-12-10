@@ -146,7 +146,10 @@
    // used as they are instead of drawn at random).
    {name:'גוף 4',nodes:[{x:400.0,y:346.5},{x:436.8,y:272.1},{x:474.8,y:346.5},{x:353.8,y:271.4},{x:372.4,y:190.5},{x:517.5,y:291.5},{x:536.1,y:210.6}],edges:[{a:0,b:1},{a:1,b:2},{a:1,b:3},{a:3,b:4},{a:1,b:5},{a:5,b:6}],ch:{tempo:1.3,step:.42,squeeze:.34,hold:.1,lean:0,sway:18,nod:0,grip:1,look:0,flop:0}},
    {name:'גוף 5',nodes:[{x:400.0,y:346.5},{x:442.1,y:274.9},{x:525.1,y:274.9},{x:566.5,y:346.5},{x:525.1,y:191.9},{x:607.8,y:197.9},{x:648.8,y:270.1}],edges:[{a:0,b:1},{a:1,b:2},{a:2,b:3},{a:2,b:4},{a:4,b:5},{a:5,b:6}],ch:{tempo:1.9,step:.21,squeeze:.5,hold:.1,lean:0,sway:12,nod:0,grip:1,look:15,flop:0}},
-   {name:'גוף 6',nodes:[{x:400.0,y:346.5},{x:453.3,y:282.9},{x:506.6,y:346.5},{x:413.2,y:210.2},{x:505.3,y:218.2}],edges:[{a:0,b:1},{a:1,b:2},{a:1,b:3},{a:1,b:4}],ch:{tempo:1,step:.6,squeeze:.46,hold:.1,lean:3,sway:14,nod:0,grip:.72,look:0,flop:.1}}];
+   {name:'גוף 6',nodes:[{x:400.0,y:346.5},{x:453.3,y:282.9},{x:506.6,y:346.5},{x:413.2,y:210.2},{x:505.3,y:218.2}],edges:[{a:0,b:1},{a:1,b:2},{a:1,b:3},{a:1,b:4}],ch:{tempo:1,step:.6,squeeze:.46,hold:.1,lean:3,sway:14,nod:0,grip:.72,look:0,flop:.1}},
+   // 10 Dec night (Hadar): the upside-down Y and the Y with a bent head.
+   {name:'גוף 7',nodes:[{x:400.0,y:346.5},{x:459.7,y:288.8},{x:519.4,y:346.5},{x:459.7,y:205.8}],edges:[{a:0,b:1},{a:1,b:2},{a:1,b:3}],ch:{tempo:1.8,step:.27,squeeze:.46,hold:.1,lean:3,sway:25,nod:24,grip:.72,look:0,flop:.1}},
+   {name:'גוף 8',nodes:[{x:400.0,y:346.5},{x:474.6,y:310.1},{x:549.2,y:346.5},{x:474.6,y:227.1},{x:391.6,y:227.1}],edges:[{a:0,b:1},{a:1,b:2},{a:1,b:3},{a:3,b:4}],ch:{tempo:2.5,step:.17,squeeze:.5,hold:.1,lean:0,sway:4,nod:10,grip:0,look:1,flop:0}}];
 
   // Drawn at stick 83: scaled to L about the feet's centre and the floor.
   BANK.forEach(b=>{const fy=FLOOR-T/2,f=b.nodes.filter(n=>Math.abs(n.y-fy)<1),cx=f.reduce((a,n)=>a+n.x,0)/f.length,s=L/L0;
