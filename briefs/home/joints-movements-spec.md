@@ -17,11 +17,11 @@ Sandbox: https://claude.ai/artifact/TJvwL2SEY9vrfWDfGR6jcM, version 1796832771-6
 | Goal of §9: no clutter, no conflicting rules, no body stuck lying too long | Hadar, 9 Dec evening |
 | Touch rules (§9.1), one turns face to face, the one behind turns, the one in front speeds up | Hadar, 9 Dec evening |
 | Lying/fallen out of the touch rule, so a helper can reach it | Hadar, 9 Dec evening |
-| Stuck 12 s → bursts into parts (§9.2) | Hadar, 9 Dec evening (12 s, not 10) |
+| Stuck → bursts into parts (§9.2): forward progress under the engine's walk line over 8 s of walking | Hadar, 10 Dec (moving at all is not walking; replaces 15 px in 12 s) |
 | Screen edge is an exit, not a wall | Hadar, 9 Dec evening |
 | Bank of creature shapes, each with a starting behaviour; after the fall pieces are carved into the bank (§6) | Hadar, 9 Dec night; the rule itself lives in `home-page-spec.md` §7.1 Drawing → creatures |
 | After a burst the sticks fall off the screen, the balls stay (§9.2) | Hadar, 9 Dec night |
-| Speed-up ×1.3, turn pause 1.2 s, burst after < 15 px in 12 s, retry getting up after 6 s | Sandbox, 9 Dec (×1.6 knocked the heron over: down 46% of 10 min vs 1% at ×1.3) |
+| Speed-up ×1.3, turn pause 1.2 s, (stall rule: §9.2), retry getting up after 6 s | Sandbox, 9 Dec (×1.6 knocked the heron over: down 46% of 10 min vs 1% at ×1.3) |
 
 ## Unresolved — do not build
 - **On the page, parked by Hadar (10 Dec), don't work on them yet:**
@@ -119,7 +119,7 @@ Goal: no clutter, no rules in conflict, no body stuck lying too long. Creatures 
 - **After a turn:** no new turn for 1.2 s. A creature that must turn in that time waits instead of pushing, so nothing climbs onto anything.
 
 ### 9.2 Stuck
-- A creature that has tried to walk for 12 s and moved under 15 px bursts: every stick becomes a loose stick, every large joint a ball, thrown a little up and outward.
+- A creature that is walking in sight and, over 8 s of walking at full strength, makes forward progress under the engine's "walks" line (25 px/s at stick 83, scaled with the stick: 19.6 at 65) bursts (Hadar, 10 Dec: a body that only crawls, in limbo, should burst; replaces under 15 px in 12 s). Starting, stopping and turning don't count; rocking in place adds up to nothing. A body that reads itself after a join and whose best walk is under the line bursts at once. 8 s and the line are start values, by eye. Bursting: every stick becomes a loose stick, every large joint a ball, thrown a little up and outward.
 - After a burst the sticks fall off the screen; the balls stay, and creatures are built again from balls (a ball joins by a new stick) (Hadar, 9 Dec night).
 - Covers every case: two tangled in each other, lying and not getting up, trapped, walled in by parts.
 - **Landing from a height (Hadar, 10 Dec):** a body that lands after falling two thirds of the screen's height or more bursts whole, the same way. A third does not. Measured from the highest its bottom got in the air to where it lands, so it is the landing that counts, not how hard it was thrown. Replaces "a hard landing breaks one part off" (`home-page-spec.md` §7.1): one part off can leave a single stick, which neither walks nor is caught by any burst rule.
@@ -143,7 +143,7 @@ A body's gait comes from its structure (§3), never from a creature type. The ba
 - Total sticks in the bank: 8.
 - Each shape starts with its sandbox character values (tempo, step, squeeze, hold; Hadar sets them by eye).
 - The Y (pincer + a stick on top) is not a bank shape: a pincer plus a stick, so it only appears when a visitor builds it.
-- Stick size: 83 × 27, joint 27 × 0.6875 (Hadar, 10 Dec; replaces 89.29 × 23.12 in `home-page-spec.md` §7.1).
+- Stick size: 65 × 27, joint 27 × 0.6875 (Hadar, 10 Dec evening: length 83 → 65; thickness, joints, balls, gravity and speeds unchanged; replaces 89.29 × 23.12 in `home-page-spec.md` §7.1). The bank is drawn at 83 and scaled to 65 about its feet; bodies walk about 78% as fast.
 
 ### 11.3 Same skeleton, more than one shape: a queue
 The carve judges by what connects to what, and a carved creature gets up into its bank pose (§6), so two bank shapes may share a skeleton. Each skeleton keeps a fixed list of its shapes; every carve takes the next one in turn (chain of 3: caterpillar, trotter, caterpillar…). A skeleton with one shape always takes it. Creatures made out of sight take from the same queue. The queue starts over on each visit.
@@ -152,12 +152,12 @@ The carve judges by what connects to what, and a carved creature gets up into it
 - Every stick that does not touch the floor holds the angle it had when the body was read (a posture muscle). Without it a trotter's back folds and drops (sandbox, 10 Dec).
 - A lying body has no posture muscles: anything lifted from it falls back.
 - **Strength limit (Hadar, 10 Dec; replaces "by how many sticks"):** a joint holds the part beyond it by weight times how far it sticks out sideways (a broom held upright is easy, held level is heavy). Straight up or down costs almost nothing; level costs most. What a joint can't hold sinks around the joint until it touches the floor, and then it is a foot. Applies to every held part, new or old. Checks: 1 or 2 sticks level hold, 3 sink; a neck straight up with a head turned level holds. By count alone the neck would sink, so the head could never nod.
-- **Height ceiling (Hadar, 10 Dec):** nothing is held above the top of a straight tower of 4 sticks (about 332 px above the floor at 83 px sticks), whatever shape got it there. A part that crosses the line tips sideways, is then too heavy, and sinks to the floor (the rule above). Creatures may overlap the content a little.
+- **Height ceiling (Hadar, 10 Dec):** nothing is held above the top of a straight tower of 4 sticks (about 260 px above the floor at 65 px sticks), whatever shape got it there. A part that crosses the line tips sideways, is then too heavy, and sinks to the floor (the rule above). Creatures may overlap the content a little.
 - Muscles push, never launch: every joint has a top speed (sandbox, 10 Dec: a fast caterpillar flew without it; the same cause as the 9 Dec somersaults, §7).
 
 ### 11.5 Adding and turning parts
 - A new stick joins the posture of the body it joins. Standing body: it stays where the visitor let go (subject to 11.4's limit). Lying body: it falls. Then the body reads itself (§1).
-- **Angle of a new stick (Hadar, 10 Dec):** a ball joins by a new stick (§9.2; `home-page-spec.md` §7.1 Balls). The stick leaves the joint toward the side the ball came from, length 83, and the ball becomes its tip. A loose part that joins keeps the angle it touched at. In the sandbox, dragging from a joint stands in for the ball.
+- **Angle of a new stick (Hadar, 10 Dec):** a ball joins by a new stick (§9.2; `home-page-spec.md` §7.1 Balls). The stick leaves the joint toward the side the ball came from, length 65 (the stick length), and the ball becomes its tip. A loose part that joins keeps the angle it touched at. In the sandbox, dragging from a joint stands in for the ball.
 - Checked: caterpillar + a stick up → falls, a chain of 4, crawls; pincer + a stick on top → stays, a Y; trotter + a neck → stays; trotter + 3 sticks sideways → sinks, the tip becomes a foot; a stick on a lying worm's middle → falls, the body gets up (§3 last row).
 - **Turning a part:** a visitor may grab a joint and turn the part beyond it. On release this counts as a structural change (replaces §1 "a fall is not a change" for this case): the body settles and reads itself in the new pose. If it ends lying, it tries to get up twice, then reads itself as it lies (§7).
 
@@ -193,10 +193,11 @@ Built in `js/home/joints-creatures.js` (commit 13cd4ba), written from the specs,
 - **More bodies than floor (8354eae):** Hadar's three new shapes (גוף 4, 5, 6) are in the bank with her slider values: 6 bodies, at most 4 on screen. The rest wait backstage, off the floor, and come on one at a time through a clear edge, only when there is room, nobody is leaving, nobody is running in and the screen is still. Too crowded: whoever can, leaves (Hadar): the one at an end of the row, by its own edge. No goal ever means passing another body. A newcomer stops at the edge and looks first. Peeking removed (Hadar OK'd).
 - **Drag, throw, getting up (1d06ddb, steps 2–4; Hadar QA'd 10 Dec, "looks reasonable"):** the held joint is pulled to the hand inside the solver and the body hangs from it. A throw keeps the hand's speed; the speed cap and the grip are off while held or flying. Getting up: at rest, a 0.3 s shock, then a physical kick about a joint on the floor, picked by trial runs of the engine on a copy (4 ms per frame); two tries, 6 s apart.
 - **Build steps 5–7 built 10 Dec, not yet QA'd by Hadar:**
-  - 7 breaking (§9.2): can't get up after two tries, stuck 12 s in sight, or a landing from two thirds of the screen: the body bursts. Sticks fall off the screen, balls stay.
+  - 7 breaking (§9.2): can't get up after two tries, stuck in sight (too slow, §9.2), or a landing from two thirds of the screen: the body bursts. Sticks fall off the screen, balls stay.
   - 5 helping (§7): a fallen body whose own try failed calls the nearest walking creature beside it (nobody standing between); it walks over and its push is a stronger get-up try.
   - 6 balls: balls on (`SHOW_BALLS`), owned by `joints-creatures.js`: the landing drawing's balls and burst balls. A ball the visitor brings to a joint (held or thrown) joins by a new stick (§11.5); the body reads itself in a worker so the page never stalls, and reaches its new stance by muscles, not placed. A ball a creature walks into is kicked a little into the air and lands on screen; the creature is not moved (§7: start value, a ball is weightless against a creature).
-  - Not built in step 6: balls following the scroll and hopping, at least 4 on screen and flying in, balls touching each other, creatures built from balls alone, and new creatures when every one has burst (home spec §7.1). Waiting for Hadar. Time estimates are in Claude's own pace (V1 and V2 took 30 min or less each), never padded; risk is said separately (Hadar, 10 Dec).
+  - **10 Dec evening (05cc147 and after, not yet QA'd):** sticks 65; the stall rule above; the names above the bodies removed.
+  - Not built in step 6: balls following the scroll and hopping, at least 5 on screen and flying in (Hadar, 10 Dec: 5, was 4), balls touching each other, creatures built from balls alone, and new creatures when every one has burst (home spec §7.1). Waiting for Hadar. Time estimates are in Claude's own pace (V1 and V2 took 30 min or less each), never padded; risk is said separately (Hadar, 10 Dec).
 
 ## 10. Build order
 1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
