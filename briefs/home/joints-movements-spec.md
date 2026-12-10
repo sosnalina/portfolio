@@ -164,6 +164,13 @@ The carve judges by what connects to what, and a carved creature gets up into it
 Parts that don't carry the walk get a small set of behaviours, each with its own amount, fixed when the body is built (bank: chosen; visitor-built: from the body's seed, §4): hold, lean, sway with the step (v4 penguin), nod twice a step (v4 neck), look (v4 "curious"), floppiness (lags behind the body like a pendulum: the cartoon follow-through), twitch now and then (§7.1 home spec).
 - **How it moves (sandbox, 10 Dec):** each loose stick is a pendulum on its joint. Hold is the spring that pulls it to its angle (pose + lean, sway, nod, look) against gravity and the body's jolts; strength still falls with weight × sideways reach (§11.4). Floppiness softens that spring and its damping, so the part sags, lags and swings. Look turns it to a new seeded angle every few seconds. Twitch is a seeded kick now and then. At hold 100% and floppiness 0 the walk is unchanged: 134 of 135 test bodies walk the same, one is faster, none fall.
 - **Test body:** a Y (pincer + neck) with a head stick turned to 90°: at floppiness 100% the head sags about 13° and nods 4°–22° with the steps; the walk speed does not change.
+- **Hadar's rules from play (10 Dec):**
+  - Sway: never 0 for any shape; 16°–25°.
+  - Nod: 14°–35°.
+  - Step size and tempo go opposite ways: a small step (around 19%) with a high tempo gives a cute, penguin-like walk.
+  - Twitch: stays in the sandbox, not used on the site.
+  - Nods per step: not used on the site; always one nod per step.
+  - Hold and floppiness: no range given yet.
 
 ## 10. Build order
 1. Sandbox first: the flat worm, a ball, two loose sticks. Hadar picks the Unresolved values by eye. Checks: two sticks walk as an arch; a ball on the end makes it a caterpillar; ball removed, back to the arch without forgetting how to walk; no trembling, no sliding.
