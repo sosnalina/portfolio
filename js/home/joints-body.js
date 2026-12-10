@@ -15,7 +15,10 @@
   // Character (§4, §11.6): drawn at random within Hadar's ranges, seeded,
   // so the same body behaves the same on every visit.
 
-  const L=83,T=27,FLOOR=360,CEIL=360-27/2-4*83,CAP=3;
+  // Stick length (Hadar, 10 Dec: 83 → 65). The bank below is drawn at 83 and
+  // scaled to L about its feet; thickness, joints, balls, gravity and
+  // speeds are unchanged.
+  const L0=83,L=65,T=27,FLOOR=360,CEIL=360-27/2-4*L,CAP=3;
   const d2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const adj=c=>{const a=c.nodes.map(()=>[]);c.edges.forEach((e,i)=>{a[e.a].push([e.b,i]);a[e.b].push([e.a,i])});return a};
   function comp(c,start,skip){const A=adj(c),seen=new Set([start]),st=[start];while(st.length){const n=st.pop();for(const[m,ei]of A[n]){if(ei===skip||seen.has(m))continue;seen.add(m);st.push(m)}}return seen}
@@ -82,7 +85,7 @@
   function trial(c,phase,secs=8){const w=buildWalk(c,phase);if(typeof w==='string')return -1;const keep=walk;walk=w;const x0=avgx(w.P),fy=FLOOR-T/2;let fell=false;
     for(let i=0;i<secs*120;i++){simStep(1/120);if(!w.lying&&i>60&&w.P.some((p,k)=>!w.feetSet.has(k)&&p.y>fy-3))fell=true}
     const v=(avgx(w.P)-x0)/secs;walk=keep;return fell?-1:v}
-  const WALKS=25;
+  const WALKS=25*L/L0; // walks at least this fast, px/s (sandbox 25 at stick 83, scaled)
   function stance(c,s){const S=structure(c);if(!S)return null;const f=S.feet,fset=new Set(f),cx=f.reduce((a,i)=>a+c.nodes[i].x,0)/f.length,P=c.nodes.map(n=>({x:n.x,y:n.y})),fy=FLOOR-T/2;
     const holds=[...c.edges.filter(e=>!fset.has(e.a)&&!fset.has(e.b)&&S.core.has(e.a)&&S.core.has(e.b)).map(e=>({q:e.a,u:e.b})),...S.loose.map(p=>({q:p.q,u:p.u}))].map(h=>({...h,ang:Math.atan2(c.nodes[h.u].y-c.nodes[h.q].y,c.nodes[h.u].x-c.nodes[h.q].x)}));
     for(let it=0;it<200;it++){f.forEach(i=>{P[i].x=cx+(c.nodes[i].x-cx)*s;P[i].y=fy});
@@ -102,7 +105,7 @@
     for(const[kind,sc]of tries)for(const phase of['seq','sync']){c.nodes=JSON.parse(JSON.stringify(base));
       if(kind==='up'){if(!getUp(c,sc))continue}else if(sc!==1){const P=stance(c,sc);if(!P)continue;c.nodes=P;settle(c,true)}
       if(!lying&&feet(c).length===c.nodes.length)continue;
-      const v=trial(c,phase);if(v>best.v+3)best={v,nodes:JSON.parse(JSON.stringify(c.nodes)),phase}}
+      const v=trial(c,phase);if(v>best.v+3*L/L0)best={v,nodes:JSON.parse(JSON.stringify(c.nodes)),phase}}
     c.nodes=best.nodes;return best.phase}
   function simStep(dt){const k=ch(),w=walk,fy=FLOOR-T/2;w.t+=dt;
     const cc=m=>{if(m.m){const l=(((w.t*k.tempo-m.i/m.m)%1+1)%1)*m.m;return l<1?contraction(l,k):-1}return contraction(((w.t*k.tempo+m.off)%1+1)%1,k)};
@@ -144,6 +147,10 @@
    {name:'גוף 4',nodes:[{x:400.0,y:346.5},{x:436.8,y:272.1},{x:474.8,y:346.5},{x:353.8,y:271.4},{x:372.4,y:190.5},{x:517.5,y:291.5},{x:536.1,y:210.6}],edges:[{a:0,b:1},{a:1,b:2},{a:1,b:3},{a:3,b:4},{a:1,b:5},{a:5,b:6}],ch:{tempo:1.3,step:.42,squeeze:.34,hold:.1,lean:0,sway:18,nod:0,grip:1,look:0,flop:0}},
    {name:'גוף 5',nodes:[{x:400.0,y:346.5},{x:442.1,y:274.9},{x:525.1,y:274.9},{x:566.5,y:346.5},{x:525.1,y:191.9},{x:607.8,y:197.9},{x:648.8,y:270.1}],edges:[{a:0,b:1},{a:1,b:2},{a:2,b:3},{a:2,b:4},{a:4,b:5},{a:5,b:6}],ch:{tempo:1.9,step:.21,squeeze:.5,hold:.1,lean:0,sway:12,nod:0,grip:1,look:15,flop:0}},
    {name:'גוף 6',nodes:[{x:400.0,y:346.5},{x:453.3,y:282.9},{x:506.6,y:346.5},{x:413.2,y:210.2},{x:505.3,y:218.2}],edges:[{a:0,b:1},{a:1,b:2},{a:1,b:3},{a:1,b:4}],ch:{tempo:1,step:.6,squeeze:.46,hold:.1,lean:3,sway:14,nod:0,grip:.72,look:0,flop:.1}}];
+
+  // Drawn at stick 83: scaled to L about the feet's centre and the floor.
+  BANK.forEach(b=>{const fy=FLOOR-T/2,f=b.nodes.filter(n=>Math.abs(n.y-fy)<1),cx=f.reduce((a,n)=>a+n.x,0)/f.length,s=L/L0;
+    b.nodes=b.nodes.map(n=>({x:cx+(n.x-cx)*s,y:fy-(fy-n.y)*s}))});
 
   // Character within Hadar's ranges (spec §11.6, 10 Dec). Twitch and nods
   // per step are not used on the site. Step size follows tempo the opposite way.

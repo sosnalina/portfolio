@@ -31,7 +31,7 @@
   var RETRY_UP = 6;      // seconds before a failed get-up tries again (spec, sandbox)
   var UP_TRIES = 2;      // then it bursts (Hadar, 10 Dec: a body that can't get up bursts, another comes on)
   // Breaking (spec §9.2, build step 7).
-  var STALL_T = 12, STALL_PX = 15; // tried to walk 12 s, moved under 15 px: bursts (spec §9.2)
+  var STALL_T = 12, STALL_PX = 15 * JB.L / 83; // tried to walk 12 s, moved under 15 px at stick 83 (scaled): bursts (spec §9.2)
   var BURST_WAIT = 1;    // lies still this long after its last failed try, then bursts (start value, by eye)
   var BURST_UP = [260, 420], BURST_OUT = [60, 180], BURST_SPIN = 6; // the throw: px/s up, px/s outward, rad/s at most (start values, by eye)
   var GRAV = 1800;       // px/s², the engine's own gravity
