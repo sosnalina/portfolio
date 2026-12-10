@@ -35,6 +35,7 @@
   var BURST_WAIT = 1;    // lies still this long after its last failed try, then bursts (start value, by eye)
   var BURST_UP = [260, 420], BURST_OUT = [60, 180], BURST_SPIN = 6; // the throw: px/s up, px/s outward, rad/s at most (start values, by eye)
   var GRAV = 1800;       // px/s², the engine's own gravity
+  var DROP = 2 / 3;      // landing from this share of the screen's height or more bursts it (Hadar, 10 Dec: a third doesn't, two thirds does)
   // Colours (home spec §7.1). Never the Bill Pay green.
   var STICKS = ["#ffffff", "#393a3d", "#fccb5a", "#f7cac9", "#dccebc", "#456efe", "#e45d5a"];
   var JOINTS = ["#456efe", "#dccebc", "#fccb5a", "#f7cac9", "#393a3d", "#ffffff"];
@@ -88,6 +89,7 @@
 
   function span(c) { var lo = 1e9, hi = -1e9; c.e.P.forEach(function (q) { lo = Math.min(lo, q.x); hi = Math.max(hi, q.x); }); return { lo: lo - T / 2, hi: hi + T / 2 }; }
   function vspan(c) { var lo = 1e9, hi = -1e9; c.e.P.forEach(function (q) { lo = Math.min(lo, q.y); hi = Math.max(hi, q.y); }); return { lo: lo - T / 2, hi: hi + T / 2 }; }
+  function bottom(c) { var b = -1e9; c.e.P.forEach(function (q) { b = Math.max(b, q.y); }); return b; }
   function width(c) { var s = span(c); return s.hi - s.lo; }
   function centre(c) { return c.e.P.reduce(function (a, q) { return a + q.x; }, 0) / c.e.P.length; }
   function inView(c) { var s = span(c); return s.hi > env.cam && s.lo < env.cam + env.Wd; }
@@ -344,7 +346,13 @@
     if (c.e.free) c.e.P.forEach(function (q) { var lo = T / 2, hi = env.WW - T / 2; if (q.x < lo) { q.x = lo; q.px = lo; } if (q.x > hi) { q.x = hi; q.px = hi; } });
     // A thrown body flies until it touches something; for a moment after
     // that its grip and speed cap stay off, so it lands rather than sticks.
-    if (c.fly && c.e.P.some(function (q) { return q.y >= q.s - 1.5; })) { c.fly = false; c.freeT = clock + .3; }
+    // Landing from a height (Hadar, 10 Dec): the fall is measured from the
+    // highest the body's bottom got in the air to where it lands.
+    if (c.fly) c.apex = Math.min(c.apex, bottom(c));
+    if (c.fly && c.e.P.some(function (q) { return q.y >= q.s - 1.5; })) {
+      c.fly = false; c.freeT = clock + .3;
+      if (bottom(c) - c.apex >= DROP * env.Hd) c.smash = true;
+    }
   }
 
   // ---------- Drag and throw (build steps 2–3) ----------
@@ -363,13 +371,13 @@
   function grab(m) {
     var g = nearJoint(m);
     if (!g) return false;
-    hand.c = g.c; hand.at = { x: m.x, y: m.y }; g.c.held = g.i; g.c.fly = false; g.c.restT = 0;
+    hand.c = g.c; hand.at = { x: m.x, y: m.y }; g.c.held = g.i; g.c.fly = false; g.c.restT = 0; g.c.smash = false;
     return true;
   }
   function pointer(m) { if (m) hand.at = { x: m.x, y: m.y }; }
   function release() {
     var c = hand.c; if (!c) return;
-    hand.c = null; c.held = -1; c.fly = true; c.tries = 0;
+    hand.c = null; c.held = -1; c.fly = true; c.tries = 0; c.apex = bottom(c);
     // Let go out of sight of nothing: a creature dropped on screen is let in.
     if (!c.adm && inView(c)) { c.adm = true; c.inAt = clock; }
   }
@@ -424,8 +432,9 @@
   }
 
   // ---------- Breaking (build step 7, spec §9.2) ----------
-  // A body that has used its get-up tries, or has tried to walk 12 s in
-  // sight and moved under 15 px, bursts. Every stick becomes a loose stick
+  // A body that lands from two thirds of the screen's height or more, has
+  // used its get-up tries, or has tried to walk 12 s in sight and moved
+  // under 15 px, bursts. Every stick becomes a loose stick
   // and every joint a ball, thrown a little up and outward from the body's
   // centre; from there only gravity moves them. Sticks pass through the
   // floor and fall off the screen. Balls land and stay (hidden for now:
@@ -485,7 +494,7 @@
     crowdT -= dt; if (crowdT <= 0) { crowdT = .5; crowd(); }
     places();
     crs.slice().forEach(function (c) {
-      if (stuck(c, dt)) { burst(c); return; }
+      if (c.smash || stuck(c, dt)) { burst(c); return; }
       if (busy(c)) setState(c, "stand", 1);
       else if (c.fallen) { setState(c, "stand", 1); if (clock >= c.freeT) getUp(c, dt); if (crs.indexOf(c) < 0) return; }
       else if (c.adm) admitted(c);
