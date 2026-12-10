@@ -147,6 +147,7 @@ The carve judges by what connects to what, and a carved creature gets up into it
 
 ### 11.5 Adding and turning parts
 - A new stick joins the posture of the body it joins. Standing body: it stays where the visitor let go (subject to 11.4's limit). Lying body: it falls. Then the body reads itself (§1).
+- **Angle of a new stick (Hadar, 10 Dec):** a ball joins by a new stick (§9.2; `home-page-spec.md` §7.1 Balls). The stick leaves the joint toward the side the ball came from, length 83, and the ball becomes its tip. A loose part that joins keeps the angle it touched at. In the sandbox, dragging from a joint stands in for the ball.
 - Checked: caterpillar + a stick up → falls, a chain of 4, crawls; pincer + a stick on top → stays, a Y; trotter + a neck → stays; trotter + 3 sticks sideways → sinks, the tip becomes a foot; a stick on a lying worm's middle → falls, the body gets up (§3 last row).
 - **Turning a part:** a visitor may grab a joint and turn the part beyond it. On release this counts as a structural change (replaces §1 "a fall is not a change" for this case): the body settles and reads itself in the new pose. If it ends lying, it tries to get up twice, then reads itself as it lies (§7).
 
