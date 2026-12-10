@@ -1362,7 +1362,7 @@
   // ---------- Pointer events ----------
 
   function toWorld(e) { return { x: e.clientX / s + cam, y: e.clientY / s }; }
-  function onFixedLayer(e) { return e.target.closest && e.target.closest(".home-fixed-stage > *, .joints-fall-panel"); }
+  function onFixedLayer(e) { return e.target.closest && e.target.closest(".home-fixed-stage > *"); }
 
   function listen() {
     window.addEventListener("pointermove", function (e) {
@@ -1390,56 +1390,6 @@
     });
     document.documentElement.addEventListener("pointerleave", function () { mouse = null; drop(); });
     window.addEventListener("blur", function () { mouse = null; drop(); });
-  }
-
-  // ---------- TEMPORARY picker (Hadar, 9 Dec) ----------
-  // Switch each creature on or off, and set how much free floor a newcomer
-  // needs. Deleted once Hadar has picked.
-
-  function restart() {
-    var q = new URLSearchParams(location.search);
-    q.set("cr", chosen.join(",")); q.set("need", Math.round(need * 100));
-    q.delete("fall"); q.delete("joined");
-    history.replaceState(null, "", location.pathname + "?" + q.toString());
-    if (window.siteLenis) window.siteLenis.scrollTo(0, { immediate: true }); else window.scrollTo(0, 0);
-    measure(); later();
-    panelState();
-  }
-
-  var panel;
-  function panelState() {
-    panel.querySelectorAll("[data-creature]").forEach(function (btn) { btn.setAttribute("aria-pressed", chosen.indexOf(btn.dataset.creature) >= 0 ? "true" : "false"); });
-    panel.querySelector("[data-need]").value = Math.round(need * 100);
-    panel.querySelector("[data-need-out]").textContent = Math.round(need * 100) + "%";
-  }
-
-  function makePanel() {
-    panel = document.createElement("div");
-    panel.className = "joints-fall-panel";
-    var names = { "9": "Penguin", "6": "Flat worm", "5": "Trotter", "7": "Heron", "1": "Inchworm", "4": "Neck" };
-    panel.innerHTML = ALL.map(function (id) { return '<button type="button" data-creature="' + id + '">' + id + " " + names[id] + "</button>"; }).join("") +
-      '<label>Free floor <input type="range" min="10" max="90" step="5" data-need aria-label="Free floor a newcomer needs"> <span data-need-out></span></label>' +
-      '<button type="button" data-fall-restart>Start over</button>';
-    document.body.appendChild(panel);
-    panel.addEventListener("click", function (e) {
-      var m = e.target.closest("[data-creature]");
-      if (m) {
-        var id = m.dataset.creature;
-        if (chosen.indexOf(id) >= 0) remove(chosen, id); else chosen = ALL.filter(function (x) { return x === id || chosen.indexOf(x) >= 0; });
-        restart();
-      }
-      if (e.target.closest("[data-fall-restart]")) restart();
-    });
-    // The slider takes effect at once; it doesn't restart the scene.
-    panel.querySelector("[data-need]").addEventListener("input", function (e) {
-      need = +e.target.value / 100;
-      // Those waiting outside look again soon.
-      crs.forEach(function (c) { if (!c.adm && !c.peek) c.retry = Math.min(c.retry, .5 + rnd() * 1.5); });
-      panel.querySelector("[data-need-out]").textContent = e.target.value + "%";
-      var q = new URLSearchParams(location.search); q.set("need", e.target.value);
-      history.replaceState(null, "", location.pathname + "?" + q.toString());
-    });
-    panelState();
   }
 
   // TEMPORARY: read-only state for checking from the console.
@@ -1481,7 +1431,7 @@
     if (!cv) return;
     ctx = cv.getContext("2d");
     ready = true;
-    measure(); later(); makePanel(); listen();
+    measure(); later(); listen();
     requestAnimationFrame(loop);
   }
 
