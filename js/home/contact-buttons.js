@@ -10,8 +10,9 @@
   // - Open and close morph the box's width (CSS .is-morphing), so the
   //   neighbours are pushed along. Leaving the viewport closes instantly.
   var ADDRESS = 'sosnalina@gmail.com';
-  // Check draw (240ms) + standard hold (animation standard §3, 0.5s).
-  var COPIED_CLOSE_MS = 740;
+  // Check draw (240ms) + hold 0.75s (Hadar, 11 Dec: a touch longer than
+  // the standard 0.5s).
+  var COPIED_CLOSE_MS = 990;
 
   var block = document.querySelector('[data-contact-block]');
   if (!block) return;
