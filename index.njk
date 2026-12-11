@@ -46,9 +46,9 @@ scripts:
       <span class="top-bar__separator" aria-hidden="true">/</span>
       <span class="top-bar__weather-reading">
         <span data-top-bar="temperature"></span>
-        {# Placeholder icon until Hadar's weather icon set exists (spec Unresolved). #}
-        <svg class="top-bar__weather-icon" data-top-bar="weather-icon" viewBox="0 0 12 12" aria-hidden="true">
-          <circle cx="6" cy="6" r="4.5" />
+        {# Placeholder circle: shown only for an unknown WMO code; top-bar.js swaps in the state's icon (spec §3.1). #}
+        <svg class="top-bar__weather-icon" data-top-bar="weather-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
         </svg>
       </span>
     </span>

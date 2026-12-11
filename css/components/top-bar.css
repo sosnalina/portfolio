@@ -59,14 +59,19 @@
   letter-spacing: normal;
 }
 
-/* Placeholder icon (Figma "Weather icon (placeholder)", 2590:3017) until
-   Hadar's icon set exists. */
+/* Weather icon (Figma instance in Top bar, 2684:58815): Untitled UI line
+   icons, swapped in by js/home/top-bar.js per weather state; the markup's
+   circle is the placeholder for an unknown code. 12px, 1px primitive/black
+   stroke: both share a 24 viewBox, so stroke-width 2 renders at 1px and
+   scales with the page like the text. */
 .top-bar__weather-icon {
   width: var(--top-bar-weather-icon-size);
   height: var(--top-bar-weather-icon-size);
   fill: none;
   stroke: currentColor;
-  stroke-width: 1;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 @media (max-width: 600px) {
