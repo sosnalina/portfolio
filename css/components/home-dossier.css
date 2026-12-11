@@ -209,17 +209,20 @@
   gap: var(--spacing-8);
 }
 
-/* The box. Closed: 36 × 36, icon centred (8 to the edge). */
+/* The box. Content is anchored left at 8 in every state, so the icon never
+   moves: closed, 8 + 20 + 8 = 36 centres it; open, the detail sits beside it
+   (phone) or in its place (email). Nothing is display-toggled on open or
+   close: the box's width clips the content and opacity fades it, so there is
+   no jump. */
 .home-previously__contact {
   position: relative;
   box-sizing: border-box;
-  min-width: var(--home-previously-contact-size);
   height: var(--home-previously-contact-size);
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--spacing-8);
-  padding: 0;
+  padding: 0 var(--spacing-8);
   border: 1px solid var(--primitive-grey-medium);
   border-radius: var(--home-previously-contact-radius);
   overflow: hidden;
@@ -229,43 +232,27 @@
   cursor: pointer;
 }
 
-/* Open / close: the box's width morphs (js sets the start and end widths),
-   so the neighbours are pushed along with it. Width rather than transform
-   because the neighbours must move: one small element, 260ms. */
+/* The 36 includes the border, like Figma's box. */
+.home-previously__contact,
+.home-previously__contact[data-state="closed"] {
+  width: var(--home-previously-contact-size);
+}
+
+.home-previously__contact--email:not([data-state="closed"]) {
+  width: var(--home-previously-contact-email-open-width);
+  justify-content: space-between;
+}
+
+.home-previously__contact--phone[data-state="open"] {
+  width: max-content;
+  cursor: default;
+}
+
+/* Open / close: the width morphs (js sets the start and end widths), so the
+   neighbours are pushed along. Width rather than transform because the
+   neighbours must move: one small element, 260ms. */
 .home-previously__contact.is-morphing {
   transition: width var(--duration-contact-morph) var(--ease-contact-morph);
-}
-
-/* What appears inside fades in: the detail as the box grows, the icon as it
-   shrinks back (the phone's icon stays put when it opens). */
-.home-previously__contact[data-state="closed"].is-morphing .home-previously__contact-icon,
-.home-previously__contact.is-morphing .home-previously__contact-detail,
-.home-previously__contact.is-morphing .home-previously__contact-copy {
-  animation: home-contact-fade-in var(--duration-contact-fade) var(--ease-contact-enter) both;
-}
-
-@keyframes home-contact-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* Copied: the check draws in. */
-[data-state="copied"] .home-previously__contact-check path {
-  stroke-dasharray: var(--home-previously-check-length);
-  animation: home-contact-check-draw var(--duration-contact-check) var(--ease-contact-enter) both;
-}
-
-@keyframes home-contact-check-draw {
-  from { stroke-dashoffset: var(--home-previously-check-length); }
-  to { stroke-dashoffset: 0; }
-}
-
-/* Reduced motion: states still change (and Copied still closes), with no
-   morph, fade or drawing. */
-@media (prefers-reduced-motion: reduce) {
-  .home-previously__contact.is-morphing { transition: none; }
-  .home-previously__contact.is-morphing *,
-  [data-state="copied"] .home-previously__contact-check path { animation: none; }
 }
 
 .home-previously__contact-icon {
@@ -274,12 +261,10 @@
   height: var(--home-previously-icon-size);
 }
 
-/* Email and phone: the toggle and copy are plain buttons inside the box. */
 .home-previously__contact-toggle,
 .home-previously__contact-copy {
   display: flex;
   align-items: center;
-  justify-content: center;
   padding: 0;
   border: 0;
   background: none;
@@ -287,12 +272,17 @@
   cursor: pointer;
 }
 
+/* Email's icon is a button laid over the whole box, icon at the same 8. */
 .home-previously__contact-toggle {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  justify-content: flex-start;
+  padding-left: var(--spacing-8);
 }
 
 .home-previously__contact-detail {
+  flex: none;
   font: var(--text-previously-contact-detail);
   white-space: nowrap;
 }
@@ -310,6 +300,7 @@
 }
 
 .home-previously__contact-copy {
+  justify-content: center;
   font: var(--text-previously-contact-action);
 }
 
@@ -330,27 +321,54 @@
   clip-path: inset(50%);
 }
 
-/* States. Default (closed): only the icon shows. */
+/* Fades. Opening: the detail fades in as the box grows, and email's icon
+   fades out under it. Closing: the reverse. */
+.home-previously__contact-detail,
+.home-previously__contact-copy-slot,
+.home-previously__contact--email .home-previously__contact-icon {
+  transition: opacity var(--duration-contact-fade) var(--ease-contact-enter),
+    visibility 0s;
+}
+
 [data-state="closed"] .home-previously__contact-detail,
 [data-state="closed"] .home-previously__contact-copy-slot,
+.home-previously__contact--email:not([data-state="closed"]) .home-previously__contact-icon {
+  opacity: 0;
+}
+
+/* Hidden pieces can't be clicked or tabbed to once they have faded. */
+[data-state="closed"] .home-previously__contact-copy-slot {
+  visibility: hidden;
+  transition: opacity var(--duration-contact-fade) var(--ease-contact-enter),
+    visibility 0s var(--duration-contact-fade);
+}
+
+.home-previously__contact--email:not([data-state="closed"]) .home-previously__contact-toggle {
+  pointer-events: none;
+}
+
 [data-state="open"] .home-previously__contact-check,
 [data-state="copied"] .home-previously__contact-copy {
   display: none;
 }
 
-.home-previously__contact--email:not([data-state="closed"]) {
-  width: var(--home-previously-contact-email-open-width);
-  justify-content: space-between;
-  padding-inline: var(--spacing-8);
+/* Copied: the check draws in. */
+[data-state="copied"] .home-previously__contact-check path {
+  stroke-dasharray: var(--home-previously-check-length);
+  animation: home-contact-check-draw var(--duration-contact-check) var(--ease-contact-enter) both;
 }
 
-.home-previously__contact--email:not([data-state="closed"]) .home-previously__contact-toggle {
-  display: none;
+@keyframes home-contact-check-draw {
+  from { stroke-dashoffset: var(--home-previously-check-length); }
+  to { stroke-dashoffset: 0; }
 }
 
-.home-previously__contact--phone[data-state="open"] {
-  padding-inline: var(--spacing-8);
-  cursor: default;
+/* Reduced motion: states still change (and Copied still closes), with no
+   morph, fade or drawing. */
+@media (prefers-reduced-motion: reduce) {
+  .home-previously__contact,
+  .home-previously__contact * { transition: none !important; }
+  [data-state="copied"] .home-previously__contact-check path { animation: none; }
 }
 
 /* Right column: roles between hairlines, then the resume link. */

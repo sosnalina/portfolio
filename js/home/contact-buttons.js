@@ -10,9 +10,9 @@
   // - Open and close morph the box's width (CSS .is-morphing), so the
   //   neighbours are pushed along. Leaving the viewport closes instantly.
   var ADDRESS = 'sosnalina@gmail.com';
-  // Check draw (240ms) + hold 0.75s (Hadar, 11 Dec: a touch longer than
-  // the standard 0.5s).
-  var COPIED_CLOSE_MS = 990;
+  // Check draw (240ms) + hold 1s (Hadar, 11 Dec: longer than the
+  // standard 0.5s, twice).
+  var COPIED_CLOSE_MS = 1240;
 
   var block = document.querySelector('[data-contact-block]');
   if (!block) return;
@@ -40,6 +40,8 @@
     endMorph(el);
     el.dataset.state = state;
     expanderOf(el).setAttribute('aria-expanded', state === 'closed' ? 'false' : 'true');
+    // Email's icon button sits under the open box: keep it out of the tab order.
+    if (el === email) expanderOf(el).tabIndex = state === 'closed' ? 0 : -1;
     if (!animate) return;
     var to = el.offsetWidth;
     if (from === to) return;
