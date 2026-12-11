@@ -148,6 +148,8 @@
   --home-previously-contact-copy-slot: 30px;
   --home-previously-contact-check-height: 12px;
   --home-previously-phone-tracking: 0.5px;
+  /* Length of the check's path, for drawing it in (path ≈ 19.3 long). */
+  --home-previously-check-length: 20;
   --home-previously-roles-width: 505px;
   /* Lines, rows and the resume link are spread evenly down the column. */
   --home-previously-roles-gap: 26.93px;
@@ -220,10 +222,50 @@
   padding: 0;
   border: 1px solid var(--primitive-grey-medium);
   border-radius: var(--home-previously-contact-radius);
+  overflow: hidden;
   background: none;
   color: var(--primitive-black);
   font: inherit;
   cursor: pointer;
+}
+
+/* Open / close: the box's width morphs (js sets the start and end widths),
+   so the neighbours are pushed along with it. Width rather than transform
+   because the neighbours must move: one small element, 260ms. */
+.home-previously__contact.is-morphing {
+  transition: width var(--duration-contact-morph) var(--ease-contact-morph);
+}
+
+/* What appears inside fades in: the detail as the box grows, the icon as it
+   shrinks back (the phone's icon stays put when it opens). */
+.home-previously__contact[data-state="closed"].is-morphing .home-previously__contact-icon,
+.home-previously__contact.is-morphing .home-previously__contact-detail,
+.home-previously__contact.is-morphing .home-previously__contact-copy {
+  animation: home-contact-fade-in var(--duration-contact-fade) var(--ease-contact-enter) both;
+}
+
+@keyframes home-contact-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Copied: the check draws in. */
+[data-state="copied"] .home-previously__contact-check path {
+  stroke-dasharray: var(--home-previously-check-length);
+  animation: home-contact-check-draw var(--duration-contact-check) var(--ease-contact-enter) both;
+}
+
+@keyframes home-contact-check-draw {
+  from { stroke-dashoffset: var(--home-previously-check-length); }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Reduced motion: states still change (and Copied still closes), with no
+   morph, fade or drawing. */
+@media (prefers-reduced-motion: reduce) {
+  .home-previously__contact.is-morphing { transition: none; }
+  .home-previously__contact.is-morphing *,
+  [data-state="copied"] .home-previously__contact-check path { animation: none; }
 }
 
 .home-previously__contact-icon {

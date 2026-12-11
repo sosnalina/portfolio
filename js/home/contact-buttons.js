@@ -1,14 +1,17 @@
 (function () {
-  // Ways to find me (home-page-spec §9.1, Hadar 10 Dec). Static build: state
-  // changes are instant. Motion (the check drawing in, the close after
-  // Copied) is a separate gate and is not here yet.
+  // Ways to find me (home-page-spec §9.1, Hadar 10–11 Dec).
   //
-  // - Email: one click opens AND copies the address. Copy copies again and
-  //   shows the check in place of "Copy". Width never changes.
+  // - Email: one click opens AND copies the address. Copy copies again; the
+  //   check draws in where "Copy" was, holds, then the button closes. Width
+  //   never changes between Open and Copied.
   // - Phone: click opens to icon + number. No copy.
   // - One open at a time. An open button stays open until another button is
   //   clicked or the block leaves the viewport (ViewportGate onExit).
+  // - Open and close morph the box's width (CSS .is-morphing), so the
+  //   neighbours are pushed along. Leaving the viewport closes instantly.
   var ADDRESS = 'sosnalina@gmail.com';
+  // Check draw (240ms) + standard hold (animation standard §3, 0.5s).
+  var COPIED_CLOSE_MS = 740;
 
   var block = document.querySelector('[data-contact-block]');
   if (!block) return;
@@ -16,18 +19,47 @@
   var email = block.querySelector('[data-contact="email"]');
   var phone = block.querySelector('[data-contact="phone"]');
   var status = email.querySelector('.home-previously__contact-status');
+  var closeTimer = 0;
 
-  function setState(el, state) {
-    el.dataset.state = state;
-    var expander = el === email ? el.querySelector('.home-previously__contact-toggle') : el;
-    expander.setAttribute('aria-expanded', state === 'closed' ? 'false' : 'true');
+  function expanderOf(el) {
+    return el === email ? el.querySelector('.home-previously__contact-toggle') : el;
   }
 
-  function closeAll(except) {
-    [email, phone].forEach(function (el) {
-      if (el !== except) setState(el, 'closed');
+  function endMorph(el) {
+    el.classList.remove('is-morphing');
+    el.style.width = '';
+  }
+
+  // Changes the state; when animate is set and the width changes, morphs from
+  // the old width to the new one. offsetWidth is the layout width, unaffected
+  // by the page's scale transform.
+  function setState(el, state, animate) {
+    if (el.dataset.state === state) return;
+    var from = el.offsetWidth;
+    endMorph(el);
+    el.dataset.state = state;
+    expanderOf(el).setAttribute('aria-expanded', state === 'closed' ? 'false' : 'true');
+    if (!animate) return;
+    var to = el.offsetWidth;
+    if (from === to) return;
+    el.style.width = from + 'px';
+    void el.offsetWidth; // commit the start width before the transition
+    el.classList.add('is-morphing');
+    el.style.width = to + 'px';
+  }
+
+  [email, phone].forEach(function (el) {
+    el.addEventListener('transitionend', function (e) {
+      if (e.target === el && e.propertyName === 'width') endMorph(el);
     });
-    status.textContent = '';
+  });
+
+  function closeAll(except, animate) {
+    clearTimeout(closeTimer);
+    [email, phone].forEach(function (el) {
+      if (el !== except) setState(el, 'closed', animate);
+    });
+    if (except !== email) status.textContent = '';
   }
 
   function copyAddress() {
@@ -36,33 +68,35 @@
   }
 
   email.querySelector('.home-previously__contact-toggle').addEventListener('click', function () {
-    closeAll(email);
-    setState(email, 'open');
+    closeAll(email, true);
+    setState(email, 'open', true);
     copyAddress().then(function () { status.textContent = 'Email address copied'; }, function () {});
   });
 
   email.querySelector('.home-previously__contact-copy').addEventListener('click', function () {
     copyAddress().then(function () {
-      setState(email, 'copied');
+      setState(email, 'copied', false);
       status.textContent = 'Email address copied';
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(function () { setState(email, 'closed', true); }, COPIED_CLOSE_MS);
     }, function () {});
   });
 
   phone.addEventListener('click', function () {
     if (phone.dataset.state === 'open') return;
-    closeAll(phone);
-    setState(phone, 'open');
+    closeAll(phone, true);
+    setState(phone, 'open', true);
   });
 
   // LinkedIn and WhatsApp: clicking another button closes the open one.
   block.querySelectorAll('[data-contact="link"]').forEach(function (a) {
-    a.addEventListener('click', function () { closeAll(null); });
+    a.addEventListener('click', function () { closeAll(null, true); });
   });
 
   if (window.ViewportGate) {
     window.ViewportGate.observe(block, {
       onEnter: function () {},
-      onExit: function () { closeAll(null); }
+      onExit: function () { closeAll(null, false); }
     });
   }
 })();

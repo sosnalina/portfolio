@@ -30,7 +30,6 @@ Rolling spec. Holds only Hadar's decisions and sourced values. Positions locked 
 - Previously titles: Syte and Uxpert titles in Figma differ from the CV.
 - Previously bio text in Figma frame 18 is placeholder copied from someone else's portfolio.
 - Ways to find me on mobile: does tapping Email open the mail app or copy? (Mobile layout doesn't exist yet.)
-- Ways to find me motion: the check drawing in, and the close after Copied. Separate gate after the static build.
 - Minimum viewport height (work unit collides with nav below ~700px at current sizes).
 - **The added stick is in code only.** `joints-layout.js` has one stick (blue, 659,666 → 710,594 on the artboard) that is not in Figma frame `2634:5791` (Hadar, 9 Dec: Claude picks the place). Figma needs it, or the code drops it.
 - **9 Dec QA, still to fix (Hadar):** creatures somersault into the air while getting up from the pile (see below); they get stuck in each other on the way; the flat worm should walk like a caterpillar (arching), not slide flat, and must not tremble when it meets another; a worm given a ball stops walking, slides and heads the wrong way; the trotter trembles; creatures are slow to reach mid-screen. Penguin and neck walk well.
@@ -209,6 +208,7 @@ Approved reference: `briefs/home/joints-creatures-reference.md` (code wins over 
 - Phone: click opens to icon + "+972 54-644-0784" (Literata Light 12, letter-spacing 0.5, deliberate), 146 wide. No copy.
 - An open button pushes its neighbours (no floating, no hover-open). One open at a time. It stays open until another button is clicked or it leaves the viewport.
 - Widest row: Email open = 178 + 3×36 + 3×8 = 310, exactly the column.
+- Motion (Hadar left it to Claude, 11 Dec; click-triggered UI, so the 300ms ceiling applies): open and close morph the width, 260ms, `cubic-bezier(0.77, 0, 0.175, 1)`, neighbours pushed along; the detail (or the icon, on close) fades in 180ms, `cubic-bezier(0.23, 1, 0.32, 1)`. Copied: the check draws in 240ms, holds 0.5s, then the button closes with the same morph. Leaving the viewport closes instantly. Reduced motion: states change instantly and Copied still closes.
 
 ## 10. Responsive
 - Figma templates use constraints: top bar pinned top-left, nav pinned bottom-left, landing text pinned to the nav, work unit centred. Resizing the frame height shows the behaviour.

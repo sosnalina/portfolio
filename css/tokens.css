@@ -156,6 +156,14 @@
   --delay-section-header-heading: 80ms;
   --delay-section-header-subheading: 380ms;
   --distance-section-header-rise: var(--spacing-24);
+
+  /* Ways to find me (home-page-spec §9.1). Click-triggered UI, so the 300ms
+     ceiling applies (animation standard §0). Curves from the standard §2. */
+  --ease-contact-morph: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-contact-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-contact-morph: 260ms;
+  --duration-contact-fade: 180ms;
+  --duration-contact-check: 240ms;
 }
 
 @media (max-width: 600px) {
