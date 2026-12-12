@@ -36,6 +36,14 @@
   --primitive-green-deep: #126f05; /* Bill Pay dossier label, node 2591:28331 */
   --primitive-blue: #456efe; /* Personetics dossier label + nav underline, node 2591:29109 */
   --primitive-red-soft: #e45d5a; /* Previously "Full resume" link, node 2633:32671 (untokenized in Figma) */
+  /* Creature colours: the landing drawing's (Figma frame "מסגרת", js/home/joints-layout.js); envelope edge from Hadar's sandbox, 11 Dec */
+  --primitive-creature-yellow: #fccb5a;
+  --primitive-creature-pink: #f7cac9;
+  --primitive-creature-beige: #dccebc;
+  --primitive-creature-green: #99ab84;
+  --primitive-creature-crimson: #d53753;
+  --primitive-creature-navy: #062181;
+  --primitive-hull-stroke: rgba(110, 100, 220, 0.12);
 
   --spacing-4: 4px;
   --spacing-8: 8px;

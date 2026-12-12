@@ -278,6 +278,20 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
   width: 100vw;
   height: 100vh;
   pointer-events: none;
+  /* Landing hull colours (js/home/landing-hull.js): the creatures' colours,
+     those of the landing drawing (Hadar, 12 Dec). */
+  --landing-hull-fill: var(--primitive-white);
+  --landing-hull-stroke: var(--primitive-hull-stroke);
+  --landing-hull-ball-black: var(--primitive-black);
+  --landing-hull-ball-white: var(--primitive-white);
+  --landing-hull-ball-blue: var(--primitive-blue);
+  --landing-hull-ball-red: var(--primitive-red-soft);
+  --landing-hull-ball-yellow: var(--primitive-creature-yellow);
+  --landing-hull-ball-pink: var(--primitive-creature-pink);
+  --landing-hull-ball-beige: var(--primitive-creature-beige);
+  --landing-hull-ball-green: var(--primitive-creature-green);
+  --landing-hull-ball-crimson: var(--primitive-creature-crimson);
+  --landing-hull-ball-navy: var(--primitive-creature-navy);
 }
 
 @media (max-width: 600px) {

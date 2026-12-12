@@ -95,15 +95,120 @@
   }
   var seen = {}; // bank shape → when one was last made
 
-  function spawn(en, landBalls) {
+  // The shares of the screen the first creatures stand at.
+  var OPENING = [.3, .5, .7];
+  // opts.built: the first creatures are made of the landing's balls
+  // (landing-hull.js, Hadar 12 Dec), so none is placed on stage here; they
+  // arrive through adopt(). The rest of the bank waits backstage as before.
+  function spawn(en, landBalls, opts) {
     env = en; crs = [];
     // The landing drawing's loose balls are handed over here and fall from
     // where they were drawn (home spec §7.1 Balls).
     bits = { sticks: [], rods: [], forming: [], flash: [], balls: (landBalls || []).map(function (b) { return { x: b.x, y: b.y - off(), vx: 0, vy: 0, r: b.r, col: b.col, rest: false }; }) };
-    [.3, .5, .7].forEach(function (f, i) { make(i, env.cam + env.Wd * f); });
+    var built = opts && opts.built;
+    if (!built) OPENING.forEach(function (f, i) { make(i, env.cam + env.Wd * f); });
     // The rest of the bank waits backstage and takes turns (at most 4 on screen).
     back = [];
-    for (var i = 3; i < JB.BANK.length; i++) { var n = crs.length; make(i, env.cam - 5000); if (crs.length > n) back.push(crs.pop()); }
+    for (var i = 0; i < JB.BANK.length && !(opts && opts.back === false); i++) {
+      if (built ? BUILT.indexOf(i) >= 0 : i < OPENING.length) continue;
+      var n = crs.length; make(i, env.cam - 5000); if (crs.length > n) back.push(crs.pop());
+    }
+  }
+
+  // ---------- Made of the landing's balls (landing-hull.js) ----------
+  // While the landing's balls are becoming creatures, nobody comes on from
+  // backstage: the floor is theirs.
+  // hold(false) is called when the last ball has found its creature; the
+  // floor stays theirs until every one of them has stood for a second (or
+  // burst), so no one walks in from the side while they are getting up.
+  var holding = false, building = false, built = [], builtAt = 0, HOLD_MAX = 12;
+  function hold(on) { if (on) { holding = true; building = true; } else { building = false; builtAt = clock; } }
+  function stood() {
+    if (!holding || building) return;
+    if (clock - builtAt > HOLD_MAX || built.every(function (c) { return crs.indexOf(c) < 0 || (!c.fallen && !c.reading && !c.ease && c.upT > 1); })) holding = false;
+  }
+  // The opening creatures' bodies, read ahead in the worker, so the hand-over
+  // never stalls the page.
+  var ready = {};
+  // The four creatures the landing's balls build (Hadar, 12 Dec: four, as
+  // many as the floor holds): the three the engine opens with, and the Y with
+  // a head (גוף 7), whose head ball joins after its body has formed.
+  var BUILT = [0, 1, 2, 6];
+  // A creature lies on the floor as its spine, the longest chain in it. Each
+  // other node is a limb on a spine node; its ball rolls in and joins it as
+  // the engine joins any ball (join()). Deeper branches are not built.
+  function spineOf(b) {
+    var n = b.nodes.length, adj = b.nodes.map(function () { return []; });
+    b.edges.forEach(function (e) { adj[e.a].push(e.b); adj[e.b].push(e.a); });
+    function far(from) { var d = adj.map(function () { return -1; }), prev = d.slice(), q = [from], i = 0; d[from] = 0;
+      while (i < q.length) { var u = q[i++]; adj[u].forEach(function (v) { if (d[v] < 0) { d[v] = d[u] + 1; prev[v] = u; q.push(v); } }); }
+      var best = from; d.forEach(function (x, k) { if (x > d[best] || (x === d[best] && k < best)) best = k; }); return { at: best, prev: prev }; }
+    var A = far(0).at, B = far(A), path = [], k = B.at;
+    while (k !== A) { path.push(k); k = B.prev[k]; } path.push(A);
+    if (path[0] > path[path.length - 1]) path.reverse();
+    var limbs = [];
+    for (var i = 0; i < n; i++) if (path.indexOf(i) < 0) {
+      var on = adj[i].filter(function (v) { return path.indexOf(v) >= 0; });
+      if (adj[i].length !== 1 || !on.length) return null;
+      limbs.push({ node: i, at: path.indexOf(on[0]) });
+    }
+    return { path: path, limbs: limbs,
+      body: { nodes: path.map(function (i) { return b.nodes[i]; }), edges: path.slice(1).map(function (_, k) { return { a: k, b: k + 1 }; }) } };
+  }
+  // cache (optional, the landing sandbox): readings kept between replays, so
+  // each body is read once.
+  function prepare(cache) {
+    BUILT.forEach(function (bi) {
+      var sp = spineOf(JB.BANK[bi]); if (!sp) return;
+      if (cache && cache[bi]) { ready[bi] = structuredClone(cache[bi]); return; }
+      var k = chOf(bi); engineLater(sp.body, k.ch, function (r) { ready[bi] = { k: k, r: r }; if (cache) cache[bi] = structuredClone(ready[bi]); });
+    });
+  }
+  function builds() {
+    return BUILT.map(function (bi) { var sp = spineOf(JB.BANK[bi]); return sp && { bi: bi, n: sp.path.length, edges: sp.body.edges, limbs: sp.limbs.map(function (l) { return { at: l.at }; }) }; }).filter(Boolean);
+  }
+  // A ball rolled loose: the engine's from here (page y in, engine y kept).
+  function addBall(b) { bits.balls.push({ x: b.x, y: b.y - off(), vx: b.vx, vy: b.vy, r: b.r, col: b.col, rest: false }); }
+  // A body lying where the balls built it. bi: a bank creature whose sticks
+  // are all there; its muscles carry it from where it lies to its stance and
+  // a fallen one kicks itself up (read(), getUp()). bi null: what was built
+  // when time ran out; one stick is a loose stick, more is a body the engine
+  // reads, and keeps only if it can walk (its own rule, as bornFrom()).
+  function adopt(a) {
+    var o = off(), fy = JB.FLOOR - T / 2;
+    var P = a.nodes.map(function (n) { var y = Math.min(n.y - o, fy); return { x: n.x, y: y, px: n.x - n.vx / 60, py: y - n.vy / 60, s: fy }; });
+    if (!a.edges.length) { P.forEach(function (q, i) { bits.balls.push({ x: q.x, y: q.y, vx: a.nodes[i].vx, vy: a.nodes[i].vy, r: T * JOINT_F / 2, col: a.nodes[i].col, rest: false }); }); return; }
+    var cols = a.edges.map(function (e) { return e.col; }), jcols = a.nodes.map(function (n) { return n.col; });
+    if (a.edges.length === 1) { bits.rods.push({ p: [P[a.edges[0].a], P[a.edges[0].b]], col: cols[0], jcols: [jcols[a.edges[0].a], jcols[a.edges[0].b]] }); return; }
+    var edges = a.edges.map(function (e) { return { a: e.a, b: e.b }; });
+    function live(k, r) {
+      var n = crs.length;
+      if (a.bi !== null) make(a.bi, 0, k, r);
+      else if (!r.still && r.v >= JB.WALKS) crs.push({ name: "built", born: true, idx: made++, ch: k.ch, e: r.w, edges: r.edges, tmax: Infinity, runIn: false, moves: 0, badMoves: 0,
+        coin: rnd(), dir: rnd() < .5 ? 1 : -1, state: "stand", t: 1.2, ph: rnd(), amp: 0, look: 0, lookT: 0, lt: 0, boost: 1, turnT: -9, fastT: -9, hold: false, fallen: false,
+        held: -1, fly: false, freeT: -9, restT: 0, tries: 0, upAt: 0, upT: 0, fwd: 0, stallT: 0, helper: null, helpee: null, helpReady: false,
+        adm: true, inAt: clock, lookUntil: 0, awayT: -9, awayDir: 1, peek: 0, peekT: 0, retry: 0, side: 1, home: 0, cx: 0 });
+      if (crs.length === n) { burstBuilt(P, edges, cols, jcols); return; } // can't walk: its parts fly off, as any burst body
+      var c = crs[crs.length - 1], x = P.reduce(function (s, q) { return s + q.x; }, 0) / P.length;
+      c.wdir = c.wdir || c.dir; c.home = c.cx = x; c.cols = cols; c.jcols = jcols; c.size = edges.length;
+      c.e = { P: P };
+      read(c, r);
+      built.push(c);
+      // Its limbs' balls, lying against their joints, join now (join()).
+      (a.limbs || []).forEach(function (l) {
+        var b = { x: l.ball.x, y: Math.min(l.ball.y - o, JB.FLOOR - l.ball.r), vx: 0, vy: 0, r: T * JOINT_F / 2, col: l.ball.col, rest: false };
+        b.stickCol = l.stick; bits.balls.push(b); join(c, l.at, b);
+      });
+    }
+    if (a.bi !== null && ready[a.bi]) { var R = ready[a.bi]; delete ready[a.bi]; live(R.k, R.r); }
+    else {
+      var k = a.bi !== null ? chOf(a.bi) : { ch: JB.character(1 + Math.floor(rnd() * 1000)) };
+      engineLater({ nodes: P.map(function (q) { return { x: q.x, y: q.y }; }), edges: edges }, k.ch, function (r) { live(k, r); });
+    }
+  }
+  function burstBuilt(P, edges, cols, jcols) {
+    var c = { e: { P: P }, edges: edges, cols: cols, jcols: jcols, dir: 1 };
+    crs.push(c); burst(c);
   }
 
   // ---------- Reading the body ----------
@@ -279,6 +384,7 @@
     });
   }
   function onStage() {
+    if (holding) return;
     makeMore();
     if (!back.length || !still()) return;
     if (crs.some(function (o) { return !o.adm || o.runIn; })) return;
@@ -620,6 +726,7 @@
     b.x = x0; b.y = y0; b.vx = (tx - x0) / t; b.vy = -vy; b.rest = false; b.thrown = false; b.incoming = true; b.through = !!through;
   }
   function flyIn(dt) {
+    if (holding) return; // the landing's balls are still becoming creatures
     if (Math.abs(env.sv) > .5) { firstDone = false; queue = []; return; } // a new screen is coming
     if (!still()) return;
     // Arriving: the first balls, ahead of the creatures.
@@ -955,7 +1062,9 @@
     c.e.sticks.push(st); c.e.post.push(po);
     c.grow = { from: d, len: d, st: st, po: po };
     c.edges = c.edges.concat([{ a: i, b: n }]); c.size = c.edges.length;
-    c.cols.push(STICKS[(c.cols.length * 3 + c.idx) % STICKS.length]);
+    // A new stick takes a colour the body has no stick of yet (Hadar, 12 Dec).
+    var unused = STICKS.filter(function (col) { return c.cols.indexOf(col) < 0; });
+    c.cols.push(b.stickCol || (unused.length ? unused[Math.floor(rnd() * unused.length)] : STICKS[(c.cols.length * 3 + c.idx) % STICKS.length])); // a landing-built head's colour comes from the landing (stickColour)
     c.jcols.push(b.col);
     c.amp = 0; c.tries = 0; c.fwd = 0; c.stallT = 0; c.reading = true;
     setState(c, "stand", 1.2); // after a change it stops, then walks (spec §1)
@@ -1015,6 +1124,7 @@
       var s = span(c);
       if (s.lo < 20) c.dir = 1; else if (s.hi > env.WW - 20) c.dir = -1;
     });
+    stood();
     onStage();
     crs.forEach(touch);
     crs.forEach(function (c) { move(c, dt); });
@@ -1079,5 +1189,5 @@
     return crs.map(function (c) { var s = span(c); return { name: c.name, cx: Math.round(c.cx), lo: Math.round(s.lo), hi: Math.round(s.hi), home: Math.round(c.home), state: c.state, dir: c.dir, wait: c.hold, moves: c.moves, badMoves: c.badMoves, run: c.runIn, tempo: Math.round(c.ch.tempo * 100) / 100, fallen: c.fallen, adm: c.adm, peek: c.peek, inView: inView(c), sticks: c.edges.length, reading: !!c.reading }; });
   }
 
-  window.homeCreatures = { spawn: spawn, step: step, draw: draw, debug: debug, near: function (m) { return !!nearJoint(m) || !!nearBall(m) || !!nearRod(m); }, grab: grab, pointer: pointer, release: release };
+  window.homeCreatures = { spawn: spawn, hold: hold, prepare: prepare, builds: builds, adopt: adopt, addBall: addBall, step: step, draw: draw, debug: debug, near: function (m) { return !!nearJoint(m) || !!nearBall(m) || !!nearRod(m); }, grab: grab, pointer: pointer, release: release };
 })();

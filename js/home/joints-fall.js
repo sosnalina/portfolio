@@ -289,16 +289,25 @@
     remove(bodies, b);
   }
   function creatureEnv() { return { cam: cam, Wd: Wd, Hd: Hd, WW: WW, rects: rects, sv: sv, showBalls: SHOW_BALLS }; }
+  // The landing hull (landing-hull.js, Hadar 11–12 Dec) takes the drawing's
+  // place: its balls burst when Bill Pay is half in and become the first
+  // creatures. The drawing's own pieces and balls are not used.
+  var hull = null;
   function spawnBank() {
     started = true; joined = true;
-    var land = [];
-    bodies.slice().forEach(function (b) {
-      // Balls are handed to joints-creatures.js, which owns them from here.
-      if (b.fate === "ball") { if (SHOW_BALLS) land.push({ x: b.pts[0].x, y: b.pts[0].y, r: b.pts[0].r, col: b.pts[0].col }); hideBody(b); return; }
-      if (b.fate === "piece") hideBody(b);
+    bodies.slice().forEach(function (b) { if (b.fate === "ball" || b.fate === "piece") hideBody(b); });
+    var H = window.homeCreatures;
+    H.spawn(creatureEnv(), [], { built: true });
+    H.hold(true); H.prepare();
+    hull = window.LandingHull.create(cv, {
+      view: function () { return { cam: cam, Wd: Wd, Hd: Hd, WW: WW }; },
+      builds: H.builds(),
+      onCreature: H.adopt, onBall: H.addBall,
+      onDone: function () { H.hold(false); }
     });
-    window.homeCreatures.spawn(creatureEnv(), land);
   }
+  // The burst: when the first mock is half on screen.
+  function burstDue() { return rects.length && cam + Wd > rects[0].x + rects[0].w / 2; }
 
   // ---------- The plan: which stick becomes which creature part ----------
 
@@ -993,6 +1002,7 @@
     sv = cam - last; last = cam;
     if (Math.abs(sv) > .5) scrollDir = sv > 0 ? 1 : -1;
     if (!started && BANK_DIRECT) spawnBank();
+    if (hull) { if (hull.phase === "hull" && burstDue()) hull.explode(); hull.step(dt); }
     else if (!started && cam + Wd > releaseX) {
       if (!planned) { clearTimeout(planTimer); prepare(); planned = true; }
       release();
@@ -1158,6 +1168,7 @@
     }
     flash = flash.filter(function (f) { return (f.t -= .03) > 0; });
     flash.forEach(function (f) { ctx.strokeStyle = "rgba(0,0,0," + f.t * .4 + ")"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(f.p.x, f.p.y, f.p.r + (4 + (1 - f.t) * 14) * K, 0, 6.283); ctx.stroke(); });
+    if (hull) hull.draw(ctx);
     if (BANK_DIRECT) window.homeCreatures.draw(ctx);
   }
 
@@ -1195,6 +1206,7 @@
     window.addEventListener("pointermove", function (e) {
       mouse = toWorld(e);
       if (BANK_DIRECT) window.homeCreatures.pointer(mouse);
+      if (hull) hull.pointer(onFixedLayer(e) ? null : mouse);
       var state = drag || handGrab ? "grabbing" : (!onFixedLayer(e) && (BANK_DIRECT ? window.homeCreatures.near(mouse) : near(mouse)) ? "grab" : "");
       if (state) document.documentElement.setAttribute("data-joints-cursor", state);
       else document.documentElement.removeAttribute("data-joints-cursor");
@@ -1216,7 +1228,7 @@
       drop();
       setTimeout(function () { window.homeFallDragged = false; }, 0);
     });
-    document.documentElement.addEventListener("pointerleave", function () { mouse = null; drop(); });
+    document.documentElement.addEventListener("pointerleave", function () { mouse = null; drop(); if (hull) hull.pointer(null); });
     window.addEventListener("blur", function () { mouse = null; drop(); });
   }
 
@@ -1225,8 +1237,11 @@
   window.homeFallStretch = function () {
     var m = 0; C.forEach(function (c) { if (c.stick && c.u) m = Math.max(m, Math.abs(dist(c.a, c.b) - lenOf(c)) / lenOf(c)); }); return Math.round(m * 1000) / 10;
   };
+  // TEMPORARY: the landing hull's places, for checking from the console.
+  window.__hullDbg = function () { return hull && hull.dump(); };
+  window.__hullTry = function (v) { return hull && hull.tryBurst(v); };
   window.homeFall = function () {
-    if (BANK_DIRECT) return { cam: Math.round(cam), crs: window.homeCreatures.debug() };
+    if (BANK_DIRECT) return { cam: Math.round(cam), hull: hull && hull.debug(), crs: window.homeCreatures.debug() };
     return { cam: Math.round(cam), free: Math.round(freeFloor(null) * 100), balls: P.filter(function (p) { return p.ball; }).length,
       crs: crs.map(function (c) { return { name: c.name, adm: c.adm, peek: c.peek, cx: Math.round(c.cx), inView: inView(c), state: c.state, dir: c.dir, hur: c.hur, slot: Math.round(c.slot), down: !!c.down, air: c.air, n: c.pts.length, ys: c.pts.map(function (p) { return Math.round(p.y); }) }; }),
       pieces: bodies.filter(function (b) { return b.fate === "piece"; }).map(function (b) { return { state: b.state, x: Math.round(b.pts.reduce(function (a, p) { return a + p.x; }, 0) / b.pts.length) }; }) };
@@ -1250,6 +1265,7 @@
       // Resizing before the fall rebuilds the drawing (spec §7.1); after it,
       // everything stays where it fell (Hadar, 9 Dec).
       measure();
+      if (hull) hull.resize();
       if (!started) later();
       return;
     }
