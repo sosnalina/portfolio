@@ -14,6 +14,16 @@
   //
   // Character (§4, §11.6): drawn at random within Hadar's ranges, seeded,
   // so the same body behaves the same on every visit.
+  //
+  // 12 Dec (Hadar, creatures sandbox GoMB6dkmAo4Niea9dJv8ZA, approved):
+  // - w.tone 0..1: posture and muscles scale with it (limp when held off the
+  //   floor or flying). w.ms: muscle strength while dangling; w.kick: each
+  //   leg's hold kicks in and out while dangling (KICK), the flutter.
+  // - w.grab: the held joint's own muscle, posture and bar let go of it.
+  // - w.slip (px/step): feet may slide that far while a stick grows into
+  //   the floor, so the body rises on it.
+  // - chooseGait: if no stance walks, it also turns loose parts, at most
+  //   JTRIES tries or JTIME ms; the joint the visitor set (body.lock) stays.
 
   // Stick length (Hadar, 10 Dec: 83 → 65). The bank below is drawn at 83 and
   // scaled to L about its feet; thickness, joints, balls, gravity and
@@ -106,7 +116,21 @@
       if(kind==='up'){if(!getUp(c,sc))continue}else if(sc!==1){const P=stance(c,sc);if(!P)continue;c.nodes=P;settle(c,true)}
       if(!lying&&feet(c).length===c.nodes.length)continue;
       const v=trial(c,phase);if(v>best.v+3*L/L0)best={v,nodes:JSON.parse(JSON.stringify(c.nodes)),phase}}
+    // Moving other joints (Hadar, 12 Dec): still no walk → it turns its loose
+    // parts, one at a time, and tries again. The joint the visitor set (lock)
+    // is never moved. At most JTRIES tries or JTIME ms, whichever first.
+    if(!lying&&best.v<WALKS){const t0=Date.now();let n=0;c.nodes=JSON.parse(JSON.stringify(best.nodes));const S=structure(c);
+      const parts=S?S.loose.filter(p=>!p.sub.has(LOCK)&&p.u!==LOCK):[],fy=FLOOR-T/2;
+      out:for(const p of parts)for(const deg of[-45,-25,25,45])for(const phase of['seq','sync']){if(n>=JTRIES||Date.now()-t0>JTIME)break out;
+        c.nodes=JSON.parse(JSON.stringify(best.nodes));const Q=c.nodes[p.q],a=deg*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);
+        p.sub.forEach(i=>{const q=c.nodes[i],x=q.x-Q.x,y=q.y-Q.y;c.nodes[i]={x:Q.x+x*cs-y*sn,y:Q.y+x*sn+y*cs}});
+        if(c.nodes.some(q=>q.y>fy+1))continue;settle(c,true);if(feet(c).length===c.nodes.length)continue;
+        n++;const v=trial(c,phase);if(v>best.v+3*L/L0)best={v,nodes:JSON.parse(JSON.stringify(c.nodes)),phase}}}
     c.nodes=best.nodes;return best.phase}
+  const JTRIES=40,JTIME=1500;let LOCK=-1;
+  // Dangling (Hadar, 12 Dec): each leg's own hold kicks in and out, each at
+  // its own offset, by up to KICK of its length: the flutter is its legs.
+  const KICK=.22;
   function simStep(dt){const k=ch(),w=walk,fy=FLOOR-T/2;w.t+=dt;
     const cc=m=>{if(m.m){const l=(((w.t*k.tempo-m.i/m.m)%1+1)%1)*m.m;return l<1?contraction(l,k):-1}return contraction(((w.t*k.tempo+m.off)%1+1)%1,k)};
     for(const p of w.P){let vx=(p.x-p.px)*.99,vy=(p.y-p.py)*.99;const sp=Math.hypot(vx,vy);if(sp>4){vx*=4/sp;vy*=4/sp}p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+1800*dt*dt}
@@ -129,10 +153,10 @@
   // Twitch is a seeded kick now and then. Same body, same motion.
   const hash=(n,id)=>{const x=Math.sin(n*12.9898+id*78.233)*43758.5453;return(x-Math.floor(x))*2-1};
   function glance(t,id){const u=t/2.4+id*.5,s=Math.floor(u),f=u-s,a=hash(s-1,id),b=hash(s,id);return a+(b-a)*ease(Math.min(1,f/.25))}
-  function loosePhysics(w,k,dt){const r=Math.PI/180,ph=w.ph!==undefined?((w.ph%1)+1)%1:((w.t*k.tempo)%1+1)%1,am=w.amp===undefined?1:w.amp,cl=v=>Math.max(-6000,Math.min(6000,v));
+  function loosePhysics(w,k,dt,tn){if(tn===undefined)tn=1;const r=Math.PI/180,ph=w.ph!==undefined?((w.ph%1)+1)%1:((w.t*k.tempo)%1+1)%1,am=w.amp===undefined?1:w.amp,cl=v=>Math.max(-6000,Math.min(6000,v));
     for(const q of w.post){if(q.u===undefined)continue;const Q=w.P[q.q],vx=(Q.x-Q.px)/dt,vy=(Q.y-Q.py)/dt,ax=w.t>dt*2?cl((vx-q.vx)/dt):0,ay=w.t>dt*2?cl((vy-q.vy)/dt):0;q.vx=vx;q.vy=vy;
       const tgt=q.a0+w.dir*k.lean*r+am*k.sway*r*Math.sin(Math.PI*(w.ph!==undefined?w.ph:w.t*k.tempo))+am*w.dir*k.nod*r*Math.sin(Math.PI*ph*k.nods)**2+k.look*r*glance(w.t,q.id),
-        K=(40+360*k.grip)*q.str*(1-.75*k.flop),c=2*Math.sqrt(K)*(1-.9*k.flop),seg=Math.floor(w.t/2.7+q.id*.37);
+        K=(40+360*k.grip)*q.str*(1-.75*k.flop)*tn,c=2*Math.sqrt(K)*(1-.9*k.flop),seg=Math.floor(w.t/2.7+q.id*.37);
       if(seg!==q.seg){if(q.seg>=0&&hash(seg,q.id+9)>.1)q.om+=Math.sign(hash(seg,q.id+3))*k.twitch*r*Math.sqrt(K)*2;q.seg=seg}
       q.om+=(-K*(q.th-tgt)-c*q.om+((1800-ay)*Math.sin(q.th)-ax*Math.cos(q.th))/q.d0)*dt;q.th+=q.om*dt}}
   
@@ -163,7 +187,7 @@
 
   // Build a body's walk: settle it and let it find a stance first (11.4,
   // 11.7). Returns the sandbox walk state the page runs with live().
-  function engine(body,k){CH=k;const c={nodes:body.nodes.map(n=>({x:n.x,y:n.y})),edges:body.edges.map(e=>({a:e.a,b:e.b}))};
+  function engine(body,k){CH=k;LOCK=body.lock===undefined?-1:body.lock;const c={nodes:body.nodes.map(n=>({x:n.x,y:n.y})),edges:body.edges.map(e=>({a:e.a,b:e.b}))};
     settle(c,true);const phase=chooseGait(c),w=buildWalk(c,phase);
     if(typeof w==='string')return{nodes:c.nodes,edges:c.edges,still:w};w.phase=phase;
     // How fast its best walk goes on its own (px/s): under WALKS it can't really walk.
@@ -200,23 +224,27 @@
   // - w.pin {i, x, y}: a hand holds point i. Inside the solver the point is
   //   pulled to the hand each pass, so it stays on the cursor and the rest
   //   hangs from it.
-  function live(w,k,ph,amp,dt,R){const fy=FLOOR-T/2;w.t+=dt;w.ph=ph;w.amp=amp;
+  function live(w,k,ph,amp,dt,R){const fy=FLOOR-T/2,tn=w.tone===undefined?1:w.tone,ms=w.ms===undefined?tn:w.ms;w.t+=dt;w.ph=ph;w.amp=amp;
     const cc=m=>contract(m,ph,k,w.wdir===undefined?w.dir:w.wdir);
     for(const p of w.P){p.s=surf(p,R,fy);let vx=(p.x-p.px)*.99,vy=(p.y-p.py)*.99;const sp=Math.hypot(vx,vy);if(sp>4&&!w.free){vx*=4/sp;vy*=4/sp}p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+1800*dt*dt}
-    loosePhysics(w,k,dt);
+    loosePhysics(w,k,dt,ms);
     w.mus.forEach((m,i)=>{const j=w.lift[i];if(j!==undefined&&cc(m)>.02&&w.P[j].y>w.P[j].s-2)w.P[j].y-=.6*amp});
     for(let it=0;it<14;it++){
-      for(const m of w.mus){const c=cc(m);if(c>=0)sat(w.P[m.a],w.P[m.b],m.d0*(1-k.step*amp*c),.35)}
-      for(const q of w.post){if(q.u===undefined){sat(w.P[q.a],w.P[q.b],q.d0,.15);continue}
-        const U=w.P[q.u],Q=w.P[q.q],dx=Q.x+q.d0*Math.sin(q.th)-U.x,dy=Q.y-q.d0*Math.cos(q.th)-U.y;
-        U.x+=dx*q.k;U.y+=dy*q.k;Q.x-=dx*q.k*.15;Q.y-=dy*q.k*.15}
-      for(const g of w.bars){const A=w.P[g.a],B=w.P[g.b],mx=(A.x+B.x)/2,my=(A.y+B.y)/2,h=Math.hypot(B.x-A.x,B.y-A.y)/2,cx=Math.cos(g.ang)*h,cy=Math.sin(g.ang)*h;
-        A.x+=(mx-cx-A.x)*.2;A.y+=(my-cy-A.y)*.2;B.x+=(mx+cx-B.x)*.2;B.y+=(my+cy-B.y)*.2}
+      const gb=w.grab===undefined?-1:w.grab;
+      // ms: muscle strength. It is the body's tone, except while it dangles
+      // from the hand: then its muscles keep a little strength of their own.
+      if(ms>.001)for(const m of w.mus){if(m.a===gb||m.b===gb)continue;const c=cc(m);if(c>=0)sat(w.P[m.a],w.P[m.b],m.d0*(1-k.step*amp*c),.35*ms)}
+      if(tn>.001||ms>.001){
+      for(const q of w.post){if(q.u===gb||q.a===gb)continue;if(q.u===undefined){if(w.kick){sat(w.P[q.a],w.P[q.b],q.d0*(1-KICK*w.kick*Math.sin(6.2832*(ph+q.b*.37+q.a*.19))),.15*ms);continue}sat(w.P[q.a],w.P[q.b],q.d0,.15*tn);continue}
+        const U=w.P[q.u],Q=w.P[q.q],dx=Q.x+q.d0*Math.sin(q.th)-U.x,dy=Q.y-q.d0*Math.cos(q.th)-U.y,kk=q.k*ms;
+        U.x+=dx*kk;U.y+=dy*kk;Q.x-=dx*kk*.15;Q.y-=dy*kk*.15}
+      for(const g of w.bars){if(g.a===gb||g.b===gb)continue;const A=w.P[g.a],B=w.P[g.b],mx=(A.x+B.x)/2,my=(A.y+B.y)/2,h=Math.hypot(B.x-A.x,B.y-A.y)/2,cx=Math.cos(g.ang)*h,cy=Math.sin(g.ang)*h,f=.2*tn;
+        A.x+=(mx-cx-A.x)*f;A.y+=(my-cy-A.y)*f;B.x+=(mx+cx-B.x)*f;B.y+=(my+cy-B.y)*f}}
       for(const s of w.sticks)sat(w.P[s.a],w.P[s.b],s.d0,1);
       if(w.pin){const q=w.P[w.pin.i];q.x+=(w.pin.x-q.x)*.6;q.y+=(w.pin.y-q.y)*.6}
-      for(const p of w.P){if(p.y>p.s)p.y=p.s;if(R.length)walls(p,R);if(!w.free&&p.y>=p.s-1.5&&(p.x-p.px)*w.dir<0)p.x=p.px}}
+      for(const p of w.P){if(p.y>p.s)p.y=p.s;if(R.length)walls(p,R);if(!w.free&&p.y>=p.s-1.5){if(w.slip){const m=w.slip;if(p.x-p.px>m)p.x=p.px+m;else if(p.x-p.px<-m)p.x=p.px-m}else if((p.x-p.px)*w.dir<0)p.x=p.px}}}
     for(const p of w.P)if(p.y>=p.s-1.5){p.px=p.x-(p.x-p.px)*.3;p.py=p.y}
     for(const q of w.post)if(q.u!==undefined){const U=w.P[q.u],Q=w.P[q.q];let d=Math.atan2(U.x-Q.x,Q.y-U.y)-q.th;d-=2*Math.PI*Math.round(d/(2*Math.PI));q.th+=d;if(Math.abs(d)>.05)q.om*=.5}}
 
-  window.homeJointsBody={L,FLOOR,T,BANK,WALKS,character,engine,live};
+  window.homeJointsBody={L,FLOOR,T,BANK,WALKS,character,engine,live,structure};
 })();

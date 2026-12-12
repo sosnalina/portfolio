@@ -6,6 +6,15 @@
   // joints-movements-spec §9.1 (Touch), §1 (Fallen). The walk itself is the
   // bank sandbox engine, unchanged (joints-body.js, live()).
   //
+  // 12 Dec (Hadar, creatures sandbox GoMB6dkmAo4Niea9dJv8ZA, approved): the
+  // hand holds a joint with no timing rule; while the body stands only that
+  // joint's open-end stick moves (reachPin), and it goes limp as its feet
+  // leave the floor (standing()); let go standing, an open end's new pose
+  // stays (keepPose). Dangling, it flutters (DANGLE). A ball brought to a
+  // joint stops the body and locks the mark while the visitor aims the new
+  // stick (see-through preview); aimed into the floor, the body rises. The
+  // stuck clock runs through falls (stuck()).
+  //
   // Built: walking, standing, looking around, turning, walking with the
   // scroll, places on screen, touch, coming in and going out at the edges,
   // taking turns backstage, drag, throw, getting up (build steps 2–4),
@@ -34,7 +43,7 @@
   // Stuck (Hadar, 10 Dec): moving at all is not walking. Over 8 s of walking
   // in sight, a body whose forward progress averages under JB.WALKS px/s (the
   // engine's own "walks" line, 25 at stick 83, scaled) bursts. Start values, by eye.
-  var STALL_T = 8, STALL_V = JB.WALKS;
+  var STALL_T = 8, STALL_V = JB.WALKS, RECOVER = 3;
   var BURST_WAIT = 1;    // lies still this long after its last failed try, then bursts (start value, by eye)
   var BURST_UP = [260, 420], BURST_OUT = [60, 180], BURST_SPIN = 6; // the throw: px/s up, px/s outward, rad/s at most (start values, by eye)
   var GRAV = 1800;       // px/s², the engine's own gravity
@@ -106,11 +115,12 @@
     // where they were drawn (home spec §7.1 Balls).
     bits = { sticks: [], rods: [], forming: [], flash: [], balls: (landBalls || []).map(function (b) { return { x: b.x, y: b.y - off(), vx: 0, vy: 0, r: b.r, col: b.col, rest: false }; }) };
     var built = opts && opts.built;
-    if (!built) OPENING.forEach(function (f, i) { make(i, env.cam + env.Wd * f); });
+    var pick = en.pick; // the sandbox picks its own shapes and places (en.at)
+    if (!built) (pick || [0, 1, 2]).forEach(function (bi, i) { make(bi, env.cam + env.Wd * (pick ? en.at[i] : OPENING[i])); });
     // The rest of the bank waits backstage and takes turns (at most 4 on screen).
     back = [];
     for (var i = 0; i < JB.BANK.length && !(opts && opts.back === false); i++) {
-      if (built ? BUILT.indexOf(i) >= 0 : i < OPENING.length) continue;
+      if (built ? BUILT.indexOf(i) >= 0 : pick ? pick.indexOf(i) >= 0 : i < OPENING.length) continue;
       var n = crs.length; make(i, env.cam - 5000); if (crs.length > n) back.push(crs.pop());
     }
   }
@@ -255,7 +265,7 @@
   // by its own edge, the end nearer its edge first. A newcomer stops at the
   // edge and looks first; nothing is decided while anyone is still looking.
   function crowd() {
-    var on = crs.filter(function (c) { return c.adm && !c.fallen && !busy(c); }).sort(function (a, b) { return a.cx - b.cx; });
+    var on = crs.filter(function (c) { return c.adm && !c.fallen && !busy(c) && !frozen(c); }).sort(function (a, b) { return a.cx - b.cx; });
     if (on.length <= 1) return;
     if (on.some(function (c) { return c.runIn || clock < c.lookUntil; })) return;
     if (crs.filter(function (c) { return c.adm; }).length > ON_SCREEN || freeShare(null) < NEED - .1) {
@@ -415,7 +425,7 @@
     var s = span(c), v = vspan(c), R = reachOf(c), out = [];
     if (busy(c)) return out;
     crs.forEach(function (o) {
-      if (o === c || o.fallen || busy(o)) return;
+      if (o === c || o.fallen || o.fly || (o === hand.c && (o.e.tone === undefined ? 1 : o.e.tone) < .5)) return;
       var os = span(o), ov = vspan(o);
       if (ov.hi < v.lo || ov.lo > v.hi) return;
       var gap = Math.max(os.lo - s.hi, s.lo - os.hi);
@@ -444,7 +454,7 @@
   }
   function touch(c) {
     c.hold = false;
-    if (c.fallen || busy(c)) return;
+    if (c.fallen || busy(c) || frozen(c)) return;
     if (clock < c.turnT + TURN_T) c.dir = c.turnDir; // a turn holds; nothing turns it back
     // Asked to make room (one beside it is boxed in): walks off, away from it.
     if (clock < c.awayT + .1) { if (c.dir !== c.awayDir) turn(c); if (c.dir === c.awayDir) c.fastT = clock; }
@@ -477,20 +487,42 @@
     // Turning: the grip turns at once; the walking muscles let go first and
     // only then fire the other way round, so it never lurches backwards.
     if (c.wdir !== c.dir && c.amp < .05) c.wdir = c.dir;
-    var want = c.state === "walk" && c.wdir === c.dir && !c.fallen && !busy(c) && !c.reading ? 1 : 0;
+    var fz = frozen(c);
+    var want = c.state === "walk" && c.wdir === c.dir && !c.fallen && !busy(c) && !c.reading && !fz ? 1 : 0;
+    // Limp in the hand and in the air; on the floor its tone comes back over
+    // about half a second, the muscles taking it up again (Hadar, 12 Dec).
+    var held = c === hand.c, tgt = held ? standing(c) : c.fly ? 0 : 1, tn = c.e.tone === undefined ? 1 : c.e.tone;
+    c.e.tone = tn + (tgt - tn) * Math.min(1, dt * (tgt < tn ? 14 : 4));
+    c.e.grab = held ? c.held : -1;
+    // Dangling (Hadar, 12 Dec): held in the air it is limp, but its muscles
+    // keep a little strength and go on moving, softly, at half its pace: a
+    // little livelier at first, calming within a second or two. Its own
+    // muscles, never an added motion; slow and weak so it reads as feeling
+    // its way, not as distress.
+    var air = held ? 1 - c.e.tone : 0, dng = 0;
+    if (held) { c.dng += dt; dng = air * (DANGLE[1] + (DANGLE[0] - DANGLE[1]) * Math.exp(-c.dng / DANGLE[2])); }
+    c.e.ms = held ? c.e.tone + air * DANGLE_MS : undefined; c.e.kick = held ? dng : 0;
     // Waiting at a touch it holds still mid-step: letting go would push its
     // front foot on, into the other one.
-    if (!c.hold) { c.amp += (want - c.amp) * .08; c.ph += dt * Math.min(c.ch.tempo * c.boost, c.tmax); }
+    // Uneven, as a flutter is: the pace wanders between about half and one and a half.
+    if (held) { c.amp += (dng - c.amp) * .2; c.ph += dt * Math.min(c.ch.tempo, c.tmax) * DANGLE_PACE * (1 + .5 * Math.sin(c.dng * 2.3 + c.idx) * Math.sin(c.dng * 3.7)); }
+    else if (!c.hold) { c.amp += (want - c.amp) * (fz ? .25 : .08); if (!fz) c.ph += dt * Math.min(c.ch.tempo * c.boost, c.tmax); }
     // Looking around: small, slow turns of the loose parts.
     c.lt -= dt;
     if (c.state === "look") { if (c.lt <= 0) { c.lookT = (rnd() * 2 - 1) * 5; c.lt = .7 + rnd() * 1.1; } } else c.lookT = 0;
     c.look += (c.lookT - c.look) * .05;
-    var k = c.look ? Object.assign({}, c.ch, { look: c.ch.look + c.look }) : c.ch;
+    var lk = c.look + (held ? air * DANGLE_LOOK : 0);
+    var k = lk ? Object.assign({}, c.ch, { look: c.ch.look + lk }) : c.ch;
     var o = off(), R = env.rects.filter(function (M) { return M.x + M.w > c.cx - 400 && M.x < c.cx + 400; }).map(function (M) { return { x: M.x, y: M.y - o, w: M.w, h: M.h }; });
     var ph0 = c.ph0 === undefined ? c.ph : c.ph0;
     c.e.dir = c.dir; c.e.wdir = c.wdir;
-    c.e.free = busy(c) || clock < c.freeT;
-    c.e.pin = c === hand.c && hand.at ? { i: c.held, x: hand.at.x, y: hand.at.y - o } : null;
+    // A stick growing into the floor pushes: the feet may slide while it
+    // grows, so the body rises on it (Hadar, 12 Dec) instead of the stick
+    // giving way. The speed cap stays on, so nothing is flung.
+    // Held but still standing: grip and speed cap stay on, so a pulled limb
+    // never skates the body across the floor.
+    c.e.free = (c === hand.c && c.e.tone < .98) || c.fly || clock < c.freeT; c.e.slip = c.grow ? .4 : 0; // px per step a foot may slide: enough to rise, never a shove
+    c.e.pin = c === hand.c && hand.at ? reachPin(c, hand.at.x, hand.at.y - o) : null;
     for (var i = 1; i <= 2; i++) JB.live(c.e, k, ph0 + (c.ph - ph0) * i / 2, c.amp, dt / 2, R);
     c.ph0 = c.ph;
     // The page's ends are walls for a thrown body.
@@ -511,8 +543,11 @@
   // reference). The joint stays on the cursor; the rest hangs from it by
   // gravity, nothing is pulled into place. Let go: the body keeps the
   // hand's speed, flies and lands on the floor or a mock.
-  var hand = { c: null, at: null, ball: null, rod: null, end: 0, target: null };
+  var hand = { c: null, at: null, ball: null, rod: null, end: 0, target: null, s: null, pi: -1, lock: false };
   function busy(c) { return c === hand.c || c.fly; }
+  // A ball brought to a creature stops it while it is marked (Hadar, 12 Dec).
+  function frozen(c) { return !!hand.ball && !!hand.target && hand.target.c === c; }
+  function degree(c, i) { return c.edges.filter(function (e) { return e.a === i || e.b === i; }).length; }
   function nearJoint(m) {
     if (!env) return null;
     var o = off(), best = null, bd = GRAB_R;
@@ -543,22 +578,82 @@
       hand.ball = nb.b; hand.at = { x: m.x, y: m.y }; return true;
     }
     if (!g) return false;
-    hand.c = g.c; hand.at = { x: m.x, y: m.y }; g.c.held = g.i; g.c.fly = false; g.c.restT = 0; g.c.smash = false;
+    // Held (Hadar, 12 Dec): the hand holds one joint and nothing is decided
+    // by time. While the body stands, only the held joint's own stick is the
+    // hand's (its muscle and posture let go of it); the more of its feet leave
+    // the floor, the limper the whole body goes (tone, in move()).
+    hand.c = g.c; hand.at = { x: m.x, y: m.y }; hand.s = { x: m.x, y: m.y }; hand.pi = g.i;
+    g.c.held = g.i; g.c.fly = false; g.c.restT = 0; g.c.smash = false; g.c.amp = 0; g.c.dng = 0;
     return true;
   }
   function pointer(m) { if (m) hand.at = { x: m.x, y: m.y }; }
+  // Held by an open end, the hand moves that stick along its arc about its
+  // joint: the body is not pulled while the hand is within SLACK sticks of
+  // the joint. Past that, the pull goes through and drags or lifts the body,
+  // smoothly (the arc grows by however far the hand is past the slack).
+  var SLACK = 1.6;
+  // Dangling: muscle swing [at first, after calming, calming time s], muscle
+  // strength in the air, pace (share of its walk), extra looking around (deg).
+  // Start values, by eye.
+  // Hadar, 12 Dec: the first values (.6/.3, strength .4, half pace) read as
+  // a gentle sway, not a flutter; livelier now, tuned in the sandbox.
+  var DANGLE = [1.2, .8, 2], DANGLE_MS = .3, DANGLE_PACE = 1.6, DANGLE_LOOK = 25; // Hadar's values, sandbox 12 Dec
+  function setDangle(o) { if (o.swing !== undefined) { DANGLE[0] = o.swing; DANGLE[1] = o.swing * (o.keep === undefined ? .8 : o.keep); } if (o.keep !== undefined) DANGLE[1] = DANGLE[0] * o.keep; if (o.ms !== undefined) DANGLE_MS = o.ms; if (o.pace !== undefined) DANGLE_PACE = o.pace; if (o.look !== undefined) DANGLE_LOOK = o.look; }
+  function reachPin(c, x, y) {
+    var i = c.held, P = c.e.P;
+    if (degree(c, i) !== 1) return { i: i, x: x, y: y };
+    var ed = c.edges.filter(function (e) { return e.a === i || e.b === i; })[0], Q = P[ed.a === i ? ed.b : ed.a];
+    var len = JB.L, dx = x - Q.x, dy = y - Q.y, d = Math.hypot(dx, dy);
+    if (d < 1) return { i: i, x: P[i].x, y: P[i].y };
+    var r = len + Math.max(0, d - SLACK * len);
+    return { i: i, x: Q.x + dx / d * r, y: Q.y + dy / d * r };
+  }
+  // Share of its feet (the held one aside) on the floor or a mock: 1 standing, 0 hanging.
+  function standing(c) {
+    var f = c.e.feetSet ? Array.from(c.e.feetSet).filter(function (i) { return i !== c.held; }) : [];
+    if (!f.length) return 0;
+    return f.filter(function (i) { var q = c.e.P[i]; return q.y >= (q.s === undefined ? JB.FLOOR - T / 2 : q.s) - 4; }).length / f.length;
+  }
+  // Let go while it stands: the pose the hand gave its open end stays. The
+  // old walk's rest values for that stick take the new angle at once (else
+  // its spring pulls it back before the body has read itself), then the
+  // engine reads the new body, that joint locked.
+  function keepPose(c, i) {
+    var w = c.e, P = w.P, ed = c.edges.filter(function (e) { return e.a === i || e.b === i; })[0], q0 = ed.a === i ? ed.b : ed.a;
+    w.post.forEach(function (q) {
+      if (q.u === i && q.q === q0) { q.a0 = q.th = Math.atan2(P[i].x - P[q0].x, P[q0].y - P[i].y); q.om = 0; }
+      else if (q.u === undefined && (q.a === i || q.b === i)) q.d0 = Math.hypot(P[q.a].x - P[q.b].x, P[q.a].y - P[q.b].y);
+    });
+    w.bars.forEach(function (g) { if (g.a === i || g.b === i) g.ang = Math.atan2(P[g.b].y - P[g.a].y, P[g.b].x - P[g.a].x); });
+    w.mus.forEach(function (m) { if (m.a === i || m.b === i) m.d0 = Math.hypot(P[m.a].x - P[m.b].x, P[m.a].y - P[m.b].y); });
+    reRead(c, i);
+  }
+  function reRead(c, lock) {
+    c.amp = 0; c.tries = 0; c.fwd = 0; c.stallT = 0; c.reading = true;
+    setState(c, "stand", 1.2);
+    var ver = c.ver = (c.ver || 0) + 1;
+    var body = { nodes: c.e.P.map(function (q) { return { x: q.x, y: q.y }; }), edges: c.edges.map(function (e) { return { a: e.a, b: e.b }; }), lock: lock };
+    engineLater(body, c.ch, function done(r) { if (c.grow) { setTimeout(function () { done(r); }, 50); return; } if (c.ver === ver && crs.indexOf(c) >= 0) read(c, r); });
+  }
   function release() {
     if (hand.rod) { // it keeps the hand's speed, capped as a thrown ball's
       hand.rod.p.forEach(function (q) { var vx = q.x - q.px, vy = q.y - q.py, v = Math.hypot(vx, vy), cap = 40; if (v > cap) { q.px = q.x - vx * cap / v; q.py = q.y - vy * cap / v; } });
       hand.rod = null; return;
     }
     if (hand.ball) {
-      var b = hand.ball, sp = Math.hypot(b.vx, b.vy), cap = 2500;
+      var b = hand.ball, sp = Math.hypot(b.vx, b.vy), cap = 2500, lk = hand.lock && hand.target && hand.target.c ? hand.target : null;
       if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
-      hand.ball = null; hand.target = null; b.thrown = true; b.rest = false; joinTo(b); return;
+      hand.ball = null; hand.target = null; hand.lock = false; b.thrown = true; b.rest = false;
+      if (lk && crs.indexOf(lk.c) >= 0) { flashAt(lk.at.x, lk.at.y); join(lk.c, lk.i, b); return; }
+      joinTo(b); return;
     }
     var c = hand.c; if (!c) return;
-    hand.c = null; c.held = -1; c.fly = true; c.tries = 0; c.apex = bottom(c);
+    var i = c.held, moved = hand.at && Math.hypot(hand.at.x - hand.s.x, hand.at.y - hand.s.y) > 4;
+    hand.c = null; c.held = -1; c.e.grab = -1;
+    // Let go while it still stands on most of its feet: no throw; the pose
+    // the hand gave an open end stays.
+    if (standing(c) >= .5) { if (moved && degree(c, i) === 1) keepPose(c, i); return; }
+    c.fly = true; c.tries = 0; c.apex = bottom(c);
     // Let go out of sight of nothing: a creature dropped on screen is let in.
     if (!c.adm && inView(c)) { c.adm = true; c.inAt = clock; }
   }
@@ -591,7 +686,7 @@
   }
   function trial(c, k, R) {
     var w = structuredClone(c.e);
-    w.free = true; w.pin = null; w.dir = c.dir; w.wdir = c.wdir;
+    w.free = true; w.pin = null; w.dir = c.dir; w.wdir = c.wdir; w.tone = 1;
     kick(w, k.piv, k.om, k.lift);
     for (var n = 0; n < 160; n++) { if (n === 90) w.free = false; JB.live(w, c.ch, c.ph, 0, 1 / 120, R); }
     return !fallenW(w) && w.P.every(function (q) { return Math.abs(q.x - q.px) + Math.abs(q.y - q.py) < .5; });
@@ -680,14 +775,32 @@
   // nothing; a turn doesn't count against it.
   function stuck(c, dt) {
     var dx = c.cx - (c.lastCx === undefined ? c.cx : c.lastCx); c.lastCx = c.cx;
-    if (c.fallen || busy(c)) { c.fwd = 0; c.stallT = 0; return false; }
-    // Only time it is walking at full strength counts: starting, stopping and
-    // turning are not slowness.
-    if (c.state !== "walk" || c.hold || c.amp < .8 || c.wdir !== c.dir || !inView(c)) return false;
-    c.fwd = (c.fwd || 0) + dx * c.wdir; c.stallT += dt;
+    if (busy(c) || frozen(c)) { c.fwd = 0; c.stallT = 0; c.trying = false; return false; } // the visitor's doing
+    // Falling while walking starts a trying spell (Hadar, 12 Dec: a body that
+    // fell, got up for a moment and fell again was never caught, since each
+    // fall reset the clock). Through the spell the clock runs on: lying,
+    // getting up and walking all count; only walking moves it forward.
+    if (c.fallen && c.state === "walk" && !c.trying) { c.trying = true; c.goodT = 0; c.fwd = 0; c.stallT = 0; }
+    if (c.trying) {
+      if (!inView(c) || c.reading) return false;
+      if (!c.fallen) c.fwd = (c.fwd || 0) + dx * c.wdir;
+      c.stallT += dt;
+      // Back on its feet and walking at full strength for RECOVER s without
+      // falling: the spell ends, it is walking again (a slow body that fell
+      // once and got up is not stuck). Another fall first: the spell goes on.
+      c.goodT = c.fallen ? 0 : (c.state === "walk" && !c.hold && c.amp >= .8 ? (c.goodT || 0) + dt : c.goodT || 0);
+      if (c.goodT >= RECOVER) { c.trying = false; c.goodT = 0; c.fwd = 0; c.stallT = 0; return false; }
+    } else {
+      if (c.fallen) return false;
+      // Only time it is walking at full strength counts: starting, stopping and
+      // turning are not slowness.
+      if (c.state !== "walk" || c.hold || c.amp < .8 || c.wdir !== c.dir || !inView(c)) return false;
+      c.fwd = (c.fwd || 0) + dx * c.wdir; c.stallT += dt;
+    }
     if (c.stallT < STALL_T) return false;
+    if (c.trying && c.goodT > 0) return false; // walking well right now: judged only if it falls again first
     var slow = c.fwd / c.stallT < STALL_V;
-    c.fwd = 0; c.stallT = 0;
+    c.fwd = 0; c.stallT = 0; c.trying = false;
     return slow;
   }
   // Balls after a scroll (Hadar, 10 Dec): the visitor lands on an empty
@@ -845,7 +958,13 @@
     var o = off();
     if (b === hand.ball) {
       if (hand.at) { var nx = hand.at.x, ny = hand.at.y - o; b.vx = (nx - b.x) / dt; b.vy = (ny - b.y) / dt; b.x = nx; b.y = ny; }
-      b.rest = false; b.thrown = false; hand.target = targetOf(b); return;
+      b.rest = false; b.thrown = false;
+      // Once a creature's joint is marked it stays marked (Hadar, 12 Dec): the
+      // visitor aims the new stick from there until she lets go. Once the
+      // ball leaves the new stick's reach (its length and the ball), the mark
+      // lets go (Hadar, 12 Dec: 3 sticks held on too long).
+      if (hand.lock && hand.target && crs.indexOf(hand.target.c) >= 0 && Math.hypot(b.x - hand.target.at.x, b.y - hand.target.at.y) <= JB.L + b.r) return;
+      hand.target = targetOf(b); hand.lock = !!(hand.target && hand.target.c); return;
     }
     var y0 = b.y;
     if (b.through && (b.x < env.cam - 60 || b.x > env.cam + env.Wd + 60)) b.through = false;
@@ -1037,9 +1156,10 @@
   var worker = null, jobs = {}, jobN = 0;
   function engineLater(body, ch, done) {
     var src = typeof document !== "undefined" && document.querySelector('script[src*="joints-body"]');
-    if (!worker && src && typeof Worker !== "undefined") {
+    var inline = typeof window !== "undefined" && window.homeJointsBodySrc; // a page with the engine inlined (sandbox)
+    if (worker === null && (src || inline) && typeof Worker !== "undefined") {
       try {
-        worker = new Worker(URL.createObjectURL(new Blob(['self.window = self; importScripts(' + JSON.stringify(src.src) + ');' +
+        worker = new Worker(URL.createObjectURL(new Blob(['self.window = self; ' + (inline ? inline : 'importScripts(' + JSON.stringify(src.src) + ');') +
           'onmessage = function (e) { postMessage({ id: e.data.id, r: self.homeJointsBody.engine(e.data.body, e.data.ch) }); };'], { type: "text/javascript" })));
         worker.onmessage = function (e) { var f = jobs[e.data.id]; delete jobs[e.data.id]; if (f) f(e.data.r); };
       } catch (err) { worker = false; }
@@ -1050,8 +1170,13 @@
   function join(c, i, b) {
     // The new stick grows from the touch to JB.L (GROW_T) and pushes the
     // ball out; the body reads itself as it will be, at full length.
-    var P = c.e.P, Q = P[i], fy = JB.FLOOR - T / 2, tip = tipFrom(Q, b);
-    var at = { x: b.x, y: Math.min(b.y, fy) }, d = Math.max(1, Math.hypot(at.x - Q.x, at.y - Q.y));
+    // Aimed (Hadar, 12 Dec): the stick goes where the visitor aimed it. Aimed
+    // into the floor, it keeps that angle: as it grows it presses on the
+    // floor and the body rises until it fits.
+    var P = c.e.P, Q = P[i], fy = JB.FLOOR - T / 2, ax = b.x - Q.x, ay = b.y - Q.y, al = Math.hypot(ax, ay);
+    if (al < 1) { ax = 0; ay = -1; al = 1; }
+    var tip = { x: Q.x + ax / al * JB.L, y: Q.y + ay / al * JB.L }, d = Math.min(al, T * .7);
+    var at = { x: Q.x + ax / al * d, y: Math.min(Q.y + ay / al * d, fy) };
     bits.balls.splice(bits.balls.indexOf(b), 1);
     if (hand.ball === b) hand.ball = null;
     // Held where it joined until the body has read itself: a loose part on
@@ -1070,6 +1195,8 @@
     setState(c, "stand", 1.2); // after a change it stops, then walks (spec §1)
     var ver = c.ver = (c.ver || 0) + 1;
     var body = { nodes: P.map(function (q, k) { return k === n ? { x: tip.x, y: tip.y } : { x: q.x, y: q.y }; }), edges: c.edges.map(function (e) { return { a: e.a, b: e.b }; }) };
+    // Read as it will stand: risen by however far the aimed stick dips under the floor.
+    var rise = Math.max(0, tip.y - fy); body.lock = n; body.nodes.forEach(function (q) { q.y -= rise; });
     engineLater(body, c.ch, function done(r) { if (c.grow) { setTimeout(function () { done(r); }, 50); return; } if (c.ver === ver && crs.indexOf(c) >= 0) read(c, r); });
   }
   // The body has read itself: its new walk takes over from where the body
@@ -1114,8 +1241,8 @@
     crowdT -= dt; if (crowdT <= 0) { crowdT = .5; crowd(); }
     places();
     crs.slice().forEach(function (c) {
-      if (c.smash || stuck(c, dt)) { burst(c); return; }
-      if (busy(c)) setState(c, "stand", 1);
+      if (!frozen(c) && (c.smash || stuck(c, dt))) { burst(c); return; }
+      if (busy(c) || frozen(c)) setState(c, "stand", 1);
       else if (c.fallen) { setState(c, "stand", 1); if (clock >= c.freeT) getUp(c, dt); if (crs.indexOf(c) < 0) return; }
       else if (c.helpee && helping(c)) { /* on its way to help */ }
       else if (c.adm) admitted(c);
@@ -1171,6 +1298,15 @@
     if (env.showBalls) bits.balls.forEach(function (b) {
       ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y + o, T * JOINT_F / 2, 0, 6.283); ctx.fill();
     });
+    // Aiming (Hadar, 12 Dec): the new stick as it will be, see-through, as in
+    // the bank sandbox. Aimed into the floor, the body is shown risen.
+    if (hand.ball && hand.target && hand.target.c && hand.lock) {
+      var tc = hand.target.c, Q = hand.target.at, ax = hand.ball.x - Q.x, ay = hand.ball.y - Q.y, al = Math.hypot(ax, ay) || 1;
+      var tx = Q.x + ax / al * JB.L, ty = Q.y + ay / al * JB.L, up = Math.max(0, ty - (JB.FLOOR - T / 2));
+      ctx.save(); ctx.globalAlpha = .25; ctx.strokeStyle = "#393a3d"; ctx.lineWidth = T;
+      if (up > .5) tc.edges.forEach(function (ed) { var A = tc.e.P[ed.a], B = tc.e.P[ed.b]; ctx.beginPath(); ctx.moveTo(A.x, A.y - up + o); ctx.lineTo(B.x, B.y - up + o); ctx.stroke(); });
+      ctx.beginPath(); ctx.moveTo(Q.x, Q.y - up + o); ctx.lineTo(tx, ty - up + o); ctx.stroke(); ctx.restore();
+    }
     // While a ball is held, it and what it would join if let go now are
     // marked; one pair at a time (Hadar, 10 Dec).
     ctx.strokeStyle = "#000000"; ctx.lineWidth = RING_W;
@@ -1186,8 +1322,8 @@
 
   // TEMPORARY: state for checking from the console.
   function debug() {
-    return crs.map(function (c) { var s = span(c); return { name: c.name, cx: Math.round(c.cx), lo: Math.round(s.lo), hi: Math.round(s.hi), home: Math.round(c.home), state: c.state, dir: c.dir, wait: c.hold, moves: c.moves, badMoves: c.badMoves, run: c.runIn, tempo: Math.round(c.ch.tempo * 100) / 100, fallen: c.fallen, adm: c.adm, peek: c.peek, inView: inView(c), sticks: c.edges.length, reading: !!c.reading }; });
+    return crs.map(function (c) { var s = span(c); return { name: c.name, cx: Math.round(c.cx), lo: Math.round(s.lo), hi: Math.round(s.hi), home: Math.round(c.home), state: c.state, dir: c.dir, wait: c.hold, moves: c.moves, badMoves: c.badMoves, run: c.runIn, tempo: Math.round(c.ch.tempo * 100) / 100, fallen: c.fallen, adm: c.adm, peek: c.peek, inView: inView(c), sticks: c.edges.length, reading: !!c.reading, deg: c.e.P.map(function (_, i) { return degree(c, i); }), pts: c.e.P.map(function (q) { return { x: Math.round(q.x), y: Math.round(q.y + off()) }; }) }; });
   }
 
-  window.homeCreatures = { spawn: spawn, hold: hold, prepare: prepare, builds: builds, adopt: adopt, addBall: addBall, step: step, draw: draw, debug: debug, near: function (m) { return !!nearJoint(m) || !!nearBall(m) || !!nearRod(m); }, grab: grab, pointer: pointer, release: release };
+  window.homeCreatures = { spawn: spawn, hold: hold, prepare: prepare, builds: builds, adopt: adopt, addBall: addBall, step: step, draw: draw, debug: debug, setDangle: setDangle, hand: function () { return { mode: hand.c ? "held" : "", tone: hand.c ? Math.round((hand.c.e.tone === undefined ? 1 : hand.c.e.tone) * 100) / 100 : null, lock: hand.lock, ti: hand.target && hand.target.c ? hand.target.i : -1, tn: hand.target && hand.target.c ? hand.target.c.name : "" }; }, near: function (m) { return !!nearJoint(m) || !!nearBall(m) || !!nearRod(m); }, grab: grab, pointer: pointer, release: release };
 })();
