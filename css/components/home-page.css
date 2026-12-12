@@ -290,7 +290,6 @@ html[data-scroll-axis="horizontal"]::-webkit-scrollbar {
   --landing-hull-ball-pink: var(--primitive-creature-pink);
   --landing-hull-ball-beige: var(--primitive-creature-beige);
   --landing-hull-ball-green: var(--primitive-creature-green);
-  --landing-hull-ball-crimson: var(--primitive-creature-crimson);
   --landing-hull-ball-navy: var(--primitive-creature-navy);
 }
 

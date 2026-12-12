@@ -36,7 +36,7 @@
     // would vanish on the white envelope.
     outerColours: ['black', 'blue', 'red', 'yellow', 'pink'],
     innerColours: ['green', 'beige', 'white', 'black', 'blue', 'yellow',
-      'pink', 'red', 'crimson', 'navy', 'black', 'green'],
+      'pink', 'red', 'navy', 'black', 'green'], // no crimson (Hadar, 12 Dec)
     speed: 2.8,            // Hadar, 11 Dec
     drift: 0.075,          // Hadar, 11 Dec
     stiffness: 6, damping: 2.2,
@@ -80,7 +80,7 @@
   var G = 1800, STOP_V = 4, BOUNCE_MIN = 60; // joints-creatures.js ball()
   // The creatures' colours: the landing drawing's own (Figma frame "מסגרת",
   // joints-layout.js), as tokens (Hadar, 12 Dec).
-  var PALETTE = ['black', 'white', 'blue', 'red', 'yellow', 'pink', 'beige', 'green', 'crimson', 'navy']; // not the light green (Hadar, 12 Dec)
+  var PALETTE = ['black', 'white', 'blue', 'red', 'yellow', 'pink', 'beige', 'green', 'navy']; // not the light green, not crimson (Hadar, 12 Dec)
   // How a ball taken into a creature rolls and bounces: fixed, the creature
   // engine's own floor (joints-creatures.js ball()), whatever the sliders say.
   var BUILD = { bounce: 0.3, rollF: 0.9 };
@@ -104,7 +104,7 @@
       balls: { black: v('--landing-hull-ball-black'), blue: v('--landing-hull-ball-blue'), red: v('--landing-hull-ball-red'),
         yellow: v('--landing-hull-ball-yellow'), pink: v('--landing-hull-ball-pink'), beige: v('--landing-hull-ball-beige'),
         white: v('--landing-hull-ball-white'), green: v('--landing-hull-ball-green'),
-        crimson: v('--landing-hull-ball-crimson'), navy: v('--landing-hull-ball-navy') }
+        navy: v('--landing-hull-ball-navy') }
     };
   }
 
