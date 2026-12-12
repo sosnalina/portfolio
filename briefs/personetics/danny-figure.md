@@ -42,7 +42,7 @@ Converted from Figma absolute positions: frame at (320, 2356).
 | Bubble | 267, 21, 501, 329 | Wrapper holding the ellipse and the tail (§3), fill `--primitive-white` (Figma `#FEFEFE`, unbound: treated as white) |
 | Quote text | 361, 89, 361 wide | Height from content |
 | Figure window | 95.12, 340.32, 204.35, 254.97 | A `<div>` with `overflow: hidden` holding the strip `<img>` (`alt=""`, decorative; the quote carries the meaning). Registered 29 Oct 2026 so the torso and neck sit where the old 272 × 305 photo had them: scale 1.61, upper-body overlap 98.5%, measured from the image files, good to about 1px. The whole Danny group then drops by the seat drop (below). Hadar confirms by overlay. |
-| Asterisk | 144, 267, 110.76, 110.76 | SVG, `--primitive-red` |
+| Asterisk | 144, 267, 110.76, 110.76 | SVG, `--primitive-blue` |
 | Head mesh | origin (77, 230), see transform below | In front of figure and asterisk |
 
 - Frame is 800 × 350 and **does not clip**: the figure window runs 249px below it (its bottom is at y 598.69) and the mesh 59px. (Figma's frame clips; that is a Figma artboard setting, not intended.)

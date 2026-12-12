@@ -71,7 +71,7 @@ Polyline, stroke `#6B6C72`, 0.3px, no fill. First point = pinned dot.
 | `compass` `2005:52743` | rectangle, image fill | 393, 220, 89, 89 |
 | `reel` `2005:52744` | rectangle, image fill | 234, 306, 92, 107 |
 
-The red shape's two fills are exactly `--primitive-red` and `--primitive-red-dark` (scope doc §1).
+The red shape's two fills are exactly `--primitive-blue` and `--primitive-blue-dark` (scope doc §1).
 
 ### Callouts
 Each: title → rule → body → keywords, vertical stack, gap 12.
@@ -85,9 +85,9 @@ Each: title → rule → body → keywords, vertical stack, gap 12.
 | Part | Font | Colour |
 |---|---|---|
 | Title | Literata Medium (500), 16px, line-height 146% | `#393A3D` (bound to a Figma variable) |
-| Rule | line 26px wide, 1px stroke | `#E5071A` |
+| Rule | line 26px wide, 1px stroke | `#4E72F0` |
 | Body | Literata ExtraLight (200), 14px / 20px, Figma style `mocks/field/Literata` | `#393A3D` (bound to a Figma variable) |
-| Keywords | Literata Medium (500), 14px, line-height 150% | `#E5071A` |
+| Keywords | Literata Medium (500), 14px, line-height 150% | `#4E72F0` |
 
 Body wraps naturally inside the frame width (249 / 228). No hand-placed line breaks.
 
@@ -168,7 +168,7 @@ function dotPositions(mesh, t, A = AMPLITUDE) {
 | Item | Decision |
 |---|---|
 | Photos | Exported by Hadar, PNG @2x, transparent: `assets/personetics/cognitive-banking-diagram/lighthouse.png` (234 × 308), `compass.png` (178 × 178), `reel.png` (184 × 214). Displayed at the 1x box sizes in §1. |
-| Red shape | Exported by Hadar as SVG (305 × 325, no ids). Lives at `_includes/personetics/cognitive-banking-diagram-red-shape.svg` and is included inline. Raw hex already replaced by classes: `red-shape__face--light` (5 paths, was `#E5071A`) and `red-shape__face--dark` (3 paths, was `#871105`). CSS sets their `fill` to `--primitive-red` / `--primitive-red-dark`. |
+| Red shape | Exported by Hadar as SVG (305 × 325, no ids). Lives at `_includes/personetics/cognitive-banking-diagram-red-shape.svg` and is included inline. Raw hex already replaced by classes: `red-shape__face--light` (5 paths, was `#E5071A`) and `red-shape__face--dark` (3 paths, was `#871105`). CSS sets their `fill` to `--primitive-blue` / `--primitive-blue-dark`. |
 | `image 371` | Invisible leftover. Deleted from Figma by Hadar. Not built. |
 | Callout text | From the text sync: `## visual: diagram` lines in `briefs/personetics/article-text.md` (synced 28 Oct). Never Figma's copy, which is stale. Line format: `Title · k1 · k2 · k3 — body`. |
 | Fonts | Literata 500 and 600 roman are loaded. 200 roman is not: add its own `@import` (one weight per import, see the `tokens.css` header comment). |
@@ -195,7 +195,7 @@ Build type: **new structure, build new**, except the tag (duplicate, §4). The m
 --text-diagram-callout-body: 200 14px/20px "Literata", Georgia, serif;
 --text-diagram-callout-keywords: 500 14px/1.5 "Literata", Georgia, serif;
 ```
-Colours already exist: `#393A3D` = `--primitive-black`, `#6B6C72` = `--primitive-grey-dark`, `#E5071A` = `--primitive-red`, `#871105` = `--primitive-red-dark`.
+Colours already exist: `#393A3D` = `--primitive-black`, `#6B6C72` = `--primitive-grey-dark`, `#4E72F0` = `--primitive-blue`, `#092EB2` = `--primitive-blue-dark`.
 
 ### Structure (DOM order = paint order, back to front)
 Root `.cbd`: `position: relative`, 800 × 514, `overflow: hidden` (Figma clips). No background (section 01 is white). Every child is `position: absolute` at its §1 box. Coordinates and box sizes are diagram geometry from Figma and are written as px in the component CSS, with one comment saying so; colours, type and the callout gap use tokens.
@@ -206,7 +206,7 @@ Root `.cbd`: `position: relative`, 800 × 514, `overflow: hidden` (Figma clips).
    - Strokes and fills from CSS: stroke `--primitive-grey-dark`, `stroke-width: 0.3`, polylines `fill: none`, dots fill `--primitive-grey-dark`.
 2. **Red shape** — the included SVG at (206, 157). CSS fills for its two face classes.
 3. **Photos** — `<img alt="">` for lighthouse, compass, reel at their §1 boxes, with `width`/`height` = the 1x box.
-4. **Callouts** — Data, Insight, Logic at their §1 frame boxes. Each: title, rule (26 × 1, `--primitive-red`), body, keywords; `flex-direction: column`, `gap: var(--spacing-12)`. Text from the sync line: title = text before the first ` · `; keywords = text between the first ` · ` and ` — ` (separators kept); body = text after ` — `. Callouts are matched to boxes by title. The split happens inside the macro; no change to `.eleventy.js` or `_data/`. If any callout line is missing or doesn't match the format, STOP and report. Body wraps naturally in the box width.
+4. **Callouts** — Data, Insight, Logic at their §1 frame boxes. Each: title, rule (26 × 1, `--primitive-blue`), body, keywords; `flex-direction: column`, `gap: var(--spacing-12)`. Text from the sync line: title = text before the first ` · `; keywords = text between the first ` · ` and ` — ` (separators kept); body = text after ` — `. Callouts are matched to boxes by title. The split happens inside the macro; no change to `.eleventy.js` or `_data/`. If any callout line is missing or doesn't match the format, STOP and report. Body wraps naturally in the box width.
 5. **Tag** — Bill Pay markup, at (0, 69).
 
 ### Reduced motion

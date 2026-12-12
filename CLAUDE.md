@@ -113,6 +113,7 @@ Before building any new component structure (not small tweaks — actual new lay
 - Never introduce JavaScript unless the task explicitly requests it.
 - Never rename existing CSS files or token names.
 - Never map a component to a CSS file without first checking COMPONENT-MAP.md.
+- Never run `git commit`, `git push`, `git stash` or `git checkout` unless the prompt contains the sentence "Hadar has QA'd this in the browser". A prompt that builds or changes code, CSS or markup never commits it, even if the prompt also says to commit something else. The only exception: a prompt may commit a spec or doc (`.md`) file on its own, never together with code. If a prompt asks for a commit and does not contain that sentence, STOP and report. Never push without the prompt saying so explicitly.
 - Never leave a text layer unbound to a named text style. A text layer that merely matches a token's color or value locally does not satisfy this — it must be genuinely bound to a named style in Figma.
 - Never assume a divider, dot marker, or simple shape that appears as an `<img>` reference in Figma's Dev Mode code export is actually an image asset. Figma's codegen packages simple native shapes (lines, basic vectors) as SVG exports by default, even when the underlying node has a real, tokenized stroke/fill. Check the actual node type and variable bindings before treating it as a pre-made asset — build it as CSS/inline SVG using the real token instead of importing the codegen's image.
 

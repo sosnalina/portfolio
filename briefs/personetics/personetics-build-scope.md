@@ -13,18 +13,18 @@ Last updated: 28 Oct 2026
 - A visual that will **ever have motion or interaction** gets its own spec file in `briefs/personetics/` from the start, holding both its static and motion spec. This doc only links to it. No value for that visual lives in two places.
 - A chat that changes a spec ends with a Claude Code prompt that writes it to the repo. The repo copy is the source of truth; the Claude.ai project copy is a draft. A chat updating this doc changes only its own lines.
 
-### Colors (26 Oct — replaces the 22 Oct pink decision; no pink anywhere in this article)
+### Colors (4 Dec — blue replaces the 26 Oct red; no pink anywhere in this article)
 | Token | Hex | Use |
 |---|---|---|
-| `--primitive-red` | #E5071A | Section-header badge on beige sections; problem-statement braces (`problem-statement.md`) |
-| `--primitive-red-dark` | #871105 | Section-header badge on white sections |
+| `--primitive-blue` | #4E72F0 | Section-header badge on beige sections; problem-statement braces (`problem-statement.md`) |
+| `--primitive-blue-dark` | #092EB2 | Section-header badge on white sections |
 | `--primitive-beige` | #F2F2F2 | Section background, used where Bill Pay uses grey-light. Hadar's name for it is beige — keep the name. |
 
-Source: Hadar, 26 Oct. Bill Pay is unchanged.
+Source: Hadar, 4 Dec (red → blue; beige unchanged from 26 Oct). Bill Pay is unchanged.
 
 ### Badge rule
-- Section white → badge **dark red**
-- Section beige → badge **red**
+- Section white → badge **dark blue**
+- Section beige → badge **blue**
 - Badge number text: **white** on both. (Differs from Bill Pay → the theme sets badge text colour as well as background.)
 
 ### Article
@@ -41,12 +41,12 @@ Alternation starts at section 01 with white.
 | # | Workbench id | Heading / subheading | Background | Badge | Visuals |
 |---|---|---|---|---|---|
 | Hero | — | (empty) | beige | — | — |
-| 01 | s1 | Sleeping giants / Context | white | dark red | Cognitive banking diagram (§1b); Engage first generation (not discussed yet) |
-| 02 | s2 | Growing pains / Measuring Success | beige | red | Danny figure + speech bubble (§1b) |
-| 03 | s4 | How useful was this insight? / Inflection Point | white | dark red | — |
-| 04 | s5 | Mind the gap / Discovery & Problem Definition | beige | red | Pain map (§1b); Problem statement (`problem-statement.md` — static spec complete, ships with the foundation build) |
-| 05 | s6 | The yet to come / Product Strategy | white | dark red | Financial journey with the engine (not discussed yet) |
-| 06 | s6b | Lorem ipsum (temp) / Principles & Execution | beige | red | Design principles; Condensed dashboard (not discussed yet) |
+| 01 | s1 | Sleeping giants / Context | white | dark blue | Cognitive banking diagram (§1b); Engage first generation (not discussed yet) |
+| 02 | s2 | Growing pains / Measuring Success | beige | blue | Danny figure + speech bubble (§1b) |
+| 03 | s4 | How useful was this insight? / Inflection Point | white | dark blue | — |
+| 04 | s5 | Mind the gap / Discovery & Problem Definition | beige | blue | Pain map (§1b); Problem statement (`problem-statement.md` — static spec complete, ships with the foundation build) |
+| 05 | s6 | The yet to come / Product Strategy | white | dark blue | Financial journey with the engine (not discussed yet) |
+| 06 | s6b | Lorem ipsum (temp) / Principles & Execution | beige | blue | Design principles; Condensed dashboard (not discussed yet) |
 | 07 | s7 | Impact & Postmortem | — | — | Not written yet. Not built. |
 
 Heading 01 confirmed "Sleeping giants" (workbench), not "The sleeping giants" as in the Figma image.
@@ -164,7 +164,7 @@ repo: don't act on it. Say in one line: "This belongs in the Portfolio project."
   - `/case-studies/bill-pay/` — looks exactly as today (safety check for the shared CSS change).
   - `/` — two links that open each article; browser back returns here.
 - **The numbers that matter:**
-  - Badges 01–05: three dark red (01, 03, 05) and two red (02, 04), white numbers on all.
+  - Badges 01–05: three dark blue (01, 03, 05) and two blue (02, 04), white numbers on all.
   - Problem statement block: 800 × 302px.
 - **Out of scope:** sections 06 and 07 (Hadar, 28 Oct: this build stops after 05); every visual except the problem statement; problem-statement motion; Impact & Postmortem; hero content; landing page design; commit.
 
@@ -192,10 +192,10 @@ Phase rule applies to every visual: static first, motion second, gate inside the
 
 ## 2. Technical approach (Claude's call) — updated 28 Oct
 
-- New primitives in `tokens.css`: `--primitive-red`, `--primitive-red-dark`, `--primitive-beige`.
-- Page theme class `.theme-red` on Personetics' `<main>` sets `--theme-badge-bg: var(--primitive-red-dark)` and `--theme-badge-text` (white token).
+- New primitives in `tokens.css`: `--primitive-blue`, `--primitive-blue-dark`, `--primitive-beige`.
+- Page theme class `.theme-red` on Personetics' `<main>` sets `--theme-badge-bg: var(--primitive-blue-dark)` and `--theme-badge-text` (white token).
 - `header.css` badge reads `background: var(--theme-badge-bg, var(--primitive-green-light))` and `color: var(--theme-badge-text, var(--primitive-black))`. No theme → Bill Pay unchanged.
-- New `.section--beige` modifier sets the beige background and overrides `--theme-badge-bg` to `var(--primitive-red)` locally. No body-text rule needed (grey-light has none). Placed after `.section--hero` (order matters: hero carries both classes).
+- New `.section--beige` modifier sets the beige background and overrides `--theme-badge-bg` to `var(--primitive-blue)` locally. No body-text rule needed (grey-light has none). Placed after `.section--hero` (order matters: hero carries both classes).
 - No pink modifier any more.
 - New page `case-studies/personetics/index.njk` composed from `section()` + `sectionHeader()` + `sectionBody()`, with its text read from `briefs/personetics/article-text.md` (§1 Text sync).
 - Hero: `section("section--hero section--beige")` called directly, with an empty slot. The `hero()` macro isn't used: it hardcodes `section--green-light` and requires a headline.

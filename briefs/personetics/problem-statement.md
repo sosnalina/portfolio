@@ -31,7 +31,7 @@ Build type: **new structure, build new.** No existing component is duplicated. P
 
 ### Dependencies
 - Literata **Semi-Bold Italic (600)** must be loaded. Add one `@import` for `Literata:ital,wght@1,600` in `tokens.css`, as its own line after the existing italic imports, following the file's one-weight-per-import rule (see the comment at the top of `tokens.css`). Without it the browser fakes the weight.
-- `--primitive-red` stays in `tokens.css` for the section badges; this component no longer reads it.
+- `--primitive-blue` stays in `tokens.css` for the section badges; this component no longer reads it.
 
 ### Tokens (in `tokens.css`, with the other `--text-*` tokens)
 ```css
