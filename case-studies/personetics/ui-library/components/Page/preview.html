@@ -1,0 +1,10 @@
+<!-- @dsCard group="System" height=520 subtitle="Bottom: none, button, floating, nav (shown at half size)" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="zoom:0.5;padding:32px;display:flex;gap:48px;background:var(--color-surface-Rusted)"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+root.appendChild(UI.Page({ title: "Page title", bottom: "none" }));
+root.appendChild(UI.Page({ title: "Page title", bottom: "button", button: { label: "Set Transportation watch" } }));
+root.appendChild(UI.Page({ title: "Page title", bottom: "floating", button: { label: "Set Transportation watch" } }));
+root.appendChild(UI.Page({ title: "Money Mind", back: false, bottom: "nav" }));
+</script>

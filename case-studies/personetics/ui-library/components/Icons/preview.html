@@ -1,0 +1,14 @@
+<!-- @dsCard group="System" height=130 subtitle="Chevron, plus, the six categories" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;display:flex;gap:24px;align-items:center;color:var(--color-text-primary-black)"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+["chevron", "plus"].concat(UI.categories).forEach(function (n) {
+  var cell = document.createElement("div");
+  cell.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:8px;font:500 11px/1.2 var(--font-sans);color:var(--color-text-muted)";
+  var ic = UI.Icon({ name: n, size: n === "chevron" ? 8 : 24 }); ic.style.color = "var(--color-text-primary-black)";
+  ic.style.height = "24px"; ic.style.alignItems = "center";
+  cell.appendChild(ic); cell.appendChild(document.createTextNode(n));
+  root.appendChild(cell);
+});
+</script>

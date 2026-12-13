@@ -1,0 +1,9 @@
+<!-- @dsCard group="Insight" height=240 subtitle="Tile in view, with a pager for several accounts" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;max-width:380px"></div>
+<script>
+var card = { visualSrc: "/_blob/a9ce44feef3d6d49fb5828c7778321be", visualAlt: "Debit card", name: "Debit Card", number: "**** **** **** 1244", aggregateLabel: "Total payment:", aggregateAmount: "$1.00" };
+document.getElementById("root").appendChild(
+  window.PersoneticsUI.AccountSelector({ accounts: [card, card], active: 0 })
+);
+</script>

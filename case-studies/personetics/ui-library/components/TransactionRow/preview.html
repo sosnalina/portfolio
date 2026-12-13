@@ -1,0 +1,11 @@
+<!-- @dsCard group="Insight" height=240 subtitle="With date, and a month summary (date off)" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;max-width:369px;display:flex;flex-direction:column;gap:16px"></div>
+<script>
+document.getElementById("root").appendChild(
+  window.PersoneticsUI.TransactionRow({ date: "12/04", merchant: "Netflix", account: "Visa gold ****1234", amount: "$1.00" })
+);
+document.getElementById("root").appendChild(
+  window.PersoneticsUI.TransactionRow({ showDate: false, merchant: "October", account: "20% above your average", amount: "$420" })
+);
+</script>

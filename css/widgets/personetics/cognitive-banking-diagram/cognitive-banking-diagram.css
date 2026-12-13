@@ -37,11 +37,11 @@
 }
 
 .red-shape__face--light {
-  fill: var(--primitive-red);
+  fill: var(--primitive-blue);
 }
 
 .red-shape__face--dark {
-  fill: var(--primitive-red-dark);
+  fill: var(--primitive-blue-dark);
 }
 
 .cbd__red-shape svg {
@@ -80,7 +80,7 @@
 .cbd__callout-rule {
   width: 26px;
   height: 1px;
-  background: var(--primitive-red);
+  background: var(--primitive-blue);
 }
 
 .cbd__callout-body {
@@ -90,7 +90,7 @@
 
 .cbd__callout-keywords {
   font: var(--text-diagram-callout-keywords);
-  color: var(--primitive-red);
+  color: var(--primitive-blue);
 }
 
 .cbd__tag {

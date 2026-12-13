@@ -1,0 +1,7 @@
+<!-- @dsCard group="System" height=70 subtitle="On and Off" -->
+<div id="root" style="padding:24px;display:flex;gap:24px"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+root.appendChild(UI.Toggle({ on: true, label: "On" }));
+root.appendChild(UI.Toggle({ on: false, label: "Off" }));
+</script>

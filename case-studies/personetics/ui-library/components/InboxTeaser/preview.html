@@ -1,0 +1,13 @@
+<!-- @dsCard group="Inbox" height=1280 subtitle="One column with each visual; two column with an image" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;max-width:380px;display:flex;flex-direction:column;gap:24px"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+var t = { date: "17 May 2024", header: "Weekly spend update", body: "Here’s what came in and out of your account on December" };
+function teaser(extra) { var o = {}; for (var k in t) o[k] = t[k]; for (var k2 in extra) o[k2] = extra[k2]; return UI.InboxTeaser(o); }
+root.appendChild(teaser({ visual: UI.BarCompare({ rows: [ { label: "Nov. spend", value: 187 }, { label: "Avg. spend", value: 141 } ] }) }));
+var b = { amount: "$ 6000.00", label: "Avg. amount paid" };
+root.appendChild(teaser({ visual: UI.DataBlocks({ blocks: [b, b] }) }));
+root.appendChild(teaser({ visual: UI.MiniBarChart({ data: [ { month: "Jul", value: 46 }, { month: "Aug", value: 54 }, { month: "Sep", value: 45 }, { month: "Oct", value: 55 }, { month: "Nov", value: 78 } ] }) }));
+root.appendChild(teaser({ layout: "two", body: "Here’s what came in and out of your account" }));
+</script>

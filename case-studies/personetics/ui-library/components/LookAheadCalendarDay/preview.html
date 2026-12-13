@@ -1,0 +1,11 @@
+<!-- @dsCard group="Dashboard" height=300 subtitle="State × Event, and a range across a row" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;display:flex;flex-direction:column;gap:24px;width:202px"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+function row(days) { var r = document.createElement("div"); r.className = "pui-look-ahead__week"; r.style.cssText = "display:grid;grid-template-columns:repeat(7,1fr);gap:3px"; days.forEach(function (d) { r.appendChild(UI.LookAheadCalendarDay(d)); }); root.appendChild(r); }
+["default", "today", "muted"].forEach(function (s) {
+  row([{ date: 8, state: s }, { date: 9, state: s, event: "income" }, { date: 10, state: s, event: "expense" }]);
+});
+row([{ date: 15 }, { date: 16 }, { date: 17, event: "expense", range: "start" }, { date: 18, range: "middle" }, { date: 19, range: "middle" }, { date: 20, range: "middle" }, { date: 21, range: "end" }]);
+</script>

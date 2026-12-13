@@ -1,0 +1,12 @@
+<!-- @dsCard group="Insight" height=820 subtitle="Single and double; height follows the tallest bar" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:0 24px;max-width:380px"></div>
+<script>
+var root = document.getElementById("root");
+root.appendChild(window.PersoneticsUI.BarChart({ type: "single", data: [
+  { month: "Feb", value: 166 }, { month: "Mar", value: 126 }, { month: "Apr", value: 92 }, { month: "May", value: 138 }, { month: "Jun", value: 98 }
+], dataBlocks: { blocks: [ { amount: "$ 6000.00", label: "Avg. amount paid" }, { amount: "$ 6000.00", label: "Avg. amount paid" } ] } }));
+root.appendChild(window.PersoneticsUI.BarChart({ type: "double", data: [
+  { month: "Feb", in: 120, out: 90 }, { month: "Mar", in: 100, out: 70 }, { month: "Apr", in: 86, out: 110 }, { month: "May", in: 64, out: 80 }
+] }));
+</script>

@@ -1,0 +1,11 @@
+<!-- @dsCard group="Dashboard" height=420 subtitle="In the Tracker card, as in Figma" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px"></div>
+<script>
+var UI = window.PersoneticsUI;
+document.getElementById("root").appendChild(UI.TrackerCard({
+  name: "Balance monitor",
+  headline: "Up to $150 is free after expenses for the next 3 weeks",
+  visual: UI.BalanceMonitorVisual({ balance: "$1,245.76", committed: "$1,095.09" })
+}));
+</script>

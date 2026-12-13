@@ -1,0 +1,15 @@
+<!-- @dsCard group="Insight" height=420 subtitle="A titled list of rows" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;max-width:369px"></div>
+<script>
+document.getElementById("root").appendChild(
+  window.PersoneticsUI.TransactionTable({
+    title: "Expected payments:",
+    rows: [
+      { date: "12/04", merchant: "Netflix", account: "Visa gold ****1234", amount: "$1.00" },
+      { date: "14/04", merchant: "PayPal", account: "Visa gold ****1234", amount: "$3.50" },
+      { date: "13/04", merchant: "Spotify", account: "Visa gold ****1234", amount: "$10.00" }
+    ]
+  })
+);
+</script>

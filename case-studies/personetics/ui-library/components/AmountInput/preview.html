@@ -1,0 +1,7 @@
+<!-- @dsCard group="Dashboard" height=460 subtitle="Fits, Above, Below" -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<div id="root" style="padding:24px;width:380px;display:flex;flex-direction:column;gap:32px"></div>
+<script>
+var UI = window.PersoneticsUI, root = document.getElementById("root");
+["fits", "above", "below"].forEach(function (s) { root.appendChild(UI.AmountInput({ state: s, amount: "$25" })); });
+</script>

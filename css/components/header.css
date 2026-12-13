@@ -2,9 +2,9 @@ main {
   counter-reset: section-header;
 }
 
-/* Personetics page theme: dark-red badge with white number (beige sections override the background in section.css). */
+/* Personetics page theme: dark-blue badge with white number (beige sections override the background in section.css). */
 .theme-red {
-  --theme-badge-bg: var(--primitive-red-dark);
+  --theme-badge-bg: var(--primitive-blue-dark);
   --theme-badge-text: var(--primitive-white);
 }
 
