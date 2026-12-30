@@ -1,5 +1,7 @@
 # Personetics UI library — repo copy — DONE 2ec599b
 
+> 30 Dec 2026 (Hadar): the artboard and `case-studies/personetics/screens/` specced below (stages 2 to 4) are replaced by `case-studies/personetics/product/`. Its README is the reference. The library copy is version `1798618515-2d23`.
+
 The Personetics UI component library (tokens, components, READMEs, previews, assets) lives in the repo as an unchanged copy of the approved library. The library is the source of truth for how every Personetics component looks, behaves and is used (Hadar, 4 Dec 2026). Figma is no longer used for it.
 
 ## Sources
