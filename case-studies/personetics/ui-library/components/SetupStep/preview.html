@@ -5,5 +5,7 @@
 var UI = window.PersoneticsUI, root = document.getElementById("root");
 var h = "Your balance is always safe, you call the shots", b = "Explain here what does it means Explain here what does it means";
 root.appendChild(UI.SetupStep({ keyboard: true, headline: h, body: b, content: UI.AmountInput({ state: "fits" }) }));
-root.appendChild(UI.SetupStep({ headline: h, body: b, content: UI.SettingList({ rows: [{title:"Set and forget",meta:"Save on auto-pilot. We will grab only ligit funds while keeping"},{title:"Round up",meta:"Save on auto-pilot. We will grab only ligit funds while keeping"},{title:"Set and forget",meta:"Save on auto-pilot. We will grab only ligit funds while keeping"}] }) }));
+root.appendChild(UI.SetupStep({ headline: h, body: b, content: UI.SettingList({ rows: [{ title: "Set and forget", meta: "Tucks away spare cash, up to 3 times a week" },
+  { title: "Loose cents", meta: "Card payments round up to the next dollar. The extra goes in" },
+  { title: "Spending watch bonus", meta: "Under your watched amount? The difference is saved for you" }] }) }));
 </script>

@@ -214,7 +214,9 @@ export interface TrackerCardProps {
   headline: string;
   /** The tracker's visual, 250 × 204 (e.g. a Look ahead or Balance monitor visual). Without one a beige block holds the place. */
   visual?: HTMLElement;
-  /** Optional icon SVG markup (16 × 16, stroke currentColor). Defaults to the Figma tracker icon. */
+  /** Icon asset name. Default: the tracker's own icon, by name; the template icon if it has none yet. */
+  icon?: IconName;
+  /** Optional icon SVG markup (16 × 16, stroke currentColor), instead of an icon asset. */
   iconSvg?: string;
 }
 export declare function TrackerCard(props: TrackerCardProps): HTMLElement;
@@ -262,7 +264,7 @@ export interface ButtonProps {
   /** "filled" (default: accent, white label) or "outline" (white, accent border and label: a second action). */
   style?: "filled" | "outline";
   onClick?: (e: MouseEvent) => void;
-  /** 50% opacity, not clickable (8 Dec). Change it later with button.disabled. */
+  /** Grey box, muted label, not clickable (29 Dec). Change it later with button.disabled. */
   disabled?: boolean;
 }
 export declare function Button(props?: ButtonProps): HTMLElement;
@@ -297,9 +299,15 @@ export declare function Nav(props?: NavProps): HTMLElement;
 
 /** The six spending categories (Hadar, 30 Nov). Each has a Category icon asset. */
 export type Category = "Groceries" | "Dining" | "Transportation" | "Utilities" | "Entertainment" | "Healthcare";
-/** Icon asset names: chevron, plus, the six categories, and the Budget setup card's feedback icons. */
-export type IconName = "chevron" | "plus" | Category | "check-verified" | "info-hexagon";
+/** Trackers that have an icon asset. */
+export type TrackerIcon = "Look ahead" | "Spending watch" | "Saving goal" | "Pocket money";
+/** Pocket money settings that have an icon asset. */
+export type SettingIcon = "Set and forget" | "Loose cents" | "Spending watch bonus";
+/** Icon asset names: chevron, plus, the six categories, the tracker and setting icons, and the Budget setup card's feedback icons. */
+export type IconName = "chevron" | "plus" | Category | TrackerIcon | SettingIcon | "check-verified" | "info-hexagon";
 export declare const categories: Category[];
+export declare const trackerIcons: TrackerIcon[];
+export declare const settingIcons: SettingIcon[];
 /** One icon asset as an element. Line icon; its colour is currentColor, set by the parent. size: the box in px (24 default for categories). */
 export declare function Icon(props: { name: IconName; size?: number }): HTMLElement;
 
@@ -505,8 +513,8 @@ export interface SettingRowProps {
   title: string;
   /** Wraps. */
   meta: string;
-  /** Icon name (default "Groceries", placeholder). */
-  icon?: string;
+  /** Icon asset name. Default: the setting's own icon, by title; Groceries (placeholder) if it has none yet. */
+  icon?: IconName;
   /** Default true. */
   on?: boolean;
   onChange?: (on: boolean) => void;
@@ -552,7 +560,7 @@ export interface SetupStepProps {
   keyboard?: boolean;
   /** Default "Next". */
   buttonLabel?: string;
-  /** Button disabled (50%), e.g. an empty or impossible amount. Default false. */
+  /** Button disabled, e.g. an empty or impossible amount. Default false. */
   buttonDisabled?: boolean;
   /** Keyboard key taps ("0"–"9", "del"). The page applies them to the amount. */
   onKey?: (key: string) => void;
@@ -564,6 +572,16 @@ export interface SetupStepProps {
 }
 /** Returns the screen; screen._pui = {slot, button, keyboard, status} for changes in place and the motion helpers. */
 export declare function SetupStep(props: SetupStepProps): HTMLElement;
+
+export interface ToastProps {
+  /** An Icon name: the category's. */
+  icon?: string;
+  /** One line each, never cut. */
+  title: string;
+  meta?: string;
+}
+/** A short confirmation out of the Dynamic Island (29 Dec). Show it with motion.toastThenMove or motion.showToast. */
+export declare function Toast(props: ToastProps): HTMLElement;
 
 /** Motion (7 Dec): the approved reference "Spending watch transitions" 1796553862-7a01, proposal B, ported. Every helper returns a promise that resolves when its motion ends. */
 export declare const motion: {
@@ -601,4 +619,9 @@ export declare const motion: {
   keyboardSet(screen: HTMLElement, shown: boolean): void;
   /** Pager drawn at position x (0..count-1, fractional between pages). */
   setPager(pager: HTMLElement, x: number): void;
+  /** Confirm, then move (29 Dec): button turns disabled, the toast lands, a 200ms beat, then move() changes the page under it. */
+  toastThenMove(container: HTMLElement, toast: HTMLElement, move: () => Promise<unknown>, button?: HTMLButtonElement): Promise<unknown>;
+  /** Shows a toast in this phone box, after a running motion. A second one replaces the first one's words. Resolves when it has landed. */
+  showToast(container: HTMLElement, toast: HTMLElement): Promise<boolean>;
+  hideToast(container: HTMLElement): Promise<boolean>;
 };

@@ -8,8 +8,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("case-studies/bill-pay/accordion-gallery.html");
   eleventyConfig.addPassthroughCopy("case-studies/personetics/ui-library");
   eleventyConfig.addPassthroughCopy("case-studies/personetics/ui-library-preview.html");
-  eleventyConfig.addPassthroughCopy("case-studies/personetics/artboard.html");
-  eleventyConfig.addPassthroughCopy("case-studies/personetics/screens");
+  eleventyConfig.addPassthroughCopy("case-studies/personetics/product");
   eleventyConfig.addPassthroughCopy("figma_thumb.png");
   eleventyConfig.addWatchTarget("briefs/personetics/article-text.md");
 

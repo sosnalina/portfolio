@@ -353,7 +353,13 @@ img.pui-data-block__icon{background:none}
 .pui-button--outline .pui-button__fill{opacity:0}
 .pui-button--outline .pui-button__label{color:var(--color-accent)}
 /* Disabled (Hadar, 8 Dec): the same button at 50% opacity, not clickable */
-.pui-button:disabled{opacity:.5; cursor:default}
+/* Disabled (Hadar, 29 Dec; was 50% opacity): grey box, muted label. !important: setButton writes the label's colour inline. */
+.pui-button:disabled{cursor:default; box-shadow:none}
+.pui-button--outline:disabled{box-shadow:inset 0 0 0 2px var(--color-accent)}
+.pui-button__fill{transition:background-color 120ms cubic-bezier(0.23, 1, 0.32, 1)}
+.pui-button__label{transition:color 120ms cubic-bezier(0.23, 1, 0.32, 1)}
+.pui-button:disabled .pui-button__fill{background-color:var(--color-surface-Rusted)}
+.pui-button:disabled:not(.pui-button--outline) .pui-button__label{color:var(--color-text-muted) !important}
 
 /* Button / Floating (System): the Button on a white fade; the content scrolls behind it */
 .pui-button-floating{
@@ -688,7 +694,7 @@ img.pui-data-block__icon{background:none}
 .pui-setting-row__icon{
   display:flex; align-items:center; justify-content:center; flex:none;
   width:var(--setting-row-icon-box); height:var(--setting-row-icon-box); border-radius:var(--radius-item-small);
-  background:var(--color-light-blue); color:var(--color-accent);
+  background:var(--color-surface-Rusted); color:var(--color-accent);
 }
 .pui-setting-row__text{flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:var(--space-item-xlarge)}
 .pui-setting-row__title{margin:0; color:var(--color-text-primary-black)}
@@ -711,7 +717,7 @@ img.pui-data-block__icon{background:none}
 .pui-page{
   --page-width: 428px;  /* the phone screen, from Figma (Page 523:3719) */
   --page-height: 926px;
-  --page-floating-clearance: 122px; /* Button / Floating's height: content can scroll clear of it */
+  --page-list-gap: var(--space-group-small); /* the gap between the content's rows; scrolled to the end, the last row stops this far above the floating button (Hadar, 30 Dec) */
   --page-nav-clearance: calc(86px + var(--space-group-large) - var(--space-group-small)); /* Nav's height + its lift */
   position:relative; flex:none; display:flex; flex-direction:column; box-sizing:border-box; overflow:hidden;
   isolation:isolate; /* the page keeps its layers (header, Nav, floating button: z-index 2) to itself, so a page under
@@ -726,6 +732,11 @@ img.pui-data-block__icon{background:none}
   padding-top:calc(var(--space-group-large) + var(--page-header-row) + var(--space-group-large));
 }
 /* Page header row: the back button's size; with no back button, the title's line (text-heading-insight-header) */
+.pui-page__body{scrollbar-width:none} /* no scroll bar on a phone screen (29 Dec) */
+.pui-page__body::-webkit-scrollbar{display:none}
+/* Drill-down (29 Dec): the status bar belongs to the phone, one still copy over both pages; the moving pages are square */
+.pui-status-bar--pinned{position:absolute; top:0; left:0; z-index:5; pointer-events:none}
+.pui-page--moving{border-radius:0}
 .pui-page{--page-header-row: 27px}
 .pui-page--no-back{--page-header-row: 26px}
 /* Status bar over everything on the page (the header slides behind it; the dim stays under it) */
@@ -755,6 +766,8 @@ img.pui-data-block__icon{background:none}
    the button, which stays where a Page bottom "button" puts it (70 tall + the page's bottom padding + the gap).
    .pui-page.pui-page--editing: one class more than the floating-page rules below, so edit mode wins (7 Dec fix). */
 .pui-page.pui-page--editing .pui-page__body{overflow-y:hidden; padding-bottom:calc(var(--page-button-height) + 2 * var(--space-group-large))}
+/* The chart and the data blocks keep their size when edit gives the list its place back (29 Dec; the chart jumped 220 → 192 → 220) */
+.pui-page--editing .pui-spending-chart, .pui-page--editing .pui-data-blocks{flex:none}
 .pui-page{--page-button-height: 70px} /* the Button's height */
 .pui-page.pui-page--editing .pui-page__content{flex:1 1 auto; min-height:0}
 .pui-page.pui-page--editing .pui-page__content > *{flex:1 1 auto; min-height:0}
@@ -767,7 +780,7 @@ img.pui-data-block__icon{background:none}
 .pui-page__body > .pui-button{flex:none}
 /* Pages that scroll: the body scrolls, the floating button or nav stays on top at the bottom */
 .pui-page--floating .pui-page__body, .pui-page--nav .pui-page__body{overflow-y:auto}
-.pui-page--floating .pui-page__body{padding-bottom:calc(var(--page-floating-clearance) + var(--space-group-large))}
+.pui-page--floating .pui-page__body{padding-bottom:calc(var(--space-group-large) + var(--page-button-height) + var(--page-list-gap))}
 .pui-page--nav .pui-page__body{padding-bottom:calc(var(--page-nav-clearance) + var(--space-group-large))}
 /* Pages that scroll: the content keeps its natural height, so the body's scroll area covers it and the bottom
    clearance (Hadar, 6 Dec: a shrinking content box hid the overflow from the scroll container) */
@@ -808,3 +821,45 @@ img.pui-data-block__icon{background:none}
    between intro slides, a still pager sit over them in the phone box */
 .pui-slide__status{position:absolute; top:0; left:0; width:var(--page-width, 428px); z-index:5; pointer-events:none; background:var(--color-surface-item)}
 .pui-slide__pager{position:absolute; z-index:5; margin:0; pointer-events:none}
+
+/* Toast (System): a short confirmation that comes out of the Dynamic Island. README: Toast. */
+.pui-toast-layer{
+  position:absolute; inset:0; z-index:5; /* over every page in the phone box; the layer itself never takes a tap */
+  overflow:hidden; border-radius:var(--radius-screen); pointer-events:none;
+}
+/* A copy of the island alone, over the toast, so it comes out from behind it. The clock and the signal need no copy: the
+   toast is narrower than the space between them whenever it is that high (a second copy would thicken their edges) */
+.pui-toast-layer__status{position:absolute; top:0; left:0; clip-path:inset(11px 158px 5px 153px)}
+.pui-toast-layer__live{position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+
+.pui-toast{
+  --toast-width: 380px;              /* component constants, from Figma (Toast 972:18833) */
+  --toast-height: 70px;
+  --toast-top: 56px;                 /* 8 under the status bar */
+  --toast-radius: 20px;
+  --toast-padding: 14px;             /* 16 on the right */
+  --toast-icon-box: 42px;
+  --toast-shadow: 0 8px 32px rgba(110,117,136,.28);
+  position:relative; box-sizing:border-box; width:var(--toast-width); height:var(--toast-height);
+  border-radius:var(--toast-radius); background:var(--color-text-primary-black); font-family:var(--font-sans);
+}
+.pui-toast-layer > .pui-toast{
+  position:absolute; top:var(--toast-top); left:var(--space-group-large);
+  pointer-events:auto; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; will-change:transform;
+}
+.pui-toast-layer > .pui-toast--held{cursor:grabbing}
+/* The shadow is its own layer, so it fades with the content: nothing glows around the island at the start */
+.pui-toast__shadow{position:absolute; inset:0; border-radius:inherit; box-shadow:var(--toast-shadow); z-index:-1}
+.pui-toast{isolation:isolate}
+.pui-toast__content{
+  position:absolute; inset:0; box-sizing:border-box; display:flex; align-items:center; gap:var(--toast-padding);
+  padding:var(--toast-padding) var(--space-group-small) var(--toast-padding) var(--toast-padding);
+}
+.pui-toast__icon{
+  flex:none; display:grid; place-items:center; width:var(--toast-icon-box); height:var(--toast-icon-box);
+  border-radius:var(--radius-item-large); background:var(--color-surface-item); color:var(--color-accent);
+}
+.pui-toast__icon svg{display:block}
+.pui-toast__text{flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:var(--space-item-small)}
+.pui-toast__title, .pui-toast__meta{margin:0; white-space:nowrap; color:var(--color-surface-item)}
+.pui-toast__title{letter-spacing:0} /* Figma: 0 (text-item-title-large is +1%) */

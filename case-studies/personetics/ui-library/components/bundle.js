@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"PersoneticsUI","components":[{"name":"StatusBar"},{"name":"PageHeader"},{"name":"BackButton"},{"name":"Pager"},{"name":"Nav"},{"name":"Button"},{"name":"ButtonFloating"},{"name":"IconButton"},{"name":"ProgressBar"},{"name":"Toggle"},{"name":"Bar"},{"name":"BarCompare"},{"name":"MiniBarChart"},{"name":"DataBlock"},{"name":"DataBlocks"},{"name":"TeaserImage"},{"name":"ChartMonth"},{"name":"TeaserText"},{"name":"InboxTeaser"},{"name":"DashboardTeaser"},{"name":"DashboardInsightsBox"},{"name":"PushNotification"},{"name":"LockScreen"},{"name":"TrackerCard"},{"name":"LookAheadCalendarDay"},{"name":"LookAheadVisual"},{"name":"BalanceMonitorVisual"},{"name":"TrackerInsightBox"},{"name":"CategoryRow"},{"name":"CategoryList"},{"name":"CategoryTag"},{"name":"SpendingChart"},{"name":"AmountSlider"},{"name":"BudgetSetupCard"},{"name":"Page"},{"name":"AmountInput"},{"name":"SettingRow"},{"name":"SettingList"},{"name":"Keyboard"},{"name":"IntroSlide"},{"name":"SetupStep"},{"name":"HeroBlock"},{"name":"AccountTile"},{"name":"AccountSelector"},{"name":"TransactionRow"},{"name":"TransactionTable"},{"name":"MonthTab"},{"name":"MonthPicker"},{"name":"BarChart"}]} */
+/* @ds-bundle: {"format":4,"namespace":"PersoneticsUI","components":[{"name":"StatusBar"},{"name":"PageHeader"},{"name":"BackButton"},{"name":"Pager"},{"name":"Nav"},{"name":"Button"},{"name":"ButtonFloating"},{"name":"IconButton"},{"name":"ProgressBar"},{"name":"Toggle"},{"name":"Bar"},{"name":"BarCompare"},{"name":"MiniBarChart"},{"name":"DataBlock"},{"name":"DataBlocks"},{"name":"TeaserImage"},{"name":"ChartMonth"},{"name":"TeaserText"},{"name":"InboxTeaser"},{"name":"DashboardTeaser"},{"name":"DashboardInsightsBox"},{"name":"PushNotification"},{"name":"LockScreen"},{"name":"TrackerCard"},{"name":"LookAheadCalendarDay"},{"name":"LookAheadVisual"},{"name":"BalanceMonitorVisual"},{"name":"TrackerInsightBox"},{"name":"CategoryRow"},{"name":"CategoryList"},{"name":"CategoryTag"},{"name":"SpendingChart"},{"name":"AmountSlider"},{"name":"BudgetSetupCard"},{"name":"Page"},{"name":"AmountInput"},{"name":"SettingRow"},{"name":"SettingList"},{"name":"Keyboard"},{"name":"IntroSlide"},{"name":"SetupStep"},{"name":"Toast"},{"name":"HeroBlock"},{"name":"AccountTile"},{"name":"AccountSelector"},{"name":"TransactionRow"},{"name":"TransactionTable"},{"name":"MonthTab"},{"name":"MonthPicker"},{"name":"BarChart"}]} */
 (function () {
   "use strict";
   // Plain DOM builders (the portfolio is vanilla JS). Each returns an HTMLElement.
@@ -374,7 +374,7 @@
     return screen;
   }
 
-  // Tracker icon, exported from Figma (Tracker card 260:9867, Icon glyph). Stroke follows the box's colour (color-accent).
+  // Template tracker icon, exported from Figma (Tracker icon/Placeholder 684:6174). Stroke follows the box's colour (color-accent).
   var TRACKER_GLYPH_SVG = "<svg class=\"pui-tracker-card__glyph\" width=\"16\" height=\"16\" viewBox=\"0.6777 0.6777 16 16\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35556\" stroke-linecap=\"round\" stroke-linejoin=\"round\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6.27773 0.677734H11.0777C14.1705 0.677734 16.6777 3.18494 16.6777 6.27773V11.0777C16.6777 14.1705 14.1705 16.6777 11.0777 16.6777H6.27773C3.18494 16.6777 0.677734 14.1705 0.677734 11.0777V6.27773C0.677734 3.18494 3.18494 0.677734 6.27773 0.677734Z\"/><path d=\"M3.44141 8.67761H13.9141\"/><path d=\"M13.9142 6.20457C13.8197 4.37911 13.0051 3.56457 11.1797 3.47729\"/><path d=\"M3.44141 6.20457C3.53595 4.37911 4.35049 3.56457 6.17595 3.47729\"/><path d=\"M3.44141 11.1863C3.53595 13.0117 4.35049 13.8263 6.17595 13.9208\"/><path d=\"M13.9142 11.1863C13.8197 13.0117 13.0051 13.8263 11.1797 13.9208\"/></svg>";
 
   // Dashboard tracker card: icon + name, a headline (3 lines reserved), then the tracker's visual, edge to edge.
@@ -386,7 +386,9 @@
     var row = el("div", "pui-tracker-card__title-row");
     var icon = el("span", "pui-tracker-card__icon");
     icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML = p.iconSvg || TRACKER_GLYPH_SVG;
+    // The icon follows the tracker's fixed name; a tracker without one yet shows the template glyph.
+    var iconName = p.icon || (TRACKER_ICONS.indexOf(p.name) > -1 ? p.name : null);
+    icon.innerHTML = p.iconSvg || (iconName && iconSvg(iconName, 16, "pui-tracker-card__glyph")) || TRACKER_GLYPH_SVG;
     row.appendChild(icon);
     row.appendChild(el("h3", "pui-tracker-card__name text-dashboard-tracker-name", p.name));
     header.appendChild(row);
@@ -530,11 +532,22 @@
     Utilities: { viewBox: "0 0 24 24", d: "M6 6L10.5 10.5M6 6H3L2 3L3 2L6 3V6ZM19.259 2.74101L16.6314 5.36863C16.2354 5.76465 16.0373 5.96265 15.9632 6.19098C15.8979 6.39183 15.8979 6.60817 15.9632 6.80902C16.0373 7.03735 16.2354 7.23535 16.6314 7.63137L16.8686 7.86863C17.2646 8.26465 17.4627 8.46265 17.691 8.53684C17.8918 8.6021 18.1082 8.6021 18.309 8.53684C18.5373 8.46265 18.7354 8.26465 19.1314 7.86863L21.5893 5.41072C21.854 6.05488 22 6.76039 22 7.5C22 10.5376 19.5376 13 16.5 13C16.1338 13 15.7759 12.9642 15.4298 12.8959C14.9436 12.8001 14.7005 12.7521 14.5532 12.7668C14.3965 12.7824 14.3193 12.8059 14.1805 12.8802C14.0499 12.9501 13.919 13.081 13.657 13.343L6.5 20.5C5.67157 21.3284 4.32843 21.3284 3.5 20.5C2.67157 19.6716 2.67157 18.3284 3.5 17.5L10.657 10.343C10.919 10.081 11.0499 9.95005 11.1198 9.81949C11.1941 9.68068 11.2176 9.60347 11.2332 9.44681C11.2479 9.29945 11.1999 9.05638 11.1041 8.57024C11.0358 8.22406 11 7.86621 11 7.5C11 4.46243 13.4624 2 16.5 2C17.5055 2 18.448 2.26982 19.259 2.74101ZM12.0001 14.9999L17.5 20.4999C18.3284 21.3283 19.6716 21.3283 20.5 20.4999C21.3284 19.6715 21.3284 18.3283 20.5 17.4999L15.9753 12.9753C15.655 12.945 15.3427 12.8872 15.0408 12.8043C14.6517 12.6975 14.2249 12.7751 13.9397 13.0603L12.0001 14.9999Z", width: 2 },
     Entertainment: { viewBox: "0 0 24 24", d: "M9 3L8 8M16 3L15 8M22 8H2M6.8 21H17.2C18.8802 21 19.7202 21 20.362 20.673C20.9265 20.3854 21.3854 19.9265 21.673 19.362C22 18.7202 22 17.8802 22 16.2V7.8C22 6.11984 22 5.27976 21.673 4.63803C21.3854 4.07354 20.9265 3.6146 20.362 3.32698C19.7202 3 18.8802 3 17.2 3H6.8C5.11984 3 4.27976 3 3.63803 3.32698C3.07354 3.6146 2.6146 4.07354 2.32698 4.63803C2 5.27976 2 6.11984 2 7.8V16.2C2 17.8802 2 18.7202 2.32698 19.362C2.6146 19.9265 3.07354 20.3854 3.63803 20.673C4.27976 21 5.11984 21 6.8 21Z", width: 2 },
     Healthcare: { viewBox: "0 0 24 24", d: "M15.5 11.5H14.5L13 14.5L11 8.5L9.5 11.5H8.5M11.9932 5.13581C9.9938 2.7984 6.65975 2.16964 4.15469 4.31001C1.64964 6.45038 1.29697 10.029 3.2642 12.5604C4.75009 14.4724 8.97129 18.311 10.948 20.0749C11.3114 20.3991 11.4931 20.5613 11.7058 20.6251C11.8905 20.6805 12.0958 20.6805 12.2805 20.6251C12.4932 20.5613 12.6749 20.3991 13.0383 20.0749C15.015 18.311 19.2362 14.4724 20.7221 12.5604C22.6893 10.029 22.3797 6.42787 19.8316 4.31001C17.2835 2.19216 13.9925 2.7984 11.9932 5.13581Z", width: 2 },
+    // Tracker icons (Figma: Tracker icon/…, System section), by tracker name. Used by Tracker card.
+    "Look ahead": { viewBox: "0 0 24 24", d: "M17.5 6.5L6.5 17.5M8.5 10.5V6.5M6.5 8.5H10.5M13.5 15.5H17.5M7.8 21H16.2C17.8802 21 18.7202 21 19.362 20.673C19.9265 20.3854 20.3854 19.9265 20.673 19.362C21 18.7202 21 17.8802 21 16.2V7.8C21 6.11984 21 5.27976 20.673 4.63803C20.3854 4.07354 19.9265 3.6146 19.362 3.32698C18.7202 3 17.8802 3 16.2 3H7.8C6.11984 3 5.27976 3 4.63803 3.32698C4.07354 3.6146 3.6146 4.07354 3.32698 4.63803C3 5.27976 3 6.11984 3 7.8V16.2C3 17.8802 3 18.7202 3.32698 19.362C3.6146 19.9265 4.07354 20.3854 4.63803 20.673C5.27976 21 6.11984 21 7.8 21Z", width: 2 },
+    "Spending watch": { viewBox: "0 0 24 24", d: "M17.7453 16C18.5362 14.8661 19 13.4872 19 12C19 11.4851 18.9444 10.9832 18.8389 10.5M6.25469 16C5.46381 14.8662 5 13.4872 5 12C5 8.13401 8.13401 5 12 5C12.4221 5 12.8355 5.03737 13.2371 5.10897M16.4999 7.5L11.9999 12M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM13 12C13 12.5523 12.5523 13 12 13C11.4477 13 11 12.5523 11 12C11 11.4477 11.4477 11 12 11C12.5523 11 13 11.4477 13 12Z", width: 2 },
+    "Saving goal": { viewBox: "0 0 24 24", d: "M16 8V5L19 2L20 4L22 5L19 8H16ZM16 8L12 11.9999M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2M17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7", width: 2 },
+    "Pocket money": { viewBox: "0 0 24 24", d: "M8.46445 8.46448L4.92893 4.92896M4.92893 19.0711L8.46448 15.5355M15.5355 15.5355L19.0711 19.071M19.0711 4.92891L15.5355 8.46445M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7C14.7614 7 17 9.23858 17 12Z", width: 2 },
+    // Setting icons (Figma: Setting list 483:3446), by setting title. Used by Setting row.
+    "Set and forget": { viewBox: "0 0 24 24", d: "M22.7 11.5L20.7005 13.5L18.7 11.5M20.9451 13C20.9814 12.6717 21 12.338 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21C14.8273 21 17.35 19.6963 19 17.6573M12 7V12L15 14", width: 2 },
+    "Loose cents": { viewBox: "0 0 24 24", d: "M13.5295 8.35186C12.9571 8.75995 12.2566 9 11.5 9C9.567 9 8 7.433 8 5.5C8 3.567 9.567 2 11.5 2C12.753 2 13.8522 2.65842 14.4705 3.64814M6 20.0872H8.61029C8.95063 20.0872 9.28888 20.1277 9.61881 20.2086L12.3769 20.8789C12.9753 21.0247 13.5988 21.0388 14.2035 20.9214L17.253 20.3281C18.0585 20.1712 18.7996 19.7854 19.3803 19.2205L21.5379 17.1217C22.154 16.5234 22.154 15.5524 21.5379 14.9531C20.9832 14.4134 20.1047 14.3527 19.4771 14.8103L16.9626 16.6449C16.6025 16.9081 16.1643 17.0498 15.7137 17.0498H13.2855L14.8311 17.0498C15.7022 17.0498 16.4079 16.3633 16.4079 15.5159V15.2091C16.4079 14.5055 15.9156 13.892 15.2141 13.7219L12.8286 13.1417C12.4404 13.0476 12.0428 13 11.6431 13C10.6783 13 8.93189 13.7988 8.93189 13.7988L6 15.0249M20 6.5C20 8.433 18.433 10 16.5 10C14.567 10 13 8.433 13 6.5C13 4.567 14.567 3 16.5 3C18.433 3 20 4.567 20 6.5ZM2 14.6L2 20.4C2 20.9601 2 21.2401 2.10899 21.454C2.20487 21.6422 2.35785 21.7951 2.54601 21.891C2.75992 22 3.03995 22 3.6 22H4.4C4.96005 22 5.24008 22 5.45399 21.891C5.64215 21.7951 5.79513 21.6422 5.89101 21.454C6 21.2401 6 20.9601 6 20.4V14.6C6 14.0399 6 13.7599 5.89101 13.546C5.79513 13.3578 5.64215 13.2049 5.45399 13.109C5.24008 13 4.96005 13 4.4 13L3.6 13C3.03995 13 2.75992 13 2.54601 13.109C2.35785 13.2049 2.20487 13.3578 2.10899 13.546C2 13.7599 2 14.0399 2 14.6Z", width: 2 },
+    "Spending watch bonus": { viewBox: "0 0 24 24", d: "M7.86866 15.4599L7 22L11.5884 19.247C11.7381 19.1572 11.8129 19.1123 11.8928 19.0947C11.9634 19.0792 12.0366 19.0792 12.1072 19.0947C12.1871 19.1123 12.2619 19.1572 12.4116 19.247L17 22L16.1319 15.4571M16.4259 4.24888C16.5803 4.6224 16.8768 4.9193 17.25 5.0743L18.5589 5.61648C18.9325 5.77121 19.2292 6.06799 19.384 6.44154C19.5387 6.81509 19.5387 7.23481 19.384 7.60836L18.8422 8.91635C18.6874 9.29007 18.6872 9.71021 18.8427 10.0837L19.3835 11.3913C19.4602 11.5764 19.4997 11.7747 19.4997 11.975C19.4998 12.1752 19.4603 12.3736 19.3837 12.5586C19.3071 12.7436 19.1947 12.9118 19.0531 13.0534C18.9114 13.195 18.7433 13.3073 18.5582 13.3839L17.2503 13.9256C16.8768 14.0801 16.5799 14.3765 16.4249 14.7498L15.8827 16.0588C15.728 16.4323 15.4312 16.7291 15.0577 16.8838C14.6841 17.0386 14.2644 17.0386 13.8909 16.8838L12.583 16.342C12.2094 16.1877 11.7899 16.188 11.4166 16.3429L10.1077 16.8843C9.73434 17.0387 9.31501 17.0386 8.94178 16.884C8.56854 16.7293 8.27194 16.4329 8.11711 16.0598L7.57479 14.7504C7.42035 14.3769 7.12391 14.08 6.75064 13.925L5.44175 13.3828C5.06838 13.2282 4.77169 12.9316 4.61691 12.5582C4.46213 12.1849 4.46192 11.7654 4.61633 11.3919L5.1581 10.0839C5.31244 9.71035 5.31213 9.29079 5.15722 8.91746L4.61623 7.60759C4.53953 7.42257 4.50003 7.22426 4.5 7.02397C4.49997 6.82369 4.5394 6.62536 4.61604 6.44032C4.69268 6.25529 4.80504 6.08716 4.94668 5.94556C5.08832 5.80396 5.25647 5.69166 5.44152 5.61508L6.74947 5.07329C7.12265 4.91898 7.41936 4.6229 7.57448 4.25004L8.11664 2.94111C8.27136 2.56756 8.56813 2.27078 8.94167 2.11605C9.3152 1.96132 9.7349 1.96132 10.1084 2.11605L11.4164 2.65784C11.7899 2.81218 12.2095 2.81187 12.5828 2.65696L13.8922 2.11689C14.2657 1.96224 14.6853 1.96228 15.0588 2.11697C15.4322 2.27167 15.729 2.56837 15.8837 2.94182L16.426 4.25115L16.4259 4.24888Z", width: 2 },
     // Budget setup card feedback icons (Figma: check-verified-02, info-hexagon).
     "check-verified": { viewBox: "0 0 24 24", d: "M9 12L11 14L15.5 9.5M17.9012 4.99851C18.1071 5.49653 18.5024 5.8924 19.0001 6.09907L20.7452 6.82198C21.2433 7.02828 21.639 7.42399 21.8453 7.92206C22.0516 8.42012 22.0516 8.97974 21.8453 9.47781L21.1229 11.2218C20.9165 11.7201 20.9162 12.2803 21.1236 12.7783L21.8447 14.5218C21.9469 14.7685 21.9996 15.0329 21.9996 15.2999C21.9997 15.567 21.9471 15.8314 21.8449 16.0781C21.7427 16.3249 21.5929 16.549 21.4041 16.7378C21.2152 16.9266 20.991 17.0764 20.7443 17.1785L19.0004 17.9009C18.5023 18.1068 18.1065 18.5021 17.8998 18.9998L17.1769 20.745C16.9706 21.2431 16.575 21.6388 16.0769 21.8451C15.5789 22.0514 15.0193 22.0514 14.5212 21.8451L12.7773 21.1227C12.2792 20.9169 11.7198 20.9173 11.2221 21.1239L9.47689 21.8458C8.97912 22.0516 8.42001 22.0514 7.92237 21.8453C7.42473 21.6391 7.02925 21.2439 6.82281 20.7464L6.09972 19.0006C5.8938 18.5026 5.49854 18.1067 5.00085 17.9L3.25566 17.1771C2.75783 16.9709 2.36226 16.5754 2.15588 16.0777C1.94951 15.5799 1.94923 15.0205 2.1551 14.5225L2.87746 12.7786C3.08325 12.2805 3.08283 11.7211 2.8763 11.2233L2.15497 9.47678C2.0527 9.2301 2.00004 8.96568 2 8.69863C1.99996 8.43159 2.05253 8.16715 2.15472 7.92043C2.25691 7.67372 2.40671 7.44955 2.59557 7.26075C2.78442 7.07195 3.00862 6.92222 3.25537 6.8201L4.9993 6.09772C5.49687 5.89197 5.89248 5.4972 6.0993 5.00006L6.82218 3.25481C7.02848 2.75674 7.42418 2.36103 7.92222 2.15473C8.42027 1.94842 8.97987 1.94842 9.47792 2.15473L11.2218 2.87712C11.7199 3.08291 12.2793 3.08249 12.7771 2.87595L14.523 2.15585C15.021 1.94966 15.5804 1.9497 16.0784 2.15597C16.5763 2.36223 16.972 2.75783 17.1783 3.25576L17.9014 5.00153L17.9012 4.99851Z", width: 2 },
     "info-hexagon": { viewBox: "0 0 24 24", d: "M12 16V12M12 7.99999H12.01M3 7.94144V16.0585C3 16.4012 3 16.5725 3.05048 16.7253C3.09515 16.8605 3.16816 16.9846 3.26463 17.0893C3.37369 17.2076 3.52345 17.2908 3.82297 17.4572L11.223 21.5683C11.5066 21.7259 11.6484 21.8046 11.7985 21.8355C11.9315 21.8629 12.0685 21.8629 12.2015 21.8355C12.3516 21.8046 12.4934 21.7259 12.777 21.5683L20.177 17.4572C20.4766 17.2908 20.6263 17.2076 20.7354 17.0893C20.8318 16.9846 20.9049 16.8605 20.9495 16.7253C21 16.5725 21 16.4012 21 16.0585V7.94144C21 7.5988 21 7.42747 20.9495 7.27467C20.9049 7.1395 20.8318 7.01542 20.7354 6.91073C20.6263 6.79239 20.4766 6.70919 20.177 6.54279L12.777 2.43168C12.4934 2.27412 12.3516 2.19534 12.2015 2.16445C12.0685 2.13712 11.9315 2.13712 11.7985 2.16445C11.6484 2.19534 11.5066 2.27412 11.223 2.43167L3.82297 6.54279C3.52345 6.70919 3.37369 6.79239 3.26463 6.91073C3.16816 7.01542 3.09515 7.1395 3.05048 7.27467C3 7.42747 3 7.59879 3 7.94144Z", width: 2 }
   };
   var CATEGORIES = ["Groceries", "Dining", "Transportation", "Utilities", "Entertainment", "Healthcare"];
+  var TRACKER_ICONS = ["Look ahead", "Spending watch", "Saving goal", "Pocket money"];
+  var SETTING_ICONS = ["Set and forget", "Loose cents", "Spending watch bonus"];
 
   // Returns the icon as an inline SVG string. size: the box in px (the stroke scales with it, as in Figma).
   function iconSvg(name, size, className) {
@@ -873,7 +886,8 @@
     var p = props || {};
     var row = el("div", "pui-setting-row");
     var icon = el("span", "pui-setting-row__icon");
-    icon.innerHTML = iconSvg(p.icon || "Groceries", 24);
+    // The icon follows the setting's title; a setting without one yet shows the Groceries placeholder.
+    icon.innerHTML = iconSvg(p.icon || (SETTING_ICONS.indexOf(p.title) > -1 ? p.title : "Groceries"), 24);
     row.appendChild(icon);
     var text = el("div", "pui-setting-row__text");
     text.appendChild(el("p", "pui-setting-row__title text-item-title", p.title));
@@ -1134,31 +1148,40 @@
   // iOS drill-down: new page in from the right, previous moves 30% left and dims. container: the phone box that holds
   // the pages (position relative, clips). The status bar stays still, as in the reference, where it sits above the
   // pages: the incoming page's is hidden while it moves, the outgoing page's is counter-moved.
+  // A drill-down's still frame: one status bar over both pages, their own hidden, and the pages square while they move
+  // (only the phone has round corners). Returns the cleanup. 29 Dec.
+  function holdStatus(container, pages) {
+    var pin = StatusBar(); pin.classList.add("pui-status-bar--pinned");
+    container.appendChild(pin);
+    pages.forEach(function (p) { p.classList.add("pui-page--moving"); p._pui.status.style.visibility = "hidden"; });
+    return function () {
+      pages.forEach(function (p) { p.classList.remove("pui-page--moving"); p._pui.status.style.visibility = ""; });
+      pin.remove();
+    };
+  }
   function push(container, from, to) {
     if (container._puiBusy) return Promise.resolve(false);
     setBusy(container, true);
     to.classList.add("pui-page--pushed");
     container.appendChild(to);
+    var done = holdStatus(container, [from, to]);
     var inKf = reduced() ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: "translateX(100%)" }, { transform: "translateX(0)" }];
-    to._pui.status.style.visibility = "hidden";
     return Promise.all([
       anim(to, inKf, 300),
       anim(from, [{ transform: "translateX(0)" }, { transform: "translateX(-30%)" }], 300),
-      anim(from._pui.status, [{ transform: "translateX(0)" }, { transform: "translateX(30%)" }], 300),
       anim(from._pui.dim, [{ opacity: 0 }, { opacity: .1 }], 300)
-    ]).then(function () { to._pui.status.style.visibility = ""; setBusy(container, false); return true; });
+    ]).then(function () { done(); setBusy(container, false); return true; });
   }
   function pop(container, top, prev) {
     if (container._puiBusy) return Promise.resolve(false);
     setBusy(container, true);
+    var done = holdStatus(container, [top, prev]);
     var outKf = reduced() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }];
-    top._pui.status.style.visibility = "hidden";
     return Promise.all([
       anim(top, outKf, 300),
       anim(prev, [{ transform: "translateX(-30%)" }, { transform: "translateX(0)" }], 300),
-      anim(prev._pui.status, [{ transform: "translateX(30%)" }, { transform: "translateX(0)" }], 300),
       anim(prev._pui.dim, [{ opacity: .1 }, { opacity: 0 }], 300)
-    ]).then(function () { top.remove(); setBusy(container, false); return true; });
+    ]).then(function () { top.remove(); done(); setBusy(container, false); return true; });
   }
 
   // The reference's enter() / exit(), without the prototype's app state (busy, the category, renderRow): the caller
@@ -1448,9 +1471,197 @@
     screen.addEventListener("pointercancel", end);
   }
 
+  // Toast (System, Figma: 972:18833, 29 Dec) and its motion. In a scope of its own: its helpers have common names.
+  var toastParts = (function () {
+    function toastContent(p) {
+      var content = el("div", "pui-toast__content");
+      var icon = el("span", "pui-toast__icon");
+      if (p.icon) icon.appendChild(Icon({ name: p.icon, size: 24 }));
+      content.appendChild(icon);
+      var text = el("div", "pui-toast__text");
+      text.appendChild(el("p", "pui-toast__title text-item-title-large", p.title));
+      text.appendChild(el("p", "pui-toast__meta text-item-title", p.meta));
+      content.appendChild(text);
+      return content;
+    }
+
+    // icon: an Icon name (the category's). title, meta: one line each.
+    function Toast(props) {
+      var p = props || {};
+      var toast = el("div", "pui-toast");
+      toast.appendChild(el("span", "pui-toast__shadow"));
+      var content = toastContent(p);
+      toast.appendChild(content);
+      toast._pui = { content: content, say: [p.title, p.meta].filter(Boolean).join(", ") };
+      return toast;
+    }
+
+    // ---- Motion ----
+    // One path, 0 (at rest) to 1 (tucked behind the island), used by the entrance, the exit and the finger alike, so an
+    // interrupted toast always carries on from where it is. TRAVEL and SHIFT join the toast's centre to the island's;
+    // at TUCKED the whole toast is smaller than the island and can't be seen.
+    var TRAVEL = 64, SHIFT = -2.5, TUCKED = 0.26;
+    // IN: the standard's card entrance (300–500), strong ease-out: quick to appear, long soft landing. OUT, left alone: it
+    // morphs back into the island on screen, so ease-in-out. LET_GO: it already has the finger's speed, so ease-out.
+    var IN = 400, OUT = 250, LET_GO = 200, SWAP_OUT = 120, SWAP_IN = 160, SWAP_DELAY = 80;
+    var STAY = 4000, STAY_AFTER_HOLD = 1500;
+    var SWIPE = TRAVEL / 2, FLICK = 0.3, PULL = 0.15; // px, px/ms, share of a pull down that shows
+
+    function at(q) {
+      return "translate(" + SHIFT * q + "px," + -TRAVEL * q + "px) scale(" + (1 - (1 - TUCKED) * q) + ")";
+    }
+    function fade(q) { return Math.max(0, 1 - q / 0.6); } // the words are only there once the toast has room for them
+    function where(toast) { // the path position on screen right now, mid-motion included
+      var m = new DOMMatrix(getComputedStyle(toast).transform);
+      return Math.max(0, Math.min(1, (1 - m.a) / (1 - TUCKED)));
+    }
+    function place(s, q, pull) {
+      s.toast.style.transform = pull ? "translateY(" + pull + "px)" : at(q);
+      var o = String(fade(q));
+      s.shadow.style.opacity = o; s.inner().forEach(function (c) { c.style.opacity = o; });
+    }
+    function stop(s) { // freeze where it is
+      var q = where(s.toast);
+      s.jobs.forEach(function (a) { a.cancel(); }); s.jobs = [];
+      place(s, q);
+      return q;
+    }
+    function travel(s, to, dur, ease) {
+      var from = stop(s), run = ++s.run;
+      if (from === to) { place(s, to); return Promise.resolve(true); }
+      var fades = [{ opacity: fade(from) }, { opacity: fade(to) }];
+      // fade() bends at 0.6: keep the bend, so the words follow the path and not a straight line between its ends
+      if ((from - 0.6) * (to - 0.6) < 0) fades.splice(1, 0, { opacity: 0, offset: (0.6 - from) / (to - from) });
+      var opt = { duration: dur, easing: ease || EO, fill: "both" };
+      s.jobs = [s.toast.animate([{ transform: at(from) }, { transform: at(to) }], opt)]
+        .concat([s.shadow].concat(s.inner()).map(function (e) { return e.animate(fades, opt); }));
+      return s.jobs[0].finished.then(function () {
+        if (s.run !== run) return false;
+        s.jobs.forEach(function (a) { a.cancel(); }); s.jobs = [];
+        place(s, to);
+        return true;
+      }, function () { return false; });
+    }
+
+    function layerOf(box) {
+      if (box._puiToastLayer) return box._puiToastLayer;
+      var layer = el("div", "pui-toast-layer");
+      var live = el("div", "pui-toast-layer__live");
+      live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      layer.appendChild(live);
+      layer._pui = { live: live, status: null };
+      box.appendChild(layer);
+      box._puiToastLayer = layer;
+      return layer;
+    }
+
+    function arm(s, ms) { clearTimeout(s.timer); s.timer = setTimeout(function () { leave(s, OUT, EIO); }, ms); }
+    function leave(s, dur, ease) {
+      clearTimeout(s.timer); s.leaving = true;
+      return travel(s, 1, dur, ease).then(function (done) {
+        if (!done) return false;
+        s.toast.remove(); s.status.remove(); s.box._puiToast = null;
+        return true;
+      });
+    }
+    function enter(s) {
+      s.leaving = false;
+      arm(s, IN + STAY);
+      return travel(s, 0, IN);
+    }
+
+    // The finger: up follows it 1:1 along the path; down gives a little and springs back.
+    function attach(s) {
+      var t = s.toast, id = null, y0, q0, last, lastT, speed;
+      t.addEventListener("pointerdown", function (e) {
+        if (id !== null || e.button > 0) return;
+        id = e.pointerId; t.setPointerCapture(id); t.classList.add("pui-toast--held");
+        clearTimeout(s.timer); s.run++; s.leaving = false; s.held = true;
+        q0 = stop(s); y0 = last = e.clientY; lastT = e.timeStamp; speed = 0;
+      });
+      t.addEventListener("pointermove", function (e) {
+        if (e.pointerId !== id) return;
+        var scale = t.offsetWidth && s.box.getBoundingClientRect().width / s.box.offsetWidth || 1; // the phone may be shown scaled
+        var dt = e.timeStamp - lastT;
+        if (dt > 0) { speed = (last - e.clientY) / scale / dt; last = e.clientY; lastT = e.timeStamp; }
+        var y = q0 * TRAVEL + (y0 - e.clientY) / scale;
+        if (y >= 0) place(s, Math.min(1, y / TRAVEL)); else place(s, 0, -y * PULL);
+      });
+      function end(e) {
+        if (e.pointerId !== id) return;
+        id = null; s.held = false; t.classList.remove("pui-toast--held");
+        if (e.timeStamp - lastT > 80) speed = 0; // it had stopped before letting go
+        var m = new DOMMatrix(getComputedStyle(t).transform);
+        if (m.f > 0) { // pulled down: back to rest
+          var a = t.animate([{ transform: "translateY(" + m.f + "px)" }, { transform: "translateY(0)" }], { duration: LET_GO, easing: EO });
+          s.jobs = [a]; t.style.transform = at(0); arm(s, STAY_AFTER_HOLD); return;
+        }
+        var gone = e.type !== "pointercancel" && (speed > FLICK || where(t) * TRAVEL > SWIPE);
+        if (gone) leave(s, LET_GO); else { travel(s, 0, LET_GO); arm(s, STAY_AFTER_HOLD); }
+      }
+      t.addEventListener("pointerup", end); t.addEventListener("pointercancel", end);
+    }
+
+    // A toast is already there: it keeps its place and its words change. Nothing stacks, nothing leaves and re-enters.
+    function replace(s, toast) {
+      var next = toast._pui.content, old = s.inner();
+      var q = where(s.toast);
+      s.toast.appendChild(next);
+      s.content = next;
+      old.forEach(function (c) { c.animate([{ opacity: getComputedStyle(c).opacity }, { opacity: 0 }], { duration: SWAP_OUT, easing: EO, fill: "both" }).finished.then(function () { c.remove(); }, function () { c.remove(); }); });
+      next.style.opacity = "0";
+      if (q > 0 || s.leaving) { old.forEach(function (c) { c.remove(); }); enter(s); return; }
+      next.style.opacity = "1";
+      next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SWAP_IN, delay: SWAP_DELAY, easing: EO, fill: "backwards" });
+      if (!s.held) arm(s, STAY);
+    }
+
+    // box: the phone box that holds the pages (position relative). The toast belongs to it, not to a page, so it stays
+    // while pages change under it. Waits for a page change that is still running.
+    function showToast(box, toast) {
+      return whenIdle(box).then(function () {
+        var layer = layerOf(box), s = box._puiToast;
+        layer._pui.live.textContent = "";
+        setTimeout(function () { layer._pui.live.textContent = toast._pui.say; }, 50); // a fresh change, so it is read out
+        if (s) { replace(s, toast); return true; }
+        toast.setAttribute("aria-hidden", "true"); // the live line is what gets read
+        var status = StatusBar(); status.classList.add("pui-toast-layer__status");
+        // The drawn island has a soft white rim; on this copy it would show as a light line where the toast meets it.
+        var rim = status.querySelector("g[filter]"); if (rim) rim.remove();
+        s = box._puiToast = { box: box, toast: toast, status: status, content: toast._pui.content, shadow: toast.querySelector(".pui-toast__shadow"),
+          jobs: [], run: 0, timer: 0, leaving: false, held: false };
+        s.inner = function () { return [s.content]; };
+        place(s, 1);
+        layer.appendChild(toast); layer.appendChild(status);
+        attach(s);
+        return enter(s);
+      });
+    }
+    function hideToast(box) { var s = box._puiToast; return s ? leave(s, OUT, EIO) : Promise.resolve(false); }
+
+    // Confirm, then move (Hadar, 29 Dec): the button turns disabled at the tap, the toast lands, a short beat, and only
+    // then the page goes back under it. move: starts the page change and returns its promise. Taps on the page wait.
+    var BEAT = 200; // ms after the toast has landed
+    function toastThenMove(box, toast, move, button) {
+      var pages = [].slice.call(box.querySelectorAll(":scope > .pui-page"));
+      pages.forEach(function (p) { p.inert = true; });
+      if (button) button.disabled = true;
+      return whenIdle(box).then(function () {
+        showToast(box, toast);
+        return new Promise(function (go) { setTimeout(go, IN + BEAT); });
+      }).then(function () {
+        pages.forEach(function (p) { p.inert = false; });
+        return move();
+      }).then(function (r) { if (button) button.disabled = false; return r; });
+    }
+
+    return { Toast: Toast, showToast: showToast, hideToast: hideToast, toastThenMove: toastThenMove };
+  })();
+
   var motion = { EO: EO, EIO: EIO, updateBudgetCard: updateBudgetCard, settleSlider: settleSlider, reduced: reduced, anim: anim, setButton: setButton, swapIn: swapIn, swapOut: swapOut,
     chartIn: chartIn, chartOut: chartOut, hideOnScroll: hideOnScroll, push: push, pop: pop, enterEdit: enterEdit, exitEdit: exitEdit,
-    slide: slide, attachSwipe: attachSwipe, busy: busy, whenIdle: whenIdle, keyboardIn: keyboardIn, keyboardOut: keyboardOut, keyboardSet: keyboardSet, setPager: setPager };
+    slide: slide, attachSwipe: attachSwipe, busy: busy, whenIdle: whenIdle, keyboardIn: keyboardIn, keyboardOut: keyboardOut, keyboardSet: keyboardSet, setPager: setPager,
+    showToast: toastParts.showToast, hideToast: toastParts.hideToast, toastThenMove: toastParts.toastThenMove };
 
   window.PersoneticsUI = {
     StatusBar: StatusBar,
@@ -1504,7 +1715,10 @@
     Keyboard: Keyboard,
     IntroSlide: IntroSlide,
     SetupStep: SetupStep,
+    Toast: toastParts.Toast,
     motion: motion,
-    categories: CATEGORIES.slice()
+    categories: CATEGORIES.slice(),
+    trackerIcons: TRACKER_ICONS.slice(),
+    settingIcons: SETTING_ICONS.slice()
   };
 })();

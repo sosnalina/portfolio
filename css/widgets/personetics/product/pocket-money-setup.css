@@ -1,0 +1,38 @@
+/* Personetics UI — Pocket money setup (29 Dec). Loads after saving-goal-setup.css, whose field, feedback, summary and success
+   it shares. Tokens; the px left are component constants from Figma row 755:9250. */
+.pui-pocket-step{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:var(--space-group-xlarge); padding-top:var(--space-item-xlarge)}
+.pui-pocket-step__title{display:flex; flex-direction:column; gap:var(--space-group-small)}
+.pui-pocket-step__title h1{margin:0; line-height:40px; color:var(--color-text-primary-black)}
+.pui-pocket-step__title p{margin:0; color:var(--color-text-semi-black)}
+.pui-pocket-setup .pui-goal-panel{position:static}
+.pui-pocket-setup .pui-page__body > .pui-button{position:relative; z-index:1}
+.pui-pocket-setup > .pui-keyboard{position:relative; z-index:1}
+
+/* 1. The balance to keep */
+.pui-pocket-amount{display:flex; flex-direction:column; gap:var(--space-group-large)}
+.pui-pocket-setup .pui-goal-field__row{align-items:center}
+.pui-pocket-reset{margin:0 calc(-1 * var(--space-item-xlarge)); padding:var(--space-item-xlarge); border:0; background:none; color:var(--color-accent); font:500 14px/1.2 var(--font-sans); white-space:nowrap; cursor:pointer}
+.pui-pocket-reset, .pui-pocket-setup .pui-goal-feedback{transition:opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s}
+.pui-pocket-setup .pui-pocket-hidden{opacity:0; visibility:hidden; transition:opacity 120ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 120ms}
+
+/* 2. How it grows */
+.pui-pocket-growth{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:var(--space-group-large)}
+.pui-growth-chart{flex:none; display:flex; align-items:flex-end; gap:var(--space-item-xlarge); height:140px}
+.pui-growth-chart__column{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:var(--space-item-large)}
+.pui-growth-chart__column p{margin:0}
+.pui-growth-chart__amount{line-height:19px; color:var(--color-text-primary-black)}
+.pui-growth-chart__label{font-size:14px; line-height:17px; font-weight:500; color:var(--color-text-semi-black)}
+.pui-growth-chart__box{width:100%; overflow:hidden; border-radius:var(--radius-item-large)}
+.pui-growth-chart__bar--1{opacity:.3} .pui-growth-chart__bar--2{opacity:.59}
+.pui-growth-chart__bar, .pui-growth-chart__amount{transition:transform 280ms cubic-bezier(0.77, 0, 0.175, 1)}
+.pui-pocket-setup .pui-setting-list{flex:1 1 auto; min-height:0; gap:var(--space-item-xlarge)}   /* library: 16 */
+.pui-pocket-setup .pui-setting-row{flex:1 1 0; padding:var(--space-group-small) var(--space-group-large)} /* library: 24 all round */
+.pui-pocket-setup .pui-setting-row__text{gap:var(--space-item-large)}                               /* library: 10 */
+.pui-pocket-setup .pui-setting-row__meta{font-weight:500; line-height:17px}                         /* library: 400, 112% */
+
+/* 3. Summary */
+.pui-pocket-keep{padding-bottom:var(--space-item-large)}
+.pui-pocket-keep__line{display:flex; justify-content:space-between; color:var(--color-text-primary-black)}
+.pui-pocket-keep__note{margin:0; font-size:14px; line-height:17px; font-weight:500; color:var(--color-text-semi-black)}
+.pui-pocket-setup .pui-goal-summary{gap:30.6px}                                                       /* saving goal: 24 */
+.pui-pocket-setup .pui-goal-summary h3{color:var(--color-text-primary-black)}                          /* saving goal: semi black */

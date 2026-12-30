@@ -41,7 +41,14 @@
         "category-transportation.svg",
         "category-utilities.svg",
         "category-entertainment.svg",
-        "category-healthcare.svg"
+        "category-healthcare.svg",
+        "tracker-look-ahead.svg",
+        "tracker-spending-watch.svg",
+        "tracker-saving-goal.svg",
+        "tracker-pocket-money.svg",
+        "setting-set-and-forget.svg",
+        "setting-loose-cents.svg",
+        "setting-spending-watch-bonus.svg"
       ],
       "files": {
         "chevron.svg": {
@@ -91,6 +98,48 @@
           "blob": "416fcb43597c58ee02a11abed35db947",
           "size": 682,
           "type": "image/svg+xml"
+        },
+        "tracker-look-ahead.svg": {
+          "name": "tracker-look-ahead.svg",
+          "blob": "8b2dd97572b44b35db0a16078d864810",
+          "size": 725,
+          "type": "image/svg+xml"
+        },
+        "tracker-spending-watch.svg": {
+          "name": "tracker-spending-watch.svg",
+          "blob": "22341b31bf5818ec9077f1df384363d3",
+          "size": 648,
+          "type": "image/svg+xml"
+        },
+        "tracker-saving-goal.svg": {
+          "name": "tracker-saving-goal.svg",
+          "blob": "7c29c6a0848862e77e9be3d92eb4b219",
+          "size": 417,
+          "type": "image/svg+xml"
+        },
+        "tracker-pocket-money.svg": {
+          "name": "tracker-pocket-money.svg",
+          "blob": "012f2ee876792cd092a8bc25001761bf",
+          "size": 553,
+          "type": "image/svg+xml"
+        },
+        "setting-set-and-forget.svg": {
+          "name": "setting-set-and-forget.svg",
+          "blob": "4b9fa894f39eade7c4565ace811b72a0",
+          "size": 404,
+          "type": "image/svg+xml"
+        },
+        "setting-loose-cents.svg": {
+          "name": "setting-loose-cents.svg",
+          "blob": "937cf340573d0625268eb622bba69332",
+          "size": 1522,
+          "type": "image/svg+xml"
+        },
+        "setting-spending-watch-bonus.svg": {
+          "name": "setting-spending-watch-bonus.svg",
+          "blob": "5f63bc8abd698d963f20801ae6a1a324",
+          "size": 2006,
+          "type": "image/svg+xml"
         }
       }
     },
@@ -116,9 +165,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-12-08T15:30:00Z",
+    "at": "2026-12-30T08:14:49Z",
     "by": "Hadar",
     "via": "Claude chat",
-    "note": "Lock screen and Push notification text in Inter (Hadar, 8 Dec: SF Pro may not be embedded). Earlier today: Dashboard teaser, Dashboard insights box, Push notification, Lock screen, Wallpapers asset group."
+    "note": "Page with a floating button: scrolled to the end, the last row stops one row gap above the button (Hadar, 30 Dec)."
   }
 }

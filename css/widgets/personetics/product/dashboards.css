@@ -1,0 +1,190 @@
+/* Personetics product: the dashboards. Loads after the library's bundle.css, inside the product's own document; every override is scoped to these pages (.pui-dash). */
+
+/* ---- Where these pages differ from the library (Figma wins here) ---- */
+.pui-dash{background:var(--color-surface-item)}
+.pui-dash--spending-watch{--page-list-gap:var(--space-group-large)} /* its rows are 24 apart */
+.pui-dash .pui-page__status, .pui-dash .pui-page__header{background:var(--color-surface-item)}
+.pui-dash .text-item-meta, .pui-dash .text-button-label{font-weight:500}  /* library: 400 and 600 */
+.pui-dash .text-item-meta{line-height:1.2}                                 /* library: 1.12 */
+.pui-dash .pui-hero-block{padding:var(--space-item-large) 0 0}             /* library: 24 above and below */
+.pui-dash .pui-hero-block__headline, .pui-dash .pui-hero-block__body{white-space:pre-wrap}
+.pui-dash .pui-transaction-row{--transaction-row-height: 88px}             /* library: 90.5 */
+.pui-dash .pui-transaction-row__identity{gap:var(--space-item-small)}      /* library: 4 */
+.pui-goal-card .pui-data-block{padding:0}                                       /* library: 6 at the sides, breaks "Goal reached" */
+.pui-goal-card .pui-data-block__label{color:var(--color-text-semi-black)}       /* library: primary black */
+.pui-goal-card .pui-data-block__icon{background:none; display:grid; place-items:center; color:var(--color-text-primary-black)}
+
+/* Page parts */
+.pui-dash .pui-page__content{flex:none}
+.pui-dash--spending-setup .pui-page__content, .pui-dash.pui-page--editing .pui-page__content{flex:1 1 auto} /* these don't scroll: the card takes the height left */
+.pui-dash .pui-page__body{overflow-y:auto; scrollbar-width:none}
+.pui-dash--spending-setup .pui-page__body, .pui-dash.pui-page--editing .pui-page__body{overflow-y:hidden}
+.pui-dash .pui-page__body::-webkit-scrollbar{display:none}
+.pui-dash__stack{display:flex; flex-direction:column; gap:var(--space-group-large)}
+.pui-dash__list, .pui-dash__rows{display:flex; flex-direction:column; gap:var(--space-group-small)}
+.pui-dash__rows > *{flex:none}
+.pui-dash__title{margin:0; color:var(--color-text-primary-black)}
+.pui-dash__probe{position:absolute; width:0; height:0; pointer-events:none}
+
+/* Status tag */
+.pui-status-tag{
+  --status-tag-height: 20px; --status-tag-dot: 5px; --status-tag-side: 8px; --status-tag-gap: 5px; /* component constants, from Figma (988:6683) */
+  flex:none; display:inline-flex; align-items:center; box-sizing:border-box; height:var(--status-tag-height);
+  gap:var(--status-tag-gap); padding:0 calc(var(--status-tag-side) - 1px); border:1px solid var(--color-accent); border-radius:var(--radius-pill);
+  color:var(--color-accent); font:700 12px/13px var(--font-sans); white-space:nowrap;
+}
+.pui-status-tag__dot{width:var(--status-tag-dot); height:var(--status-tag-dot); border-radius:var(--radius-pill); background:currentColor}
+
+/* Chart marker: bubble 31 tall, the line starts 46 under the bubble's top (Figma 884:8801–8806, 894:10147–10152) */
+.pui-chart-marker{--marker-top: 13px; --marker-end: 0px; --marker-dot: 16px; position:absolute; inset:0 auto 0 0; width:0; pointer-events:none; font-family:var(--font-sans)}
+.pui-chart-marker > *{position:absolute}
+.pui-chart-marker__line{left:-1px; width:2px; top:calc(var(--marker-top) + 46px); bottom:var(--marker-end); background:var(--color-accent)}
+.pui-chart-marker__bubble{top:var(--marker-top); left:0; transform:translateX(-50%); padding:var(--space-item-large) var(--space-item-xlarge);
+  border-radius:var(--radius-pill); background:var(--color-accent); color:var(--color-surface-item); font-size:16px; line-height:19px; font-weight:600; white-space:nowrap}
+.pui-chart-marker__tip{left:-8px; top:calc(var(--marker-top) + 28px)}
+.pui-chart-marker__pointer{display:block; fill:var(--color-accent)}
+.pui-chart-marker__dot{left:0; width:var(--marker-dot); height:var(--marker-dot); box-sizing:border-box; margin:calc(var(--marker-dot) / -2); border:2.5px solid var(--color-accent); border-radius:var(--radius-pill); background:var(--color-surface-item)}
+
+/* Look ahead: the forecast card */
+.pui-look-ahead-card{--forecast-chart: 164px; --forecast-day: 45px; --forecast-day-width: 40.5px;
+  position:relative; overflow:hidden; padding:var(--space-item-xlarge) 0; display:flex; flex-direction:column; gap:var(--space-item-xlarge);
+  background:var(--color-surface-item); border-radius:var(--radius-item-large); box-shadow:var(--shadow-item); font-family:var(--font-sans)}
+.pui-look-ahead-card p{margin:0}
+.pui-look-ahead-card__switch{display:flex; align-items:center; gap:var(--space-group-small); margin:0 var(--space-item-xlarge); padding:calc(var(--space-group-small) + 1px) calc(var(--space-group-large) + 1px);
+  background:var(--color-surface-Rusted); border-radius:var(--radius-item-large); box-shadow:var(--shadow-item)}
+.pui-look-ahead-card__switch-text{flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:3px; color:var(--color-text-primary-black)} /* 3: raw in Figma */
+.pui-look-ahead-card__switch-text .text-item-meta{color:var(--color-text-semi-black)}
+.pui-look-ahead-card__plot{position:relative; padding-bottom:var(--space-item-large); user-select:none; -webkit-user-select:none}
+.pui-look-ahead-card__plot .pui-chart-marker{bottom:auto; height:var(--forecast-chart)}
+.pui-look-ahead-card__track{overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:x proximity; cursor:grab}
+.pui-look-ahead-card__track::-webkit-scrollbar{display:none}
+.pui-look-ahead-card__track--dragging{scroll-snap-type:none; cursor:grabbing}
+.pui-look-ahead-card__inner{position:relative; overflow:hidden; height:calc(var(--forecast-chart) + var(--space-group-small) + var(--forecast-day))}
+.pui-look-ahead-card__snap{position:absolute; top:0; width:1px; height:1px; scroll-snap-align:start}
+.pui-look-ahead-card__layer{display:block; position:absolute; left:0; overflow:hidden}
+.pui-look-ahead-card__holiday{fill:var(--color-light-blue)}
+.pui-look-ahead-card__tight{fill:var(--color-light-red)}
+.pui-look-ahead-card__committed{fill:none; stroke:var(--color-text-muted); stroke-width:2px; opacity:.8}
+.pui-look-ahead-card__zero{fill:none; stroke:var(--color-text-muted)}
+.pui-look-ahead-card__past, .pui-look-ahead-card__forecast{fill:none; stroke:var(--color-text-primary-black); stroke-linecap:round}
+.pui-look-ahead-card__past{stroke-width:2px}
+.pui-look-ahead-card__forecast{stroke-width:3px; stroke-dasharray:.19 9.06}
+.pui-look-ahead-card__days{position:absolute; left:0; top:calc(var(--forecast-chart) + var(--space-group-small))}
+.pui-look-ahead-card__days .pui-look-ahead-day{--look-ahead-cell-height: var(--forecast-day); --look-ahead-cell-radius: var(--radius-item-small); --look-ahead-mark-size: 7.5px;
+  position:absolute; top:0; width:var(--forecast-day-width); margin-left:calc(var(--forecast-day-width) / -2); gap:3px; cursor:pointer}
+.pui-look-ahead-card__days .pui-look-ahead-day__date{font-size:15px; line-height:18px}
+.pui-look-ahead-card__days .pui-look-ahead-mark{width:7.5px; height:7.5px}
+.pui-look-ahead-card__legend{display:flex; justify-content:center; gap:23px; padding:var(--space-item-large) 0 var(--space-item-small) var(--space-group-small)} /* 23: as drawn */
+.pui-look-ahead-card__key{display:flex; align-items:center; gap:var(--space-item-large); color:var(--color-text-muted)}
+.pui-look-ahead-card__key-value{display:inline-block; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--color-text-primary-black)}
+.pui-look-ahead-card__mark--balance{width:10px; height:4px; border-radius:var(--radius-pill); background:var(--color-text-primary-black)}
+.pui-look-ahead-card__mark--committed{width:12px; height:12px; border-radius:2px; background:url("../../../../assets/personetics/product/legend-hatch.svg")}
+/* A tight day: its own light-red cell, no band (Hadar, 29 Dec) */
+.pui-dash .pui-look-ahead-day--tight:not(.pui-look-ahead-day--event-expense):not(.pui-look-ahead-day--event-income) .pui-look-ahead-day__cell{background:var(--color-light-red)}
+
+/* Spending watch */
+.pui-dash .pui-category-row--watched .pui-category-row__text{gap:var(--space-group-small)}  /* library: 10 */
+.pui-dash .pui-category-row--watched .pui-category-row__meta, .pui-dash .pui-category-row--recommended .pui-category-row__meta{font-size:16px}
+.pui-dash .pui-category-row--not-watched{padding:calc(var(--space-group-large) + 1px)} /* the border takes its own 1px in Figma */
+.pui-category-row--not-watched.pui-category-row--recommended{box-shadow:inset 0 0 0 1px var(--color-accent)}
+.pui-category-row--recommended .pui-category-row__icon{background:var(--color-light-blue); color:var(--color-accent)}
+
+/* Spending watch: setup and Category page */
+.pui-dash--spending-setup .pui-dash__stack, .pui-page--editing .pui-dash__stack{flex:1 1 auto; min-height:0}
+.pui-dash__fill{flex:1 1 auto; min-height:0}
+.pui-dash--spending-setup .pui-data-blocks, .pui-dash--category-page .pui-data-blocks{width:369px; margin:0 auto} /* as drawn; the library fills the width */
+.pui-dash .pui-amount-slider{gap:var(--space-item-xlarge)} /* as drawn in this card; the library has 6 */
+/* Feedback as drawn (823:4366): the icon beside both lines, 18px text. The library puts it beside the title only, 20px */
+.pui-dash .pui-budget-setup-card__feedback-content{display:grid; grid-template-columns:24px 1fr; column-gap:var(--space-group-small); row-gap:var(--space-item-small); align-content:center}
+.pui-dash .pui-budget-setup-card__title-row{display:contents}
+.pui-dash .pui-budget-setup-card__icon{grid-row:1 / 3; align-self:center; color:var(--color-text-primary-black)}
+.pui-dash .pui-budget-setup-card__body{grid-column:2; font-size:18px; line-height:1.2}
+
+/* Pocket money: chart and list */
+.pui-pocket-chart{position:relative; height:286px; overflow:hidden; border-radius:var(--radius-item-large); background:var(--color-surface-item); box-shadow:var(--shadow-item);
+  cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; font-family:var(--font-sans)}
+.pui-pocket-chart:active{cursor:grabbing}
+.pui-pocket-chart svg{display:block}
+.pui-pocket-chart__area{fill:var(--color-light-blue)}
+.pui-pocket-chart__forecast{fill:none; stroke:var(--color-text-primary-black); stroke-width:3px; stroke-linecap:round; stroke-dasharray:.2 7}
+.pui-pocket-chart__axis{fill:none; stroke:var(--color-text-muted); stroke-width:.5px}
+.pui-pocket-chart__date{position:absolute; top:259px; font-size:14px; line-height:17px; color:var(--color-text-primary-black); white-space:nowrap}
+.pui-pocket-chart__deposit{position:absolute; width:10px; height:10px; margin:-5px; border-radius:var(--radius-pill); background:var(--color-text-primary-black)}
+.pui-pocket-chart__deposit--on{background:var(--color-accent); z-index:1}
+.pui-pocket-chart .pui-chart-marker{--marker-top: 12px; --marker-end: 38px; z-index:2}
+.pui-pocket-list{box-sizing:border-box; overflow:hidden; margin:calc(-1 * var(--space-group-small)) calc(-1 * var(--space-group-large)) 0; padding:var(--space-group-small) var(--space-group-large) 0;
+  mask-image:linear-gradient(transparent, black var(--space-group-small))} /* rows fade out as they pass under the title */
+.pui-pocket-list__rows{transition:transform 300ms cubic-bezier(0.23, 1, 0.32, 1)} /* motion.EO, the library's settle */
+
+/* Saving goal */
+.pui-goal-card{--goal-ring: 203px; --goal-stroke: 13px;
+  box-sizing:border-box; height:393px; padding:var(--space-group-xlarge) var(--space-group-large) var(--space-group-large); display:flex; flex-direction:column; align-items:center; gap:var(--space-group-xlarge);
+  background:var(--color-surface-item); border-radius:var(--radius-item-large); box-shadow:var(--shadow-item); font-family:var(--font-sans)}
+.pui-goal-card p{margin:0}
+.pui-goal-card__ring{position:relative; flex:none; width:var(--goal-ring); height:var(--goal-ring)}
+.pui-goal-card__arc{display:block; overflow:visible}
+.pui-goal-card__arc path{fill:none; stroke-width:var(--goal-stroke); stroke-linecap:round}
+.pui-goal-card__empty{stroke:var(--color-surface-Rusted)}
+.pui-goal-card__saved{stroke:var(--color-accent)}
+.pui-goal-card__inside{position:absolute; top:43.25px; left:0; right:0; display:flex; flex-direction:column; align-items:center}
+.pui-goal-card__icon{width:43px; height:43px; margin-bottom:var(--space-item-xlarge); display:grid; place-items:center; border-radius:var(--radius-item-small); background:var(--color-light-blue); color:var(--color-accent)}
+.pui-goal-card__amount{display:flex; align-items:center; gap:3.69px; height:34px; color:var(--color-text-primary-black); font-size:27.68px; font-weight:800}
+.pui-goal-card__currency{font-size:14.76px}
+.pui-goal-card .pui-goal-card__percent{margin-top:var(--space-item-small); color:var(--color-text-semi-black); font-size:14px; line-height:17px; font-weight:700}
+.pui-goal-card__ring .pui-status-tag{position:absolute; top:181px; left:50%; transform:translateX(-50%)}
+.pui-goal-card .pui-data-blocks{align-self:stretch}
+.pui-dash .pui-transaction-row--next{padding:calc(var(--space-group-small) + 1px); background:none; box-shadow:inset 0 0 0 1px var(--color-text-muted)}
+.pui-transaction-row--next .pui-transaction-row__date{color:var(--color-text-semi-black)}
+
+/* Main dashboard */
+.pui-main-dashboard{background:var(--color-surface-item)}
+.pui-main-dashboard .pui-page__status, .pui-main-dashboard .pui-status-bar{background:none}
+.pui-main-dashboard .pui-dash__title{margin:var(--space-group-large); height:22px}
+.pui-main-dashboard .pui-pager{gap:9px}                                       /* library: 6; the pager is drawn 1.5 times larger here */
+.pui-main-dashboard .pui-pager__page{--pager-dot: 12px; --pager-active-length: 30px} /* library: 8 and 20 */
+.pui-main-dashboard__gallery{flex:none; display:flex; gap:var(--space-group-small); padding:0 var(--space-group-large); overflow-x:auto; scrollbar-width:none; scroll-snap-type:x proximity; scroll-padding:0 var(--space-group-large)}
+.pui-main-dashboard__gallery::-webkit-scrollbar{display:none}
+.pui-main-dashboard__tile{flex:none; scroll-snap-align:start; outline-offset:-2px}
+.pui-main-dashboard__tile[role=button]{cursor:pointer}
+.pui-main-dashboard .pui-tracker-card__headline{font-size:20px; line-height:24px} /* library: 18 / 125% */
+.pui-main-dashboard__nav{position:absolute; left:0; bottom:0; z-index:1}
+
+/* Tiles */
+/* Look ahead tile, as drawn: cells 29 tall, marks 6 under the date, a larger legend spread over the width */
+.pui-look-ahead--final{gap:12px; padding-bottom:0}
+.pui-look-ahead--final .pui-look-ahead-day{--look-ahead-cell-height: 29px; gap:var(--space-item-large)}
+.pui-look-ahead--final .pui-look-ahead-legend{justify-content:space-between; gap:0}
+.pui-look-ahead--final .pui-look-ahead-legend__swatch{--look-ahead-swatch-width: 8px; --look-ahead-swatch-height: 7px; border-radius:2px}
+.pui-look-ahead--final .pui-look-ahead-day--small{color:var(--color-text-primary-black)}
+.pui-look-ahead--final .pui-look-ahead-day--small .pui-look-ahead-day__cell{background:var(--color-surface-Rusted)}
+.pui-dash .pui-look-ahead--final .pui-look-ahead-day--small.pui-look-ahead-day--tight .pui-look-ahead-day__cell{background:var(--color-light-red)}
+.pui-look-ahead--final .pui-look-ahead-legend__label{font-size:14px; line-height:17px; color:var(--color-text-semi-black)}
+.pui-spending-tile, .pui-goal-tile, .pui-pocket-tile{position:relative; height:100%; font-family:var(--font-sans)}
+.pui-spending-tile p, .pui-goal-tile p, .pui-pocket-tile p{margin:0}
+.pui-spending-tile__watched, .pui-spending-tile__rest{position:absolute; top:0; height:130px; border-radius:var(--radius-item-large)}
+.pui-spending-tile__watched{left:var(--space-group-large); width:66px; overflow:hidden}
+.pui-spending-tile__hatch{position:absolute; inset:0; fill:none; stroke:var(--color-text-muted); opacity:.6}
+.pui-spending-tile__bar{position:absolute; left:0; right:0; bottom:0; border-radius:var(--radius-item-large); background:var(--color-accent); color:var(--color-surface-item)}
+.pui-spending-tile__bar .pui-icon{position:absolute; left:22px; bottom:10px}
+.pui-spending-tile__rest{left:100px; width:126px; background:var(--color-surface-Rusted); color:var(--color-text-semi-black)}
+.pui-spending-tile__rest{box-sizing:border-box; display:flex; align-items:flex-end; justify-content:center; gap:var(--space-item-large); padding-bottom:10px}
+.pui-spending-tile__note{position:absolute; left:var(--space-group-large); top:146px; width:202px; font-size:14px; line-height:17px; color:var(--color-text-semi-black)}
+.pui-tile-amount{display:flex; align-items:center; gap:4px; font-size:30px; line-height:37px; font-weight:800; color:var(--color-text-primary-black)}
+.pui-tile-amount__currency{font-size:16px; line-height:20px}
+.pui-tile-pill{display:inline-block; padding:var(--space-item-small) var(--space-item-large); border-radius:var(--radius-pill); background:var(--color-light-blue); color:var(--color-text-semi-black); font-size:12px; line-height:14px; white-space:pre}
+.pui-tile-pill b{font-weight:700; color:var(--color-accent)}
+.pui-goal-tile{padding:0 var(--space-group-large)}
+.pui-goal-tile__top{display:flex; align-items:center; gap:var(--space-item-large); height:37px; margin-top:-3px}
+.pui-goal-tile .pui-goal-tile__note{margin-top:-2px; font-size:14px; line-height:17px; color:var(--color-text-semi-black)}
+.pui-goal-tile__dots{display:grid; grid-template-columns:repeat(7, 24px); justify-content:space-between; row-gap:var(--space-item-large); margin-top:17px}
+.pui-goal-tile__dot{height:24px; border-radius:var(--radius-pill); background:var(--color-surface-Rusted)}
+.pui-goal-tile__dot--done{background:var(--color-accent)}
+.pui-pocket-tile svg{position:absolute; top:0; left:0}
+.pui-pocket-tile__line{fill:none; stroke:var(--color-accent); stroke-width:6px; stroke-linecap:round}
+.pui-pocket-tile__forecast{fill:none; stroke:var(--color-text-primary-black); stroke-width:3px; stroke-linecap:round; stroke-dasharray:.2 7}
+.pui-pocket-tile__today{fill:var(--color-text-primary-black)}
+.pui-pocket-tile__dot{fill:var(--color-surface-item); stroke:var(--color-text-primary-black); stroke-width:2.473px}
+.pui-pocket-tile__label{position:absolute; top:0; transform:translateX(-50%); padding:var(--space-item-large) var(--space-item-xlarge); border-radius:var(--radius-pill); background:var(--color-text-primary-black); color:var(--color-surface-item); font-size:14px; line-height:17px; font-weight:500}
+.pui-pocket-tile__sum{position:absolute; top:122px; left:0; right:0; display:flex; flex-direction:column; align-items:center; gap:3px}
+/* The amount's line can be dragged on the chart while an amount is being set: budget.js, dragLine */
+.pui-dash--spending-setup .pui-spending-chart, .pui-page--editing .pui-spending-chart{touch-action:none}

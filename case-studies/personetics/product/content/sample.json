@@ -1,0 +1,1038 @@
+{
+  "_note": "Placeholder content, as drawn in Figma. Nobody's data: it shows the shape a content set has. Pocket money setup: the text and the amounts drawn on 29 Dec (row 755:9250). Placeholders, not drawn: amount.below, amount.over, plan.normal, plan.most, plan.perMonth, plan.slower.",
+  "push": {
+    "wallpaper": "/case-studies/personetics/ui-library/assets/Wallpapers/lock-screen-wallpaper.jpg",
+    "notification": {
+      "time": "34m ago",
+      "body": "Grocery spending went up lately. We can keep an eye on it, so you stay in control without the extra work."
+    }
+  },
+  "main-dashboard": {
+    "title": "Money Mind",
+    "trackersTitle": "Trackers",
+    "insights": [
+      {
+        "date": "17 May 2024",
+        "header": "Weekly spend update",
+        "body": "Your balance may not cover upcoming commitments . Let’s get you through it.",
+        "image": "/assets/personetics/product/teaser.svg"
+      },
+      {
+        "date": "",
+        "header": "",
+        "body": ""
+      }
+    ],
+    "trackers": [
+      {
+        "name": "Look ahead",
+        "headline": "Mid-month may be tight. Hold big buys till after the 26th",
+        "visual": {
+          "weeks": [
+            [
+              {
+                "date": 6,
+                "state": "muted"
+              },
+              {
+                "date": 7,
+                "state": "today"
+              },
+              {
+                "date": 8,
+                "event": "income"
+              },
+              {
+                "date": 9
+              },
+              {
+                "date": 10,
+                "small": "expense"
+              },
+              {
+                "date": 11,
+                "small": "expense"
+              },
+              {
+                "date": 12,
+                "small": "expense"
+              }
+            ],
+            [
+              {
+                "date": 13
+              },
+              {
+                "date": 14
+              },
+              {
+                "date": 15
+              },
+              {
+                "date": 16,
+                "small": "expense"
+              },
+              {
+                "date": 17,
+                "event": "expense"
+              },
+              {
+                "date": 18
+              },
+              {
+                "date": 19
+              }
+            ],
+            [
+              {
+                "date": 20
+              },
+              {
+                "date": 21
+              },
+              {
+                "date": 22
+              },
+              {
+                "date": 23,
+                "small": "expense",
+                "tight": true
+              },
+              {
+                "date": 24,
+                "tight": true
+              },
+              {
+                "date": 25,
+                "tight": true
+              },
+              {
+                "date": 26,
+                "tight": true
+              }
+            ],
+            [
+              {
+                "date": 27,
+                "small": "income"
+              },
+              {
+                "date": 28
+              },
+              {
+                "date": 29
+              },
+              {
+                "date": 30,
+                "small": "expense"
+              },
+              {
+                "date": 31,
+                "small": "expense"
+              },
+              {
+                "date": 1,
+                "small": "expense"
+              },
+              {
+                "date": 2
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "name": "Spending watch",
+        "headline": "Dining is moving fast. Less than $40 a week keeps it on track",
+        "visual": {
+          "watched": "Dining",
+          "used": 0.8,
+          "unwatched": [
+            "Healthcare",
+            "Transportation",
+            "Entertainment",
+            "Utilities"
+          ],
+          "note": "70% of your total spending are unwatched yet"
+        }
+      },
+      {
+        "name": "Saving goal",
+        "headline": "This month's transfer is in. Your vacation is getting closer",
+        "visual": {
+          "amount": "40.56",
+          "pill": [
+            "20%",
+            "of target"
+          ],
+          "note": "3 transfers to halfway",
+          "transfers": 28,
+          "done": 11
+        }
+      },
+      {
+        "name": "Pocket money",
+        "headline": "We had a great week. Dining stayed under, so more went in",
+        "visual": {
+          "amount": "120.56",
+          "pill": [
+            "+$20",
+            "Saved past week"
+          ],
+          "today": "Today",
+          "line": [
+            [
+              0,
+              88
+            ],
+            [
+              44.1,
+              80.27
+            ],
+            [
+              88.4,
+              70
+            ],
+            [
+              127,
+              57
+            ]
+          ],
+          "projected": [
+            250,
+            17
+          ]
+        }
+      }
+    ]
+  },
+  "look-ahead": {
+    "title": "Look ahead",
+    "button": "Set your holidays spend watch",
+    "listTitle": "Upcoming commitments",
+    "hero": {
+      "headline": "Mid-month may be tight. Hold big buys till after",
+      "body": "Based on last year, about $600 goes out by Dec 24  about $600 goes out by 600 goes out by"
+    },
+    "forecast": {
+      "_note": "Dec 17 to 24 are read off Figma's curves. The other days are placeholders: the bills' dates come from the sketch 'Holiday spending, sketches' D, with amounts lowered so the line stays under the bubble",
+      "today": "2026-12-03",
+      "openOn": "2026-12-21",
+      "lastDay": "2027-01-01",
+      "balance": 880,
+      "spentBefore": [
+        0,
+        2,
+        2,
+        0,
+        2
+      ],
+      "events": [
+        {
+          "date": "2026-12-07",
+          "amount": -15
+        },
+        {
+          "date": "2026-12-15",
+          "amount": -25
+        },
+        {
+          "date": "2026-12-18",
+          "amount": -140
+        },
+        {
+          "date": "2026-12-21",
+          "amount": -500
+        },
+        {
+          "date": "2026-12-28",
+          "amount": 680
+        },
+        {
+          "date": "2027-01-01",
+          "amount": -300
+        }
+      ],
+      "holidaySpending": [
+        {
+          "date": "2026-12-21",
+          "total": 420
+        },
+        {
+          "date": "2026-12-24",
+          "total": 480
+        }
+      ],
+      "holidaysOn": true,
+      "switch": {
+        "title": "Include est. holiday spending",
+        "meta": "Around $600 based on last year"
+      },
+      "legend": {
+        "balance": "Est. balance:",
+        "committed": "Committed:"
+      },
+      "bubble": {
+        "short": "short",
+        "left": "left"
+      },
+      "asDrawn": {
+        "balance": -780
+      }
+    },
+    "rows": [
+      {
+        "date": "12/04",
+        "merchant": "Netflix",
+        "account": "Visa gold ****1234",
+        "amount": "$1.00",
+        "logoSrc": "/assets/personetics/product/logo.png"
+      },
+      {
+        "date": "Dec 28",
+        "merchant": "Paycheck",
+        "account": "Checking ****1234",
+        "amount": "+$1,100"
+      },
+      {
+        "date": "12/04",
+        "merchant": "Netflix",
+        "account": "Visa gold ****1234",
+        "amount": "$1.00",
+        "logoSrc": "/assets/personetics/product/logo.png"
+      },
+      {
+        "date": "12/04",
+        "merchant": "Netflix",
+        "account": "Visa gold ****1234",
+        "amount": "$1.00",
+        "logoSrc": "/assets/personetics/product/logo.png"
+      }
+    ]
+  },
+  "spending-watch": {
+    "title": "Spending watch",
+    "button": "Set up dining spending watch",
+    "hero": {
+      "headline": "Groceries is on track, yet dining needs watching",
+      "body": "It’s your second biggest spending. Set up a watch and we’ll tell you if it creeps up\ntell you if it creeps up"
+    },
+    "items": [
+      {
+        "category": "Groceries",
+        "state": "watched",
+        "tag": "On track",
+        "progress": 0.6755,
+        "meta": "$180/$800 left • 40$ per week"
+      },
+      {
+        "category": "Dining",
+        "state": "recommended"
+      },
+      {
+        "title": "Other to watch"
+      },
+      {
+        "category": "Transportation"
+      },
+      {
+        "category": "Utilities"
+      },
+      {
+        "category": "Entertainment"
+      },
+      {
+        "category": "Healthcare"
+      }
+    ],
+    "buttonCategory": "Dining",
+    "normally": "Normally around {amount}"
+  },
+  "pocket-money": {
+    "title": "Pocket money",
+    "manage": "Manage",
+    "button": "Withdraw to checking",
+    "listTitle": "Deposits and withdrawals",
+    "hero": {
+      "headline": "On pace for about $220 by March",
+      "body": "We paused for 2 days while your balance was low, then picked up again"
+    },
+    "saved": 120.56,
+    "projected": 147,
+    "axis": [
+      {
+        "x": 50,
+        "label": "Nov 1"
+      },
+      {
+        "x": 133,
+        "label": "Nov 15"
+      },
+      {
+        "x": 236.5,
+        "label": "Dec 1"
+      },
+      {
+        "x": 319.5,
+        "label": "Dec 15"
+      }
+    ],
+    "deposits": [
+      {
+        "x": 30,
+        "amount": 10,
+        "date": "10/26",
+        "merchant": "Set and forget",
+        "account": "Spare cash deposit",
+        "logoSrc": "/assets/personetics/product/logo.png",
+        "placeholder": true
+      },
+      {
+        "x": 74,
+        "amount": 12,
+        "date": "11/02",
+        "merchant": "Set and forget",
+        "account": "Spare cash deposit",
+        "logoSrc": "/assets/personetics/product/logo.png",
+        "placeholder": true
+      },
+      {
+        "x": 112,
+        "amount": 6,
+        "date": "11/08",
+        "merchant": "Spending watch bonus",
+        "account": "Groceries stayed under",
+        "logoSrc": "/assets/personetics/product/logo.png",
+        "placeholder": true
+      },
+      {
+        "x": 196,
+        "amount": 10,
+        "date": "11/22",
+        "merchant": "Set and forget",
+        "account": "Spare cash deposit",
+        "logoSrc": "/assets/personetics/product/logo.png",
+        "placeholder": true
+      },
+      {
+        "x": 232,
+        "amount": 10.5,
+        "date": "11/27",
+        "merchant": "Set and forget",
+        "account": "Spare cash deposit",
+        "logoSrc": "/assets/personetics/product/logo.png",
+        "placeholder": true
+      },
+      {
+        "x": 264,
+        "amount": 12,
+        "date": "12/04",
+        "merchant": "Set and forget",
+        "account": "Spare cash deposit",
+        "logoSrc": "/assets/personetics/product/logo.png"
+      },
+      {
+        "x": 272,
+        "amount": 0.03,
+        "date": "12/04",
+        "merchant": "Loose cents",
+        "account": "From a card payment at M&S",
+        "logoSrc": "/assets/personetics/product/logo.png"
+      },
+      {
+        "x": 285,
+        "amount": 4,
+        "date": "12/06",
+        "merchant": "Spending watch bonus",
+        "account": "Groceries stayed under",
+        "logoSrc": "/assets/personetics/product/logo.png"
+      }
+    ]
+  },
+  "saving-goal": {
+    "title": "Saving goal",
+    "manage": "Manage",
+    "listTitle": "Deposits",
+    "hero": {
+      "headline": "By spring, half your\nvacation is covered",
+      "body": "If a month gets tight, we wait.\nIt never leaves you short"
+    },
+    "goal": {
+      "icon": "Vacation",
+      "saved": 6000,
+      "target": 15000,
+      "status": "On track",
+      "blocks": [
+        {
+          "icon": "transfers",
+          "amount": "12 of 30",
+          "label": "Transfers"
+        },
+        {
+          "icon": "monthly",
+          "amount": "$500",
+          "label": "Per month"
+        },
+        {
+          "icon": "Saving goal",
+          "amount": "Jun 2028",
+          "label": "Goal reached"
+        }
+      ]
+    },
+    "rows": [
+      {
+        "next": true,
+        "date": "01/03",
+        "merchant": "Next transfer",
+        "account": "Checking ••4821",
+        "amount": "$500"
+      },
+      {
+        "date": "12/03",
+        "merchant": "Monthly transfer",
+        "account": "Checking ••4821",
+        "amount": "+$500"
+      },
+      {
+        "date": "11/03",
+        "merchant": "Monthly transfer",
+        "account": "Checking ••4821",
+        "amount": "+$500"
+      }
+    ]
+  },
+  "spending": {
+    "_note": "The Spending watch flow: each category's figures, and the text of its setup and Category page. Ported from the approved 7 Dec data; every amount is a placeholder. Utilities, Entertainment and Healthcare had no figures there and are invented here.",
+    "months": [
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov"
+    ],
+    "step": 10,
+    "weeksPerMonth": 4,
+    "categories": {
+      "Groceries": {
+        "normal": 760,
+        "lowest": 684,
+        "highest": 865,
+        "months": [
+          684,
+          773,
+          944,
+          718,
+          747,
+          785
+        ],
+        "planned": 800,
+        "spent": 620,
+        "freedUp": 35.56
+      },
+      "Dining": {
+        "normal": 300,
+        "lowest": 270,
+        "highest": 342,
+        "months": [
+          270,
+          305,
+          373,
+          284,
+          295,
+          310
+        ],
+        "planned": null,
+        "spent": 0,
+        "freedUp": 0
+      },
+      "Transportation": {
+        "normal": 600,
+        "lowest": 540,
+        "highest": 683,
+        "months": [
+          540,
+          610,
+          745,
+          567,
+          590,
+          620
+        ],
+        "planned": null,
+        "spent": 0,
+        "freedUp": 0
+      },
+      "Utilities": {
+        "normal": 210,
+        "lowest": 180,
+        "highest": 236,
+        "months": [
+          188,
+          180,
+          205,
+          248,
+          214,
+          198
+        ],
+        "planned": null,
+        "spent": 0,
+        "freedUp": 0
+      },
+      "Entertainment": {
+        "normal": 120,
+        "lowest": 90,
+        "highest": 152,
+        "months": [
+          118,
+          164,
+          141,
+          96,
+          90,
+          124
+        ],
+        "planned": null,
+        "spent": 0,
+        "freedUp": 0
+      },
+      "Healthcare": {
+        "normal": 80,
+        "lowest": 60,
+        "highest": 118,
+        "months": [
+          60,
+          84,
+          126,
+          72,
+          95,
+          66
+        ],
+        "planned": null,
+        "spent": 0,
+        "freedUp": 0
+      }
+    },
+    "title": "{category} spending",
+    "blocks": [
+      "Avg. highest spend",
+      "Avg. lowest spend",
+      "Freed since watching"
+    ],
+    "edit": "Edit spending watch",
+    "set": "Set at {amount}/month",
+    "notifyLabel": "Notify when something is off track",
+    "sliderLabel": "Monthly amount",
+    "feedback": [
+      {
+        "title": "Hard to hold",
+        "body": "Leaves almost no room compared to usual spend"
+      },
+      {
+        "title": "A tight squeeze",
+        "body": "Could free up cash for other expenses, yet leaves little margin"
+      },
+      {
+        "title": "Steady ground",
+        "body": "Matches what you usually spend, keeping the month in balance"
+      },
+      {
+        "title": "Room to breathe",
+        "body": "Above what you usually spend, trading margin for less cash"
+      },
+      {
+        "title": "Too wide to guide",
+        "body": "Higher than you usually spend, letting spending drift with no cap"
+      }
+    ],
+    "transactions": [
+      {
+        "merchant": "Netflix",
+        "account": "Visa gold ****1234",
+        "amount": 1
+      },
+      {
+        "merchant": "Netflix",
+        "account": "Visa gold ****1234",
+        "amount": 1
+      },
+      {
+        "merchant": "Netflix",
+        "account": "Visa gold ****1234",
+        "amount": 1
+      },
+      {
+        "merchant": "Netflix",
+        "account": "Visa gold ****1234",
+        "amount": 1
+      }
+    ],
+    "watchedRow": {
+      "tag": "On track",
+      "meta": "{left}/{planned} left • {perWeek} per week"
+    },
+    "toast": {
+      "new": {
+        "title": "Spending watch is on",
+        "placeholder": true
+      },
+      "edit": {
+        "title": "Spending watch updated"
+      },
+      "meta": "{category}, {amount}/month"
+    }
+  },
+  "saving-goal-setup": {
+    "setup": {
+      "title": "New saving goal",
+      "cancel": "cancel",
+      "next": "Next",
+      "sentence": [
+        "I want to save for ",
+        ", that costs ",
+        ", by ",
+        ". So I'll put aside ",
+        " each month"
+      ],
+      "blanks": [
+        "goal of mine",
+        "about this much",
+        "this date",
+        "a fixed amount"
+      ],
+      "goals": {
+        "question": "What are you saving toward?",
+        "tags": [
+          {
+            "key": "vacation",
+            "label": "Next vacation",
+            "word": "vacation",
+            "article": "a",
+            "icon": "vacation"
+          },
+          {
+            "key": "holidays",
+            "label": "Holiday season",
+            "word": "holiday season",
+            "article": "a",
+            "icon": "holidays"
+          },
+          {
+            "key": "car",
+            "label": "Car",
+            "word": "car",
+            "article": "a",
+            "icon": "car"
+          },
+          {
+            "key": "home",
+            "label": "Home project",
+            "word": "home project",
+            "article": "a",
+            "icon": "home"
+          },
+          {
+            "key": "celebration",
+            "label": "Celebration",
+            "word": "celebration",
+            "article": "a",
+            "icon": "celebration"
+          },
+          {
+            "key": "education",
+            "label": "Education",
+            "word": "education",
+            "article": "an",
+            "icon": "education"
+          },
+          {
+            "key": "custom",
+            "label": "Something else",
+            "icon": "custom"
+          }
+        ]
+      },
+      "name": {
+        "label": "Name your goal",
+        "max": 20
+      },
+      "amount": {
+        "label": "Roughly, how much you think you’ll need?",
+        "digits": 6,
+        "over": "The most you could reach is {most}"
+      },
+      "date": {
+        "fits": {
+          "title": "Looks like a solid plan",
+          "line": "Fits after your bills"
+        },
+        "soon": {
+          "title": "A bit too soon",
+          "line": "From {earliest}, it fits after your bills"
+        }
+      },
+      "monthly": {
+        "question": "How much could you save up each month to reach your goal?",
+        "bubble": "{amount}.00/Mon",
+        "suggested": {
+          "title": "Looks like a solid plan",
+          "line": "Fits after your bills"
+        },
+        "less": {
+          "title": "An easier pace",
+          "line": "You’d get there in {date}"
+        },
+        "more": {
+          "title": "Gets you there sooner",
+          "line": "You’d get there in {date}"
+        },
+        "over": {
+          "title": "More than you can spare",
+          "line": "Up to {most} fits after your bills"
+        },
+        "landsTitle": "Here's where it lands:",
+        "lands": [
+          [
+            "Money in",
+            "$4,000"
+          ],
+          [
+            "Bills, commitments & other savings",
+            "-$900"
+          ],
+          [
+            "Everyday spending",
+            "-$400"
+          ]
+        ],
+        "lowest": "Lowest balance after this goal"
+      },
+      "plan": {
+        "today": "2026-12-29",
+        "firstTransfer": "2027-01-03",
+        "lowestBefore": 650,
+        "comfortable": 500,
+        "years": 30,
+        "step": 10
+      }
+    },
+    "review": {
+      "title": "New saving goal",
+      "cancel": "cancel",
+      "headline": "Looking good. One tap and it starts",
+      "body": "Review your plan summary",
+      "button": "Start saving",
+      "groups": [
+        {
+          "title": "Your goal",
+          "rows": [
+            [
+              "Saving for",
+              "{fund}"
+            ],
+            [
+              "Target",
+              "{amount}"
+            ],
+            [
+              "Ready by",
+              "{date}"
+            ]
+          ]
+        },
+        {
+          "title": "When it moves",
+          "rows": [
+            [
+              "First transfer",
+              "Jan 3, after payday"
+            ],
+            [
+              "Then",
+              "{monthly} every month on the 3rd"
+            ]
+          ]
+        },
+        {
+          "title": "Account details",
+          "rows": [
+            [
+              "Transfer from",
+              "Checking ••4821"
+            ],
+            [
+              "Save to",
+              "{fund} fund"
+            ]
+          ]
+        }
+      ],
+      "terms": [
+        "By tapping Start saving, you agree to the ",
+        "Account Agreement",
+        " and to automatic monthly transfers between these accounts."
+      ]
+    },
+    "success": {
+      "title": "New saving goal",
+      "image": "Image",
+      "headline": "{fund} fund is up and running. Future you says thanks",
+      "body": "First {monthly} moves Jan 3, after payday. Pause or change anytime.",
+      "button": "Done"
+    }
+  },
+  "pocket-money-setup": {
+    "intro": {
+      "title": "Pocket money",
+      "cancel": "cancel",
+      "skip": "Skip",
+      "slides": [
+        {
+          "headline": "A little put aside, yours for when you need it",
+          "body": "Small amounts you won’t miss, set aside for a tight week or a surprise expense"
+        },
+        {
+          "headline": "Moves only what's genuinely free to spare",
+          "body": "Reads what came in, went out, and what's ahead first. Always leaves a margin and never overdraws your account."
+        },
+        {
+          "headline": "Cent by cent, it adds up. Always on your terms",
+          "body": "You can pause, stop or withdraw whenever you want. It runs on its own and lets you know when it skips a month."
+        }
+      ]
+    },
+    "amount": {
+      "title": "Pocket money",
+      "cancel": "cancel",
+      "button": "Next",
+      "headline": "Set the balance you always want to keep",
+      "body": "Upcoming expenses come first, and then we only save what's truly spare",
+      "label": "Never take my checking below:",
+      "reset": "Reset to normal",
+      "digits": 6,
+      "fits": {
+        "title": "Fits your normal",
+        "line": "It still adds up nicely"
+      },
+      "above": {
+        "title": "Above your normal",
+        "line": "You’ll set aside a bit less"
+      },
+      "below": {
+        "title": "Below your normal",
+        "line": "You’ll set aside a bit more"
+      },
+      "over": {
+        "title": "More than you have",
+        "line": "It works up to {most}"
+      }
+    },
+    "growth": {
+      "title": "Pocket money",
+      "cancel": "cancel",
+      "button": "Next",
+      "headline": "Pick how it grows. We'll keep an eye on the rest",
+      "body": "Small amounts add up quietly. Based on your habits, here's where it could take you",
+      "bars": [
+        {
+          "label": "3 months",
+          "months": 3,
+          "height": 36
+        },
+        {
+          "label": "6 months",
+          "months": 6,
+          "height": 61
+        },
+        {
+          "label": "1 year",
+          "months": 12,
+          "height": 92
+        }
+      ],
+      "settings": [
+        {
+          "key": "forget",
+          "title": "Set and forget",
+          "meta": "Tucks away spare cash, up to 3 times a week"
+        },
+        {
+          "key": "cents",
+          "title": "Loose cents",
+          "meta": "Card payments round up to the next dollar. The extra goes in"
+        },
+        {
+          "key": "bonus",
+          "title": "Spending watch bonus",
+          "meta": "Under your watched amount? The difference is saved for you"
+        }
+      ]
+    },
+    "summary": {
+      "title": "Pocket money",
+      "cancel": "cancel",
+      "button": "Turn on Pocket money",
+      "headline": "Looking good. One tap and it starts",
+      "body": "Review your plan summary",
+      "account": {
+        "title": "Account details",
+        "rows": [
+          [
+            "Transfer from",
+            "Checking ••4821"
+          ],
+          [
+            "Save to",
+            "New Pocket money account"
+          ]
+        ]
+      },
+      "how": {
+        "title": "How you'll save",
+        "rows": {
+          "forget": [
+            "Set and forget",
+            "Up to 3 times a week"
+          ],
+          "cents": [
+            "Loose cents",
+            "Every card payment"
+          ],
+          "bonus": [
+            "Spending watch bonus",
+            "What's left unspent"
+          ]
+        }
+      },
+      "keep": {
+        "title": "Always stays in checking",
+        "note": "If money's tight, we'll skip and let you know"
+      },
+      "terms": [
+        "By tapping Start saving, you agree to the ",
+        "Account Agreement",
+        " and to automatic transfers between these accounts."
+      ]
+    },
+    "success": {
+      "title": "Pocket money",
+      "image": "Image",
+      "headline": "All set. Your Pocket money is up and running",
+      "body": "Pause or stop anytime. The money's yours to withdraw whenever you need it",
+      "button": "Done"
+    },
+    "plan": {
+      "recommended": 25,
+      "normal": [
+        20,
+        40
+      ],
+      "most": 800,
+      "perMonth": {
+        "forget": 45,
+        "cents": 20,
+        "bonus": 35
+      },
+      "slower": 0.85
+    }
+  }
+}

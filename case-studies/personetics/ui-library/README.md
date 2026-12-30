@@ -90,7 +90,7 @@ The two blacks are named by colour (primary black, semi black) at Hadar's reques
 | `color-text-muted` | color/text/muted | #a4a9ae | Secondary text; inactive pager dot at 25%; the Nav's unselected icons |
 | `color-accent` | color/accent | #456efe | Payment date, aggregate amount, active pager dot |
 | `color-surface-item` | color/surface/item | #ffffff | Item background |
-| `color-surface-Rusted` | color/surface/Rusted | #f2f2f2 | Month picker background |
+| `color-surface-Rusted` | color/surface/Rusted | #f2f2f2 | Month picker background; Setting row: icon box |
 | `color-light-red` | color/light-red | #f7d5d2 | Look ahead calendar: range band behind a run of days; Amount slider fill in Zone Off |
 | `color-light-blue` | color/light-blue | #e3e9ff | Tracker card: icon box; Category row (watched): icon box |
 | `red` | red | #e5071a | Avg. highest spend (Hadar, 6 Dec: one meaning per colour): Spending chart Highest line; red Data block amounts; Amount slider ring in Zone Off. In the app since 30 Nov (Hadar chose it over the screens' #d72f20) |
@@ -132,11 +132,11 @@ Grouped by where they live, one word each: **System** (the app frame on every sc
 | Look ahead / Calendar day | Look ahead / Calendar day | `PersoneticsUI.LookAheadCalendarDay({date, state, event, range})` |
 | Look ahead / Visual | Look ahead / Visual | `PersoneticsUI.LookAheadVisual({weeks, legend})` (the calendar with its legend, for the Tracker card) |
 | Balance monitor / Visual | Balance monitor / Visual | `PersoneticsUI.BalanceMonitorVisual({balance, committed})` (chart copied as drawn; for the Tracker card) |
-| Tracker card | Tracker card | `PersoneticsUI.TrackerCard({name, headline, visual, iconSvg})` (dashboard; visual 250 × 204) |
-| Button | Button | `PersoneticsUI.Button({label, style, disabled, onClick})` (Filled or Outline, Disabled at 50%; pages that don't scroll) |
+| Tracker card | Tracker card | `PersoneticsUI.TrackerCard({name, headline, visual, icon, iconSvg})` (dashboard; visual 250 × 204; the icon follows the name) |
+| Button | Button | `PersoneticsUI.Button({label, style, disabled, onClick})` (Filled or Outline, Disabled grey; pages that don't scroll) |
 | Button / Floating | Button / Floating | `PersoneticsUI.ButtonFloating({label, style, onClick})` (pages that scroll; the page pins it) |
 | Nav | Nav | `PersoneticsUI.Nav()` (host-app artwork, copied as drawn; icon and label colours on tokens; dashboards only; scroll behaviour in its README) |
-| Icons | chevron, Category icon/… | `PersoneticsUI.Icon({name, size})` (chevron, plus, the six categories; colour from the parent) |
+| Icons | chevron, Category icon/…, Tracker icon/… | `PersoneticsUI.Icon({name, size})` (chevron, plus, the six categories, the trackers, the settings; colour from the parent) |
 | Icon button | Icon button | `PersoneticsUI.IconButton({size, icon, label, onClick})` (Large 36 plus, Small 17 chevron) |
 | Progress bar | Progress bar | `PersoneticsUI.ProgressBar({value})` (spent of budget, 5 week markers) |
 | Toggle | Toggle | `PersoneticsUI.Toggle({on, onChange})` |
@@ -157,6 +157,7 @@ Grouped by where they live, one word each: **System** (the app frame on every sc
 | Keyboard | NumericKeyboard | `PersoneticsUI.Keyboard({onKey})` (iOS artwork, copied as drawn, 428 × 290; with `onKey` its keys are tappable) |
 | Intro slide | Intro slide | `PersoneticsUI.IntroSlide({headline, body, image, active, count, onSkip, onCancel})` (screen 428 × 926) |
 | Setup step | Setup step | `PersoneticsUI.SetupStep({headline, body, content, keyboard, onKey, buttonLabel, buttonDisabled, onNext, onBack, onCancel})` (screen 428 × 926; headline fixed at 163; `screen._pui` = slot, button, keyboard) |
+| Toast | Toast | `PersoneticsUI.Toast({icon, title, meta})`, shown with `motion.toastThenMove` / `motion.showToast` (a short confirmation out of the Dynamic Island; 29 Dec) |
 
 ## Screens and flows
 
@@ -169,11 +170,11 @@ Generic screens built from the components: which components each screen uses, in
 | Screen | Made of | Mode and where things lead |
 |---|---|---|
 | **Insight (full)** | Page (bottom: floating) · Page header · Hero block · Bar chart with Data blocks · Transaction table · Button / Floating | Opens from its push or its teaser. Scrolls; no Nav. The Bar chart drives the data blocks and the table. One button: the insight's action (October: opens Manage your spending) |
-| **Dashboard** (main, 8 Dec) | Status bar and Dashboard insights box on top · section title "Trackers" (`text-heading-h3`) · Tracker cards in a row (16 apart, 24 from the sides; Look ahead, Balance monitor) · Nav | Not a Page: no Page header; the insights box is the top. Static in the library: the teaser swipe, the tracker row's scroll and where each card leads are not decided yet. |
+| **Dashboard** (main, 8 Dec) | Status bar and Dashboard insights box on top · section title "Trackers" (`text-heading-h3`) · Tracker cards in a row (16 apart, 24 from the sides; Look ahead, Balance monitor) · Nav | Not a Page: no Page header; the insights box is the top. **Five trackers; the ones not designed yet (Pocket money, Goals) stand as empty Tracker cards: placeholder name and headline, no visual, so the card's grey placeholder block shows** (Hadar, 8 Dec). Static in the library: the teaser swipe, the tracker row's scroll and where each card leads are not decided yet. |
 | **Push notification** (8 Dec) | Lock screen with one Push notification | Where a program's push lands (Pocket money). Static: what a tap opens and its entrance transition come later. |
-| **Spending watch** (tracker dashboard) | Page (bottom: nav) · Tracker insight box · Category list | Opens from the Spending watch Tracker card. One Tracker insight box on top, always. A tap anywhere on a Category row opens its Category page on that category: set if watched, not set if not (Hadar, 6 Dec; was: only the + on a not-watched row) |
-| **Category page** — one page, two states | Page (bottom: floating) · Page header "[Category] spending" with Back · Spending chart (220 tall) · Data blocks · Transaction table (rows with icon and date off) · Button / Floating | View mode: Back to the dashboard. No Category tags (Hadar, 6 Dec): the customer picked the category on the dashboard, and switching in place served no decision on this page. The state follows the category. **Not set:** Spending chart and Data blocks in their new-budget set-up (Spending chart README), month-summary rows, one per chart month (6), so the page scrolls behind the floating button (Hadar, 5 Dec), button Filled "Set up spending watch". **Set:** Spending chart and Data blocks in their category-page set-up, transactions, button Outline "Edit spending watch" (Hadar, 6 Dec: the category is in the title; "Set" is kept for the button that actually saves). Both buttons open Manage your spending on the same category |
-| **Manage your spending** | Page (bottom: button) · Page header "[Category] spending" with Cancel · Spending chart (220 tall, with the slider's black line) · Data blocks · Budget setup card · Button "Set at $[amount]/month" (Hadar, 6 Dec; was "/Monthly") | Edit mode of the same category: Cancel, no Back. Opens from both Category page buttons and from an insight's action. Doesn't scroll. "Set at…" saves, returns to the Category page, set, on that category, and shows a toast (below). No confirmation screen, not back to the dashboard |
+| **Spending watch** (tracker dashboard) | Page (bottom: nav) · Tracker insight box · Category list | Opens from the Spending watch Tracker card. One Tracker insight box on top, always. A tap anywhere on a Category row: a watched category opens its Category page; one that isn't watched opens Manage your spending directly, and so does the button at the bottom (Hadar, 29 Dec; was: the Category page, not set, first) |
+| **Category page** — one page, two states | Page (bottom: floating) · Page header "[Category] spending" with Back · Spending chart (220 tall) · Data blocks · Transaction table (rows with icon and date off) · Button / Floating | View mode: Back to the dashboard. No Category tags (Hadar, 6 Dec): the customer picked the category on the dashboard, and switching in place served no decision on this page. The state follows the category. **Not set: out of the flow since 29 Dec** (Hadar: an extra tap), kept as drawn: Spending chart and Data blocks in their new-budget set-up (Spending chart README), month-summary rows, one per chart month (6), so the page scrolls behind the floating button (Hadar, 5 Dec), button Filled "Set up spending watch". **Set:** Spending chart and Data blocks in their category-page set-up, transactions, button Outline "Edit spending watch" (Hadar, 6 Dec: the category is in the title; "Set" is kept for the button that actually saves). The button opens Manage your spending on the same category |
+| **Manage your spending** | Page (bottom: button) · Page header "[Category] spending" with Cancel · Spending chart (220 tall, with the slider's black line) · Data blocks · Budget setup card · Button "Set at $[amount]/month" (Hadar, 6 Dec; was "/Monthly") | Edit mode of the same category: Cancel, no Back. Opens from a category that isn't watched, from the Category page's button and from an insight's action. Doesn't scroll. "Set at…" saves and shows a toast (Toast README), then the page moves: a new watch lands on the Spending watch dashboard, an edit on the Category page (Hadar, 29 Dec). No confirmation screen |
 | **Pocket money intro** (3 slides) | Intro slide | A horizontal gallery: swipe to the next or previous slide, no vertical scroll (Hadar, 8 Dec). Swiping on from slide 3, or Skip on any slide, opens setup step 1. Back: the previous slide (none on slide 1). Cancel: back to where the flow was opened from (Dana's story: the insight) |
 | **Pocket money setup** (2 steps) | Setup step with Amount input (1) / Setting list (2) | **Step 1:** opens with the content in place, then the keyboard (Hadar, 8 Dec). The amount opens at our recommendation, state fits. Typing (Hadar, 8 Dec): a digit adds to the end, delete removes the last one; no leading 0; any amount can be typed. State from the amount: fits / above / below the normal (thresholds from the customer's data); **over the ceiling** (more than she ever has in the account) shows the above look with its own label and disables Next; empty disables Next. "Reset to normal" puts the recommendation back. Next → step 2. **Step 2:** Setting rows with real Toggles. Next: Setup 3 (confirm) is not designed yet. Back: one step back (step 1 → slide 3). Cancel: as on the intro |
 
@@ -240,7 +241,7 @@ function swapOut(mode,list,card){
     }
 ```
 
-**Toast** (Hadar, 4 Dec): confirms a saved watch. Not in the library yet. First build: a placeholder that follows a standard mobile pattern (taken from an established mobile spec, written in vanilla code, no package), so Hadar can judge it in the browser; she designs the real one later (Notion task "Personetics UI: design a Toast").
+**Toast:** built 29 Dec (motion approved by Hadar). Its README holds the look, the behaviour and when it shows.
 
 ### Open (screens)
 - Where the Tracker insight box arrow leads.

@@ -1,0 +1,90 @@
+{
+  "_placeholder": "A draft, not drawn in Figma: every amount, date and line of copy in this set is a placeholder",
+  "look-ahead": {
+    "title": "Look ahead",
+    "listTitle": "Upcoming commitments",
+    "hero": {
+      "headline": "Mid-month may be tight. Hold big buys till after",
+      "body": "Bills come to about $150 more than you’ll have on Dec 15. Your paycheck on Dec 23 covers it"
+    },
+    "forecast": {
+      "today": "2026-12-03",
+      "openOn": "2026-12-15",
+      "lastDay": "2027-01-01",
+      "balance": 1240,
+      "spentBefore": [
+        30,
+        10,
+        45,
+        0,
+        50
+      ],
+      "events": [
+        {
+          "date": "2026-12-07",
+          "amount": -90
+        },
+        {
+          "date": "2026-12-10",
+          "amount": -310
+        },
+        {
+          "date": "2026-12-12",
+          "amount": -140
+        },
+        {
+          "date": "2026-12-15",
+          "amount": -850
+        },
+        {
+          "date": "2026-12-23",
+          "amount": 1100
+        },
+        {
+          "date": "2027-01-01",
+          "amount": -600
+        }
+      ],
+      "legend": {
+        "balance": "Est. balance:",
+        "committed": "Committed:"
+      },
+      "bubble": {
+        "short": "short",
+        "left": "left"
+      }
+    },
+    "rows": [
+      {
+        "date": "Dec 7",
+        "merchant": "Electricity",
+        "account": "Checking ****1234",
+        "amount": "$90"
+      },
+      {
+        "date": "Dec 10",
+        "merchant": "Car loan",
+        "account": "Checking ****1234",
+        "amount": "$310"
+      },
+      {
+        "date": "Dec 12",
+        "merchant": "Internet and phone",
+        "account": "Checking ****1234",
+        "amount": "$140"
+      },
+      {
+        "date": "Dec 15",
+        "merchant": "Home insurance",
+        "account": "Checking ****1234",
+        "amount": "$850"
+      },
+      {
+        "date": "Dec 23",
+        "merchant": "Paycheck",
+        "account": "Checking ****1234",
+        "amount": "+$1,100"
+      }
+    ]
+  }
+}

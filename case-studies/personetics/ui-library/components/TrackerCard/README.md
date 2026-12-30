@@ -14,8 +14,9 @@ Raw, on purpose: icon box padding 5 (one-off, raw in Figma too).
 
 **Trackers:** Look ahead, Balance monitor. The consumer builds the visual and passes it in; without one a beige block holds the place (Figma: Tracker visual / Placeholder).
 
+- **Icon:** follows the tracker's name. Look ahead, Spending watch, Saving goal and Pocket money have their own (Hadar, 16 Dec); any other name shows the template icon. Pass `icon` to use another asset.
 - Content (Hadar, 26 Nov): the name is fixed per tracker. The headline is always exactly 3 lines, never fewer or more. Limits: content guide.
-- Figma: `Tracker card` 260:9867 (Visual instance-swap property).
+- Figma: `Tracker card` 260:9867 (Icon and Visual instance-swap properties).
 
 ## Behaviour
 - The card responds to a tap; where it leads: README, Screens and flows.
