@@ -1,0 +1,33 @@
+{#
+  Design principles — Personetics section 06 (spec: briefs/personetics/design-principles.md).
+
+  Params:
+    lines — array of three HTML-escaped strings from the `principles` visual of
+            briefs/personetics/article-text.md. Format: "Tag · Title — Description".
+            A malformed line, or a count other than three, fails the build.
+
+  Temporary: the headline, the side text and the grey boxes stand in for content Hadar hasn't finalised.
+#}
+{% macro designPrinciples(lines) %}
+{# Calling an undefined name throws, which fails the build. #}
+{% if not lines or lines.length != 3 %}{{ designPrinciplesNeedsThreeLines() }}{% endif %}
+<div class="design-principles">
+  <h3 class="design-principles__headline">Headline headline</h3>
+  <div class="design-principles__row">
+    <p class="design-principles__side">lorem ipsume ipsumeipsumeipsumeipsumeipsumeipsumeipsumeipsumeipsumeipsumeipsume</p>
+    <div class="design-principles__columns">
+      {% for line in lines %}
+      {% set sep = line.indexOf(" · ") %}
+      {% set dash = line.indexOf(" — ") %}
+      {% if sep < 1 or dash < sep %}{{ designPrinciplesMalformedLine(line) }}{% endif %}
+      <div class="design-principles__column">
+        <div class="design-principles__image"></div>
+        <h4 class="design-principles__title">{{ line.slice(sep + 3, dash) | safe }}</h4>
+        <p class="design-principles__description">{{ line.slice(dash + 3) | safe }}</p>
+        <p class="design-principles__tag">#{{ line.slice(0, sep) | safe }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endmacro %}

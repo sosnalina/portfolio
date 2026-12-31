@@ -1,0 +1,80 @@
+/* Sizes and gaps with no spacing token are layout values from Figma (node
+   I2518:27404;39:123;2518:27374, spec briefs/personetics/design-principles.md);
+   colours and type use tokens. */
+.design-principles {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 45px;
+  width: 800px;
+}
+
+.design-principles__headline,
+.design-principles__side,
+.design-principles__title,
+.design-principles__description,
+.design-principles__tag {
+  margin: 0;
+}
+
+.design-principles__headline {
+  font: var(--text-design-principles-headline);
+  color: var(--primitive-black);
+}
+
+.design-principles__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.design-principles__side {
+  width: 158px;
+  font: var(--text-design-principles-side);
+  color: var(--primitive-grey-dark);
+  overflow-wrap: anywhere;
+}
+
+/* Columns stretch to the tallest one, so the tags share one bottom line. */
+.design-principles__columns {
+  display: flex;
+  gap: 14px;
+  width: 565px;
+}
+
+.design-principles__column {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.design-principles__image {
+  width: 100%;
+  height: 163px;
+  margin-bottom: 20px;
+  background: var(--primitive-grey-medium);
+}
+
+.design-principles__title {
+  margin-bottom: 10px;
+  font: var(--text-design-principles-title);
+  color: var(--primitive-black);
+}
+
+.design-principles__description {
+  margin-bottom: 26px;
+  font: var(--text-design-principles-body);
+  color: var(--primitive-black);
+}
+
+.design-principles__tag {
+  margin-top: auto;
+  padding: 5px 13px 7px; /* 1px up from even: Literata sits low in its line, this centres the capitals */
+  font: var(--text-design-principles-tag);
+  color: var(--primitive-white);
+  white-space: nowrap;
+  background: var(--primitive-black);
+  border-radius: 6.267px;
+}

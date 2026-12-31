@@ -11,6 +11,7 @@ stylesheets:
   - ../../css/widgets/personetics/cognitive-banking-diagram/cognitive-banking-diagram.css
   - ../../css/widgets/personetics/danny-figure/danny-figure.css
   - ../../css/widgets/personetics/pain-map/pain-map.css
+  - ../../css/widgets/personetics/design-principles/design-principles.css
 scripts:
   - ../../js/personetics/problem-statement.js
   - ../../js/personetics/cognitive-banking-diagram.js
@@ -30,6 +31,7 @@ scripts:
 {% from "personetics/cognitive-banking-diagram.njk" import cognitiveBankingDiagram %}
 {% from "personetics/danny-figure.njk" import dannyFigure %}
 {% from "personetics/pain-map.njk" import painMap %}
+{% from "personetics/design-principles.njk" import designPrinciples %}
 
 {% block body %}
 <main class="theme-red">
@@ -37,7 +39,8 @@ scripts:
 
   {% for s in personeticsText %}
   {% set prev = personeticsText[loop.index0 - 1] if loop.index0 > 0 else null %}
-  {% set modifiers = ("section--beige" if loop.index % 2 == 0 else "") + (" section--after-danny" if prev and prev.visuals.quote else "") %}
+  {# Listed, not alternating: the problem statement closing 04 becomes a dark section of its own, so 05 is beige and 06 white (Hadar, 31 Dec). #}
+  {% set modifiers = ("section--beige" if s.number in ["02", "04", "05"] else "") + (" section--after-danny" if prev and prev.visuals.quote else "") %}
   {% call section(modifiers) %}
     {{ sectionHeader(s.header, s.title) }}
     {% for block in s.blocks %}
@@ -51,6 +54,8 @@ scripts:
     {{ dannyFigure(s.visuals.quote) }}
     {% elif block.name == "painmap" %}
     {{ painMap(s.painMap) }}
+    {% elif block.name == "principles" %}
+    {{ designPrinciples(s.visuals.principles) }}
     {% endif %}
     {% endfor %}
   {% endcall %}

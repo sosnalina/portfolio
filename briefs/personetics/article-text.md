@@ -1,6 +1,6 @@
 <!--
   Personetics article text, written by the text sync (scope doc §1, contract v2).
-  Source: Engage Skeleton Workbench, sections 01–05, locked drafts only.
+  Source: Engage Skeleton Workbench, sections 01–06, locked drafts only.
   Pain map text (section 04): Pain Map Workbench, written by the pain map sync (pain-map.md §2).
   Replaced in full on every sync. Never edit by hand.
 -->
@@ -156,3 +156,22 @@ Moving towards a healthier financial position was now framed as a journey, where
 Engage was already analyzing transactions and using event-based triggers to surface what had happened. Now a second layer of models examined why, classifying each customer’s financial situation by their cash flow and predicting where it was heading, then matching the capability that fit. As their cash flow changed, so did the next best action.
 
 [[VISUAL:path]]
+
+# 06
+header: Lorem ipsum
+title: Principles & Execution
+
+Before designing anything new, we took a hard look at what we already had. The existing experience had proven its value with customers who could act on an insight about past activity and change their habits. But for the customers we were now targeting, the same experience reinforced the discomfort and shame that made them look away, however sugarcoated the tone was. They didn’t need an app repeatedly telling them they were broke. They needed someone to proactively jump in and help them manage their spending without guilt or grind, free up their headspace, and lift them from survival mode toward control. Only then, with some of the anxiety eased and a portion of their trust rebuilt, could a savings offer land.
+Those three needs became the principles that shaped every aspect of the end-to-end experience.
+
+[[VISUAL:principles]]
+
+Next came shaping the new capabilities as experiences, and it was very clear that a feed, which moves only when something happens, suits one-off news, while ongoing tools and programs needed a fixed place to live.
+The obvious alternative, a traditional PFM dashboard, was one Celent found customers saw as cumbersome and full of bad news. After a few iterations, we landed on a hybrid that balanced an overview with insights: what matters now on top, and trackers below, each surfacing only what’s important and opening into its own tool.
+
+[[VISUAL:dashboard]]
+
+## visual: principles
+Dignity · Safe to look — Financial strain is a situation to get through, not a label.
+Capacity · Measured forward — No “now what?”. Every fact shows a concrete when-and-how next step
+Control · Guarded freedom — Let customers manage or delegate, knowing they’re safe either way.

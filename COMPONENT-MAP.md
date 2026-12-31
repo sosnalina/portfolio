@@ -31,6 +31,7 @@ When a new component is needed, add a row here first. Do not create a CSS file w
 | Personetics product, dashboards row (Figma 5236h2a4WjPQrrlsatu4Oc, node 819:5804): Main dashboard 819:5812, Spending watch 718:15900, Pocket money 894:10116, Saving goal 988:6665, Look ahead, category setup 424:21179 and Category page 409:19750 | `css/widgets/personetics/product/dashboards.css` — on top of the Personetics UI library, inside the product's own document. Screens, flows and content sets: `case-studies/personetics/product/README.md` |
 | Personetics product, "Saving goal - Set up" (node 792:4412), review 1014:6685 | `css/widgets/personetics/product/saving-goal-setup.css` |
 | Personetics product, "Pocket money Set up" (node 755:9250) | `css/widgets/personetics/product/pocket-money-setup.css`, with `saving-goal-setup.css` for the parts both setups share |
+| Personetics section 06, design principles block (Figma 3XG9JnADI2psNR3B7TwQdx, node I2518:27404;39:123;2518:27374): headline, side text, three columns of image box, title, description and tag | `css/widgets/personetics/design-principles/design-principles.css` |
 
 ## Bill Pay mock duplication
 
