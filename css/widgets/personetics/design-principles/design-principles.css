@@ -54,7 +54,7 @@
   width: 100%;
   height: 163px;
   margin-bottom: 20px;
-  background: var(--primitive-grey-medium);
+  background: var(--primitive-beige); /* the illustrations' own ground, so no edge shows where one falls short */
 }
 
 .design-principles__title {

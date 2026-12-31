@@ -10,7 +10,7 @@ The product inside the article: building blocks for its phone screens. Structure
 
 Styles the library doesn't have: `css/widgets/personetics/product/`. Images: `assets/personetics/product/`. Components, tokens and motion come from `../ui-library`.
 
-The product runs inside its own document (an iframe), like the library: the library's tokens and classes are global and would collide with the article's. No article page links to these files.
+The product runs inside its own document (an iframe), like the library: the library's tokens and classes are global and would collide with the article's. One exception: the Architecture scene opens the four dashboards inside the article itself (`js/personetics/architecture/dashboards.js`). It loads the library after the page and undoes the article's reset there, and the names were checked against the article's: none collide.
 
 ## Content sets
 

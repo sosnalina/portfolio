@@ -1,0 +1,601 @@
+/* Architecture — Personetics, the scroll scene after section 06 (markup and source: _includes/personetics/architecture.njk).
+   Geometry is the approved source's own drawing, 1440 × 857, which js/personetics/architecture/stage.js scales to the window.
+   Type and colours use tokens where the source's value is one. The rest are its own and stay in this scene. */
+@font-face {
+  font-family: "Figtree";
+  src: url("/assets/fonts/figtree/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.architecture {
+  --architecture-ground: var(--primitive-blue-deeper);
+  --architecture-ground-pause: var(--primitive-black);
+  --architecture-accent: #456efe; /* the product library's accent, which the article has no token for */
+  --architecture-outline: rgba(227, 233, 255, 0.39);
+  --architecture-card-shadow: 1px 5px 38px 4px rgba(110, 117, 136, 0.09);
+  --architecture-card-shadow-hover: 1px 5px 38px 4px rgba(110, 117, 136, 0.26);
+  position: relative;
+}
+
+/* The article before the scene stands at its end while the page scrolls on under the scene. The script sets the offset. */
+.architecture-track > .section {
+  position: sticky;
+  top: var(--architecture-article-top, auto);
+}
+
+/* Over the window while the scene runs. Once its text is read (.is-free) it is part of the page, and leaves with it. */
+.architecture__view {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  visibility: hidden;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased; /* without it a Mac browser draws the light text heavier than Figma */
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.architecture__view.is-shown {
+  visibility: visible;
+}
+
+.architecture__view.is-free {
+  position: sticky;
+}
+
+.architecture__ground {
+  position: absolute;
+  inset: 0;
+  background: var(--architecture-ground);
+}
+
+.architecture__stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 857px;
+  transform-origin: 0 0;
+}
+
+/* Everything on the stage is placed by its own coordinates, except the copied article, which keeps the page's layout. */
+:where(.architecture__stage *:not(.architecture__closing-article *)) {
+  position: absolute;
+}
+
+:where(.architecture__stage svg *, .architecture__copy *, .architecture__pause-text *) {
+  position: static;
+}
+
+.architecture__stage > * img {
+  max-width: none;
+}
+
+.architecture__closing-article img {
+  max-width: 100%;
+}
+
+/* The word */
+.architecture__word {
+  top: 0;
+  left: 0;
+  font: var(--text-architecture-word);
+  color: var(--primitive-white);
+  white-space: nowrap;
+  text-shadow: 0 0 36px rgba(0, 0, 0, 0.95);
+  transform-origin: 0 0;
+}
+
+/* The phone */
+.architecture__phone,
+.architecture__phone-shadow {
+  top: 0;
+  left: 0;
+  width: 400px;
+  height: 865.5px;
+  border-radius: 32.7px;
+  transform-origin: 0 0;
+}
+
+.architecture__phone {
+  overflow: hidden;
+}
+
+.architecture__phone-shadow {
+  box-shadow: 0 0 84px rgba(0, 0, 0, 0.25);
+}
+
+.architecture__phone-base {
+  background: var(--primitive-beige);
+}
+
+.architecture__star {
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 857px;
+  overflow: visible;
+}
+
+.architecture__screen {
+  inset: 0;
+}
+
+.architecture__screen-picture {
+  top: 0;
+  left: 0;
+  width: 400px;
+  height: 865.5px;
+}
+
+.architecture__screen-cover {
+  top: 414px;
+  left: 0;
+  width: 400px;
+  height: 452px;
+  background: #fcfcfc;
+}
+
+.architecture__screen-window,
+.architecture__closing-cards {
+  top: 400px;
+  left: 0;
+  width: 400px;
+  height: 466px;
+}
+
+.architecture__screen-window {
+  overflow: hidden;
+}
+
+.architecture__screen-nav,
+.architecture__closing-nav {
+  top: 726px;
+  left: 0;
+  width: 400px;
+  height: 139.6px;
+}
+
+.architecture__screen-nav {
+  pointer-events: none;
+}
+
+.architecture__screen-fade {
+  top: 360px;
+  left: 0;
+  width: 400px;
+  height: 506px;
+  background: linear-gradient(rgba(217, 217, 217, 0), var(--primitive-white) 268.8px);
+}
+
+/* The tracker cards */
+.architecture__cards {
+  top: 20.6px;
+  left: 0;
+  width: 0;
+  height: 342px;
+}
+
+/* They take the pointer only while the reader may move them (.is-live). Each one also covers half of the gap beside it. */
+.architecture__card {
+  width: 233.65px;
+  height: 342px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 9.4px;
+}
+
+.architecture__card::after {
+  position: absolute;
+  inset: 0 -7.5px;
+  content: "";
+}
+
+.architecture__card img {
+  top: 0;
+  left: 0;
+  width: 233.65px;
+  height: 342px;
+  pointer-events: none;
+  border-radius: 9.4px;
+}
+
+.architecture__screen .architecture__card img,
+.architecture__closing-cards .architecture__card img {
+  box-shadow: var(--architecture-card-shadow);
+}
+
+.architecture__screen .architecture__card img {
+  transition: box-shadow 150ms;
+}
+
+.architecture__card:focus {
+  outline: none;
+}
+
+.architecture__card:focus-visible {
+  outline: 3px solid var(--architecture-accent);
+  outline-offset: 3px;
+}
+
+/* The row past the phone's edge: same spacing and size as inside, but fainter. */
+.architecture__outside {
+  top: 0;
+  left: 0;
+  width: 1100px;
+  height: 466px;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+
+.architecture__composition.is-live .architecture__card {
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+}
+
+@media (hover: hover) {
+  .architecture__composition.is-live .architecture__card,
+  .architecture__composition.is-live .architecture__icon:not(.is-current) {
+    cursor: pointer;
+  }
+
+  .architecture__composition.is-live .architecture__outside .architecture__card.is-current {
+    cursor: auto;
+  }
+
+  .architecture__composition.is-live .architecture__screen .architecture__card.is-current:hover img {
+    box-shadow: var(--architecture-card-shadow-hover);
+  }
+}
+
+/* No browser back or forward from a sideways swipe on the trackers. */
+html.architecture-on-trackers,
+html.architecture-on-trackers body {
+  overscroll-behavior-x: none;
+}
+
+/* The closing: the article's own page, cut to the phone, with the screen built inside it */
+.architecture__closing,
+.architecture__closing-frame {
+  inset: 0;
+}
+
+.architecture__closing-shadow {
+  box-shadow: 0 0 43px black;
+}
+
+.architecture__closing-page {
+  background: var(--primitive-white);
+}
+
+.architecture__closing-article,
+.architecture__closing-build {
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.architecture__closing-top {
+  top: 0;
+  left: 0;
+}
+
+.architecture__closing-top-base {
+  top: 0;
+  height: 355.7px;
+  background: var(--primitive-beige);
+  border-radius: 32.7px;
+}
+
+.architecture__closing-part {
+  top: 0;
+  left: 0;
+  width: 400px;
+  height: 414px;
+}
+
+.architecture__closing-text {
+  clip-path: polygon(0 0, 400px 0, 400px 112px, 250px 112px, 250px 296px, 400px 296px, 400px 350px, 0 350px);
+}
+
+.architecture__closing-illustration {
+  clip-path: inset(112px 0 118px 250px);
+}
+
+.architecture__closing-heading {
+  clip-path: inset(362px 0 0 0);
+}
+
+/* The lines, headings and text beside the phone */
+.architecture__link {
+  overflow: visible;
+  fill: none;
+  stroke: var(--architecture-accent);
+  stroke-width: 1;
+}
+
+.architecture__trackers-link {
+  top: 402px;
+  left: 465px;
+  width: 116px;
+  height: 98px;
+}
+
+.architecture__insights-link {
+  top: 356px;
+  left: 922px;
+  width: 108px;
+  height: 98px;
+}
+
+.architecture__heading {
+  font: var(--text-architecture-heading);
+  letter-spacing: 0.01em;
+  color: var(--primitive-white);
+  white-space: nowrap;
+}
+
+.architecture__copy {
+  font: var(--text-architecture-body);
+  color: var(--primitive-white);
+}
+
+.architecture__copy span {
+  display: block;
+  white-space: nowrap;
+}
+
+.architecture__copy span:last-child {
+  font-weight: var(--font-weight-medium);
+}
+
+.architecture__insights-heading {
+  top: 273px;
+  left: 1055px;
+}
+
+.architecture__insights-text {
+  top: 317px;
+  left: 1055px;
+}
+
+.architecture__trackers-heading {
+  top: 215px;
+  left: 317px;
+}
+
+.architecture__trackers-text {
+  top: 259px;
+  left: 317px;
+}
+
+/* The icons and the line to the phone get a layer of their own: without it the browser draws them a little differently in windows
+   that scale the stage. */
+.architecture__trackers-icons,
+.architecture__trackers-link {
+  transform: translate3d(0, 0, 0);
+}
+
+.architecture__trackers-icons {
+  top: 389px;
+  left: 317px;
+}
+
+.architecture__icon {
+  top: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  margin: 0;
+  touch-action: manipulation;
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+/* The button answers 4px beyond its edge on every side: 34 × 34, and neighbours meet without overlapping. */
+.architecture__icon::after {
+  position: absolute;
+  inset: -4px;
+  content: "";
+}
+
+.architecture__icon:focus {
+  outline: none;
+}
+
+.architecture__icon:focus-visible {
+  outline: 2px solid var(--primitive-white);
+  outline-offset: 2px;
+}
+
+.architecture__icon b,
+.architecture__icon u {
+  inset: 0;
+  border-radius: 6px;
+}
+
+.architecture__icon b {
+  background: var(--primitive-white);
+}
+
+.architecture__icon u {
+  border: 0.93px solid var(--architecture-outline);
+}
+
+.architecture__icon svg {
+  top: 5px;
+  left: 5px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The pause: 95% white, as full white glared */
+.architecture__pause-text {
+  top: 418px;
+  left: 451px;
+  width: 539px;
+  font: var(--text-architecture-pause);
+  color: var(--primitive-beige);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.architecture__pause-line {
+  display: block;
+}
+
+.architecture__pause-text mark {
+  color: inherit;
+  background: none;
+}
+
+.architecture__pause-highlight {
+  top: 572px;
+  left: 723px;
+  width: 125px;
+  height: 30px;
+  background: var(--architecture-accent);
+  transform-origin: 0 0;
+}
+
+/* A tracker's live dashboard, in a layer over the stage */
+.architecture-dash {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.architecture-dash__stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 857px;
+  transform-origin: 0 0;
+}
+
+/* The box of .architecture__phone, on the same pixels */
+.architecture-dash__phone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400px;
+  height: 865.5px;
+  overflow: hidden;
+  border-radius: 32.7px;
+  transform-origin: 0 0;
+}
+
+.architecture-dash.is-on .architecture-dash__phone {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/* One even edge, whatever way the browser tiles the page */
+.architecture-dash.is-on:not(.is-moving) .architecture-dash__phone {
+  background: var(--primitive-white);
+}
+
+/* The product's screens are 428 × 926. */
+.architecture-dash__page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scale(calc(400 / 428), calc(865.5 / 926));
+  transform-origin: 0 0;
+}
+
+/* The product's screens were made without the article's reset. These undo it, and weigh no more than it does. */
+:where(.architecture-dash__page, .architecture-dash__page *) {
+  box-sizing: revert;
+}
+
+:where(.architecture-dash__page) :is(h1, h2, h3, p, ul, ol) {
+  padding: revert;
+  margin: revert;
+}
+
+:where(.architecture-dash__page) :is(ul, ol) {
+  list-style: revert;
+}
+
+:where(.architecture-dash__page) img {
+  display: revert;
+  max-width: revert;
+}
+
+.architecture-dash .pui-page {
+  border-radius: 0;
+}
+
+.architecture-dash .pui-page__body,
+.architecture-dash .pui-look-ahead-card__track {
+  overscroll-behavior: contain;
+}
+
+.architecture-dash .pui-page__header,
+.architecture-dash .pui-page__status,
+.architecture-dash .pui-page__floating {
+  touch-action: none;
+}
+
+.architecture-dash.is-moving .pui-page {
+  will-change: transform;
+}
+
+/* The status bar and the island belong to the phone: one still copy of the picture's own, over both screens. Under it each screen
+   moves with its own background, so the page keeps the bar's white and loses only the glyphs. */
+.architecture-dash__status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.architecture-dash .pui-page__status > * {
+  visibility: hidden;
+}
+
+.architecture__screen.is-under {
+  will-change: transform;
+}
+
+.architecture-dash__ground {
+  top: 0;
+  left: 0;
+  width: 400px;
+  height: 44.8px;
+  background: var(--primitive-beige);
+}
+
+.architecture-dash__dim {
+  inset: 0;
+  background: black;
+}
+
+/* Temporary: the screen after the scene, where Dana's story will be */
+.architecture-next {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  background: var(--primitive-white);
+}
+
+.architecture-next__label {
+  font: var(--text-body);
+  color: var(--primitive-grey-dark);
+}

@@ -12,6 +12,7 @@ stylesheets:
   - ../../css/widgets/personetics/danny-figure/danny-figure.css
   - ../../css/widgets/personetics/pain-map/pain-map.css
   - ../../css/widgets/personetics/design-principles/design-principles.css
+  - ../../css/widgets/personetics/architecture/architecture.css
 scripts:
   - ../../js/personetics/problem-statement.js
   - ../../js/personetics/cognitive-banking-diagram.js
@@ -32,6 +33,7 @@ scripts:
 {% from "personetics/danny-figure.njk" import dannyFigure %}
 {% from "personetics/pain-map.njk" import painMap %}
 {% from "personetics/design-principles.njk" import designPrinciples %}
+{% from "personetics/architecture.njk" import architecture, architectureNext %}
 
 {% block body %}
 <main class="theme-red">
@@ -41,6 +43,9 @@ scripts:
   {% set prev = personeticsText[loop.index0 - 1] if loop.index0 > 0 else null %}
   {# Listed, not alternating: the problem statement closing 04 becomes a dark section of its own, so 05 is beige and 06 white (Hadar, 31 Dec). #}
   {% set modifiers = ("section--beige" if s.number in ["02", "04", "05"] else "") + (" section--after-danny" if prev and prev.visuals.quote else "") %}
+  {# A section that ends on the dashboard visual closes into the Architecture scene, so the two share one track. #}
+  {% set opensScene = s.blocks.length and (s.blocks | last).name == "dashboard" %}
+  {% if opensScene %}<div class="architecture-track">{% endif %}
   {% call section(modifiers) %}
     {{ sectionHeader(s.header, s.title) }}
     {% for block in s.blocks %}
@@ -59,6 +64,7 @@ scripts:
     {% endif %}
     {% endfor %}
   {% endcall %}
+  {% if opensScene %}{{ architecture() }}</div>{{ architectureNext() }}{% endif %}
   {% endfor %}
 </main>
 {% endblock %}
